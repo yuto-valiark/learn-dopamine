@@ -7,20 +7,21 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>AlgoTap</title>
-  <meta name="theme-color" content="#f5f5f3">
-  <link rel="stylesheet" href="algotap.css?v=quiz-nav2">
+  <link rel="stylesheet" href="algotap.css?v=classic-gray">
+
   <script defer src="study-account.js?v=2"></script>
 </head>
 <body>
   <div class="top">
     <header>
-      <button type="button" id="home" class="brand-home" aria-label="AlgoTapの問題一覧に戻る">AlgoTap</button>
-      <div class="meta" id="counter"></div>
-      <a class="cs-entry" href="cs-quiz/" aria-label="learn-dopamineのCS基礎4択へ">learn-dopamine</a>
+      <h1 id="home"><a href="cs-quiz/" aria-label="AlgoTap · learn-dopamineへ移動">AlgoTap</a></h1>
+      <div class="meta" id="counter">—</div>
       <button type="button" class="menu-btn" id="menu-btn" aria-label="メニュー" aria-expanded="false">☰</button>
-      <a class="quiz-settings-link" href="cs-quiz/?settings=1">出題設定</a>
+      <a class="cs-entry" href="cs-quiz/?settings=1">出題設定</a>
       <span data-study-account></span>
     </header>
+    <button type="button" class="tap-random" id="tap-random">ランダムで出題開始</button>
+    <div class="progress"><span id="bar"></span></div>
     <div class="pod-banner" id="pod-banner">ポッドキャスト再生中 · 読み上げ後に自動で次へ · 再タップで停止</div>
     <div class="menu-sheet" id="menu-sheet">
       <div class="filters">
@@ -51,18 +52,6 @@
     <div class="gloss-empty" id="gloss-empty" hidden>該当なし</div>
   </div>
   <div id="tap-view" class="on">
-    <section class="tap-hero" id="tap-hero" aria-labelledby="tap-title">
-      <div>
-        <h1 id="tap-title">AlgoTap</h1>
-        <p>コードを並べて、Pythonで答えを確かめる。</p>
-        <button type="button" class="tap-random" id="tap-random" disabled>ランダムに解く</button>
-      </div>
-      <div class="tap-meter">
-        <span class="tap-meter-label" id="tap-meter-label">クリアした問題</span>
-        <output aria-labelledby="tap-meter-label"><strong id="tap-done">0</strong><small id="tap-total"></small></output>
-        <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-      </div>
-    </section>
     <div id="tap-list"><div class="empty">読み込み中…</div></div>
     <div id="tap-solve" hidden></div>
     <div class="tap-pop" id="tap-pop"></div>
@@ -158,7 +147,7 @@
       account.onChange(() => {
         loadProgress();
         updateStats();
-        if (filter === 'algotap' && !tapCurrent) renderTapRows();
+        if (filter === 'algotap' && !tapCurrent && tapProblems.length) renderTapList();
       });
       const legacy = legacyProgress();
       if (!['learned','saved','algotap'].some(group => Object.keys(legacy[group] || {}).length)) return;
@@ -191,10 +180,8 @@
     function updateStats() {
       const { tapOk, tapN } = tapProgress();
       bar.style.width = tapN ? `${(tapOk / tapN) * 100}%` : "0%";
-      document.getElementById("tap-done").textContent = tapOk;
-      document.getElementById("tap-total").textContent = " / " + tapN;
       if (tapCurrent || filter === "glossary") return;
-      counter.textContent = filter === "algotap" ? "" : `${tapOk}/${tapN}`;
+      counter.textContent = `${tapOk}/${tapN}`;
     }
 
     function setActiveIndex(i, scroll = false) {
@@ -446,7 +433,7 @@
       feed.classList.toggle("hide", mode !== "feed");
       jump.classList.toggle("hide", mode !== "feed");
       if (mode === "gloss") {
-        showTapHero(false);
+        showTapRandom(false);
         counter.textContent = "用語";
         updateStats();
         renderGlossary(glossQ.value);
@@ -457,11 +444,11 @@
         renderTapList();
         window.scrollTo(0, 0);
       }
-      if (mode === "feed") showTapHero(false);
+      if (mode === "feed") showTapRandom(false);
     }
 
-    function showTapHero(on) {
-      document.getElementById("tap-hero").hidden = !on;
+    function showTapRandom(on) {
+      tapRandom.classList.toggle("on", !!on);
     }
 
     function tapRec(id) {
@@ -484,7 +471,7 @@
       hideTapFx();
       fx.innerHTML = `<div class="fx-toast"><div class="fx-inner">
         <div class="fx-mark"></div>
-        <div class="fx-n">${streak}問連続正解</div>
+        <div><div class="fx-n">${streak}問連続</div><div class="fx-sub">Very Good!</div></div>
       </div></div>`;
       fx.classList.add("on");
       try { navigator.vibrate?.(36); } catch {}
@@ -516,65 +503,49 @@
       openTap(pool[Math.floor(Math.random() * pool.length)].id);
     }
 
-    function renderTapRows() {
-      const directory = tapList.querySelector(".tap-directory");
-      if (!directory) return;
-      const rows = tapFilteredRows();
-      tapRandom.disabled = rows.length === 0;
-      directory.innerHTML = rows.map(p => {
-        const status = tapStatus(p.id);
-        const label = { ok: "クリア", ng: "復習", none: "未解答" }[status];
-        const parts = /^(LC\d+|[ABCE]\d+)\s+(.+)$/.exec(p.title);
-        const code = parts ? parts[1] : p.id.toUpperCase();
-        const title = parts ? parts[2] : p.title;
-        return `<button type="button" class="tap-item" data-pid="${esc(p.id)}">
-          <span class="tap-id">${esc(code)}</span><span><span class="ttl">${esc(title)}</span>
-          <span class="st ${status}">${label}${p.pattern ? " · " + esc(p.pattern) : ""}</span></span>
-        </button>`;
-      }).join("") || '<p class="empty">該当する問題はありません。</p>';
-    }
-
     function renderTapList() {
       hideTapFx();
       tapSolve.hidden = true;
       tapSolve.innerHTML = "";
       tapList.hidden = false;
       tapCurrent = null;
-      showTapHero(true);
+      showTapRandom(true);
       const chips = ["all", "A", "B", "C", "E", "L", "none", "ng"];
       const labels = { all: "全部", A: "A", B: "B", C: "C", E: "型", L: "LC", none: "未解答", ng: "復習" };
+      const rows = tapFilteredRows();
       updateStats();
       tapList.innerHTML = `
-        <div class="tap-tools"><h2>問題一覧</h2>
-          <input class="gloss-search" id="tap-q" type="search" aria-label="問題を検索" placeholder="番号・タイトル・解法で検索">
+        <div class="tap-help span-all">行を並べてプログラムにする。答え合わせでは、裏で Python を走らせて入力例と同じ出力になるかを見る。</div>
+        <input class="gloss-search span-all" id="tap-q" type="search" placeholder="番号・型（例: A12 / LC1 / Two Sum）。Enterで絞る" enterkeyhint="search" value="${esc(tapQ)}" />
+        <div class="tap-chips span-all">
+          ${chips.map(k => `<button type="button" data-tf="${k}" class="${tapFilter === k ? "on" : ""}">${labels[k]}</button>`).join("")}
         </div>
-        <div class="tap-chips" role="group" aria-label="問題を絞り込む">
-          ${chips.map(k => `<button type="button" data-tf="${k}" aria-pressed="${tapFilter === k}" class="${tapFilter === k ? "on" : ""}">${labels[k]}</button>`).join("")}
-        </div>
-        <div class="tap-directory"></div>`;
-      const search = document.getElementById("tap-q");
-      const directory = tapList.querySelector(".tap-directory");
-      search.value = tapQ;
-      search.oninput = () => { tapQ = search.value; renderTapRows(); };
-      tapList.querySelectorAll("[data-tf]").forEach(button => {
-        button.onclick = () => {
-          tapFilter = button.dataset.tf;
-          tapList.querySelectorAll("[data-tf]").forEach(item => {
-            item.classList.toggle("on", item === button);
-            item.setAttribute("aria-pressed", String(item === button));
-          });
-          renderTapRows();
+        ${rows.map(p => {
+          const st = tapStatus(p.id);
+          const label = st === "ok" ? "できた" : st === "ng" ? "やり直し" : "まだ";
+          return `<button type="button" class="tap-item" data-pid="${esc(p.id)}">
+            <div class="row"><span class="ttl">${esc(p.title)}</span><span class="tap-lv">${esc(p.level)}</span></div>
+            <div class="st ${st}">${label} · ${esc(p.pattern || "")}</div>
+          </button>`;
+        }).join("") || '<div class="empty span-all">この条件の問題はない</div>'}
+      `;
+      const qEl = document.getElementById("tap-q");
+      if (qEl) {
+        qEl.oninput = () => { tapQ = qEl.value; };
+        qEl.onkeydown = (e) => {
+          if (e.key === "Enter") { e.preventDefault(); tapQ = qEl.value; renderTapList(); }
         };
+      }
+      tapList.querySelectorAll("[data-tf]").forEach(b => {
+        b.onclick = () => { tapFilter = b.dataset.tf; renderTapList(); };
       });
-      directory.onclick = event => {
-        const button = event.target.closest("[data-pid]");
-        if (button) openTap(button.dataset.pid);
-      };
-      renderTapRows();
+      tapList.querySelectorAll("[data-pid]").forEach(b => {
+        b.onclick = () => openTap(b.dataset.pid);
+      });
     }
 
     function openTap(id) {
-      showTapHero(false);
+      showTapRandom(false);
       const p = tapProblems.find(x => x.id === id);
       if (!p) return;
       hideTapFx();
@@ -625,19 +596,19 @@
           <h2 class="title">${esc(p.title)}</h2>
           <div class="tap-prob">${esc(p.problem)}</div>
           ${tapIoHTML(p)}
-          ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener">公式問題</a></div>` : ""}
+          ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:#c4c4c4">公式問題</a></div>` : ""}
         </div>
         <div class="tap-desk-code">
           <div class="label">組み立て</div>
-          <div class="tap-built">${tapBuilt.map(id => lineHTML(id, "built")).join("") || '<div class="tap-help">使う行を下から選んでください</div>'}</div>
+          <div class="tap-built">${tapBuilt.map(id => lineHTML(id, "built")).join("") || '<div class="tap-help">下の行をドラッグ、またはタップして足す</div>'}</div>
           <div class="label">まだ使ってない行</div>
           <div class="tap-pool">${tapPool.filter(id => !tapBuilt.includes(id)).map(id => lineHTML(id, "")).join("")}</div>
           <div class="tap-actions">
             <button type="button" id="tap-reset">リセット</button>
             <button type="button" class="check" id="tap-check">答え合わせ</button>
           </div>
-          <div class="tap-sheet" id="tap-sheet" role="status"></div>
-          <div class="tap-help">タップで追加・取り消し、ドラッグで並べ替え。長押しするとその行の意味を読めます。</div>
+          <div class="tap-sheet" id="tap-sheet"></div>
+          <div class="tap-help">ドラッグで並べ替え。タップで足す／戻す。長押しでその行の意味。並べたプログラムを裏で走らせて、入力例と同じ出力になるかで見る。初期化の順が違っても、同じ結果ならよい。</div>
         </div>
       `;
       document.getElementById("tap-back").onclick = () => renderTapList();
@@ -654,11 +625,6 @@
 
     function wireTapLine(el) {
       const id = el.dataset.bid;
-      el.addEventListener("click", event => {
-        if (event.detail !== 0) return;
-        toggleTapLine(id);
-        tapSolve.querySelector(`[data-bid="${CSS.escape(id)}"]`)?.focus();
-      });
       el.addEventListener("pointerdown", (e) => {
         if (e.button && e.button !== 0) return;
         if (tapDrag) return;
@@ -795,13 +761,9 @@
         tapLong = false;
         return;
       }
-      toggleTapLine(d.id);
-    }
-
-    function toggleTapLine(id) {
       hideTapPop();
-      if (tapBuilt.includes(id)) tapBuilt = tapBuilt.filter(x => x !== id);
-      else tapBuilt.push(id);
+      if (d.el.classList.contains("built")) tapBuilt = tapBuilt.filter(x => x !== d.id);
+      else tapBuilt.push(d.id);
       drawTapSolve();
     }
 
@@ -1164,7 +1126,6 @@
     document.getElementById("next").onclick = () => go(1);
     podBtn.onclick = () => togglePodcast();
     document.addEventListener("keydown", e => {
-      if (feed.classList.contains("hide") || e.target.closest("input, textarea, button, a, dialog, [contenteditable]")) return;
       if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
       if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); go(1); }
       if (e.key === " " && !/input|textarea/i.test(e.target.tagName)) {
@@ -1242,7 +1203,7 @@
       const html = document.documentElement;
       if (!on || !bgList.length) {
         html.classList.remove("bg-on");
-        html.style.removeProperty("--study-wallpaper");
+        html.style.backgroundImage = "";
         bgCurrent = "";
         return;
       }
@@ -1255,7 +1216,7 @@
       preloadBg(name).then(() => {
         if (bgCurrent !== name || !bgOn()) return;
         html.classList.add("bg-on");
-        html.style.setProperty("--study-wallpaper", `url("./bg/${name}")`);
+        html.style.backgroundImage = `url("./bg/${name}")`;
       });
     }
     menuBtn.onclick = () => setMenu(!menuSheet.classList.contains("on"));
@@ -1263,7 +1224,6 @@
       btn.onclick = () => goFilter(btn.dataset.f);
     });
     document.getElementById("bg-btn").onclick = () => setBgParam(!bgOn());
-    document.getElementById("home").onclick = () => goFilter("algotap");
 
     // 追加読み込み（下まで近づいたら）
     window.addEventListener("scroll", () => {
@@ -1301,7 +1261,7 @@
           bgCurrent = name;
           return preloadBg(name).then(() => {
             document.documentElement.classList.add("bg-on");
-            document.documentElement.style.setProperty("--study-wallpaper", `url("./bg/${name}")`);
+            document.documentElement.style.backgroundImage = `url("./bg/${name}")`;
           });
         }
       })
