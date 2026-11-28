@@ -22,11 +22,11 @@ async function openHome() {
     location.replace(target.href);
     return;
   }
+  updateContinueLink();
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw new Error('Could not load questions');
   const {subjects, questions} = await response.json();
   document.getElementById('bank-size').textContent = Object.keys(subjects).length + '科目・分野　／　図で解く' + questions.length + '問';
-  updateContinueLink();
   const cs = new Set(['linux', 'network', 'cloud', 'db', 'security', 'engineering']);
   for (const [id, label] of Object.entries(subjects)) {
     const li = document.createElement('li'), link = document.createElement('a');
