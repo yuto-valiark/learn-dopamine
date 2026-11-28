@@ -5,6 +5,10 @@ const letters = 'ABCD';
 const priorities = {1: '1 直結', 2: '2 土台', 3: '3 深掘り'};
 const storageKey = 'learn-dopamine.cs-quiz.v1';
 let bank, scope, questions, current, answers;
+// A practice round keeps its own attempts and order. The last graded answer
+// for each question remains available across rounds and filter changes.
+let round = null;
+let retryingId = null;
 
 function make(tag, text) {
   const node = document.createElement(tag);
@@ -48,13 +52,74 @@ function matches(filter) {
   );
 }
 
-function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify({scope, id: questions[current].id, answers})); }
+function readSaved() {
+  try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
+  catch { return {}; }
+}
+
+function validAnswers(raw, pool) {
+  const picks = Object.create(null);
+  for (const q of pool) {
+    const value = raw?.[q.id];
+    if (Number.isInteger(value) && value >= 0 && value < q.choices.length) picks[q.id] = value;
+  }
+  return picks;
+}
+
+function save(gradedId) {
+  try {
+    // Navigation in another tab must not overwrite more recent answers.
+    const latest = validAnswers(readSaved().answers, bank.questions);
+    if (gradedId !== undefined) latest[gradedId] = answers[gradedId];
+    Object.assign(answers, latest);
+    localStorage.setItem(storageKey, JSON.stringify({
+      scope, id: questions[current].id, answers, round, retryingId, summary: !el('summary').hidden
+    }));
+  }
   catch { /* Private browsing and full storage still allow a practice session. */ }
 }
 
+function attempts() {
+  const picks = round ? round.picks : answers;
+  if (retryingId === null || !Object.hasOwn(picks, retryingId)) return picks;
+  const visible = {...picks};
+  delete visible[retryingId];
+  return visible;
+}
+
+function misses(pool, picks) {
+  return pool.filter(q => Object.hasOwn(picks, q.id) && picks[q.id] !== q.answer);
+}
+
+function beginRound(pool, shuffled, wrongOnly) {
+  questions = pool.slice();
+  if (shuffled) {
+    // Fisher–Yates, the same question-order shuffle as Study Quest.
+    for (let i = questions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
+  }
+  round = shuffled || wrongOnly
+    ? {shuffled, wrongOnly, order: questions.map(q => q.id), picks: Object.create(null)}
+    : null;
+  retryingId = null;
+}
+
+function restoreRound(saved) {
+  if (!saved || (!saved.shuffled && !saved.wrongOnly) || !Array.isArray(saved.order)) return;
+  const byId = new Map(questions.map(q => [q.id, q]));
+  const order = saved.order;
+  if (!order.length || new Set(order).size !== order.length || !order.every(id => byId.has(id))) return;
+  if (!saved.wrongOnly && order.length !== questions.length) return;
+  // Keep the original review list, including questions corrected during this round.
+  questions = order.map(id => byId.get(id));
+  round = {shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, picks: validAnswers(saved.picks, questions)};
+}
+
 function countAnswered() {
-  return questions.filter(q => Object.hasOwn(answers, q.id)).length;
+  const picks = attempts();
+  return questions.filter(q => Object.hasOwn(picks, q.id)).length;
 }
 
 function updateProgress() {
@@ -85,13 +150,18 @@ function filterDraft() {
 }
 
 function showCount() {
-  const count = matches(filterDraft()).length;
+  const pool = matches(filterDraft());
+  const wrongOnly = el('wrong-only').checked;
+  const count = wrongOnly ? misses(pool, answers).length : pool.length;
   el('apply').disabled = count === 0;
-  el('apply').textContent = count ? count + '問で解く' : '該当する問題は0問';
+  el('apply').textContent = count ? count + '問で解く' : (wrongOnly ? '復習する問題は0問' : '該当する問題は0問');
   el('match-status').textContent = '該当 ' + count + ' 問';
 }
 
 function openFilters() {
+  Object.assign(answers, validAnswers(readSaved().answers, bank.questions));
+  el('shuffle').checked = !!round?.shuffled;
+  el('wrong-only').checked = !!round?.wrongOnly;
   for (const id of ['subjects', 'priorities']) {
     for (const box of el(id).querySelectorAll('input')) box.checked = scope[id].includes(box.value);
   }
@@ -156,8 +226,9 @@ function showFeedback(q, picked) {
 }
 
 function renderChoices(q) {
-  const answered = Object.hasOwn(answers, q.id);
-  const picked = answers[q.id];
+  const picks = attempts();
+  const answered = Object.hasOwn(picks, q.id);
+  const picked = picks[q.id];
   const nodes = q.choices.map((choice, i) => {
     const button = make('button');
     button.type = 'button';
@@ -173,7 +244,9 @@ function renderChoices(q) {
     } else {
       button.addEventListener('click', () => {
         answers[q.id] = i;
-        save();
+        if (round) round.picks[q.id] = i;
+        if (retryingId === q.id) retryingId = null;
+        save(q.id);
         renderChoices(q);
         updateProgress();
         el('verdict').focus({preventScroll: true});
@@ -190,12 +263,14 @@ function renderChoices(q) {
 function display(index, focus = true) {
   current = index;
   const q = questions[index];
+  if (/^#q\d+$/.test(location.hash)) history.replaceState(null, '', '#q' + q.id);
   const subjectNames = scope.subjects.map(s => bank.subjects[s]);
   const bands = scope.priorities.map(s => priorities[s]);
   const label = (subjectNames.join('・') || '全科目') + ' ／ ' + (bands.join('・') || '全優先度');
   el('scope-label').textContent = label;
   el('scope-label').title = label;
-  el('position').textContent = (index + 1) + ' / ' + questions.length + ' 問　 ·　問' + q.id;
+  const mode = [round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
+  el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問　 ·　問' + q.id;
   el('priority').textContent = '就活 ' + priorities[q.priority];
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
   el('question').replaceChildren(rich(q.prompt));
@@ -215,11 +290,12 @@ function display(index, focus = true) {
 }
 
 function openList() {
+  const picks = attempts();
   const items = questions.map((q, index) => {
     const item = make('li');
     const button = make('button', String(q.id));
     button.type = 'button';
-    const mark = !Object.hasOwn(answers, q.id) ? '' : (answers[q.id] === q.answer ? '○' : '×');
+    const mark = !Object.hasOwn(picks, q.id) ? '' : (picks[q.id] === q.answer ? '○' : '×');
     if (mark) button.append(make('span', mark));
     button.setAttribute('aria-label', '問' + q.id + ' ' + q.title + (mark ? ' ' + mark : ' 未回答'));
     if (index === current) button.setAttribute('aria-current', 'true');
@@ -234,31 +310,38 @@ function openList() {
 }
 
 function summary() {
+  const wrong = misses(questions, attempts());
   const finished = countAnswered();
-  const correct = questions.filter(q => answers[q.id] === q.answer).length;
+  const correct = finished - wrong.length;
   el('quiz').hidden = el('navigation').hidden = true;
   el('score').textContent = questions.length + '問中　正解 ' + correct + ' ／ 不正解 ' + (finished - correct) + ' ／ 未回答 ' + (questions.length - finished);
   el('summary').hidden = false;
+  el('retry-wrong').hidden = !wrong.length;
+  el('retry-wrong').textContent = '間違えた' + wrong.length + '問を解き直す';
   el('summary-title').focus();
+  save();
 }
 
 async function start() {
   const response = await fetch('questions.json');
   if (!response.ok) throw new Error(String(response.status));
   bank = await response.json();
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { /* Fresh session. */ }
-  scope = normalizeScope(saved.scope || {});
-  answers = Object.create(null);
-  for (const q of bank.questions) {
-    const answer = saved.answers?.[q.id];
-    if (Number.isInteger(answer) && answer >= 0 && answer < 4) answers[q.id] = answer;
-  }
+  const saved = readSaved();
+  const savedScope = normalizeScope(saved.scope || {});
+  scope = savedScope;
+  answers = validAnswers(saved.answers, bank.questions);
 
   const params = new URLSearchParams(location.search);
   const linked = params.has('subject') || params.has('priority');
   if (linked) scope = normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority')});
   questions = matches(scope);
+  const sameScope = ['subjects', 'priorities'].every(key =>
+    scope[key].length === savedScope[key].length && scope[key].every(tag => savedScope[key].includes(tag)));
+  const anchorId = Number(location.hash.match(/^#q(\d+)$/)?.[1]);
+  if (sameScope && (!anchorId || (Array.isArray(saved.round?.order) && saved.round.order.includes(anchorId)))) {
+    restoreRound(saved.round);
+  }
+  if (sameScope && (!saved.round || round)) retryingId = saved.retryingId ?? null;
   buildFilters();
   el('filters-open').onclick = el('summary-filters').onclick = openFilters;
   el('filters').onchange = showCount;
@@ -268,8 +351,13 @@ async function start() {
   };
   el('apply').onclick = () => {
     const oldID = questions[current]?.id;
-    scope = filterDraft();
-    questions = matches(scope);
+    const selectedScope = filterDraft();
+    const wrongOnly = el('wrong-only').checked;
+    const pool = matches(selectedScope);
+    const selected = wrongOnly ? misses(pool, answers) : pool;
+    if (!selected.length) return;
+    scope = selectedScope;
+    beginRound(selected, el('shuffle').checked, wrongOnly);
     el('filters').close();
     const url = new URL(location.href);
     url.searchParams.delete('subject');
@@ -280,13 +368,22 @@ async function start() {
     history.replaceState(null, '', url);
     el('status').hidden = true;
     el('list-open').disabled = false;
-    display(Math.max(0, questions.findIndex(q => q.id === oldID)));
+    display(round ? 0 : Math.max(0, questions.findIndex(q => q.id === oldID)));
   };
   el('list-open').onclick = openList;
   el('prev').onclick = () => { if (current > 0) display(current - 1); };
   el('next').onclick = () => current + 1 < questions.length ? display(current + 1) : summary();
-  el('resume').onclick = () => display(Math.max(0, questions.findIndex(q => !Object.hasOwn(answers, q.id))));
-  el('retry-one').onclick = () => { delete answers[questions[current].id]; display(current); };
+  el('resume').onclick = () => {
+    const picks = attempts();
+    display(Math.max(0, questions.findIndex(q => !Object.hasOwn(picks, q.id))));
+  };
+  el('retry-one').onclick = () => { retryingId = questions[current].id; display(current); };
+  el('retry-wrong').onclick = () => {
+    const wrong = misses(questions, attempts());
+    if (!wrong.length) return;
+    beginRound(wrong, !!round?.shuffled, true);
+    display(0);
+  };
   el('figure-open').onclick = () => showFigure(questions[current].figure, questions[current].alt);
   el('figure-zoom').onclick = () => {
     const zoom = el('figure-view').classList.toggle('zoomed');
@@ -295,14 +392,15 @@ async function start() {
   };
   el('filters-open').disabled = false;
   if (!questions.length) {
-    el('status').textContent = 'この組み合わせは0問です。「出題範囲」から科目か優先度を変更してください。';
+    el('status').textContent = 'この組み合わせは0問です。「出題設定」から科目か優先度を変更してください。';
     openFilters();
     return;
   }
   el('status').hidden = true;
   el('list-open').disabled = false;
-  const number = Number(location.hash.match(/^#q(\d+)$/)?.[1]) || saved.id;
+  const number = anchorId || saved.id;
   display(Math.max(0, questions.findIndex(q => q.id === number)), false);
+  if (sameScope && !anchorId && saved.summary && (!saved.round || round)) summary();
 }
 
 start().catch(() => { el('status').hidden = false; el('status').textContent = '問題を読み込めませんでした。ページを再読み込みしてください。'; });

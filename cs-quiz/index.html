@@ -7,15 +7,15 @@
   <title>CS基礎 4択 | learn-dopamine</title>
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
-  <link rel="stylesheet" href="cs.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="cs.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body class="practice-page cs-page">
   <main>
     <header class="practice-header">
       <a class="quiz-back" href="../" aria-label="AlgoTapに戻る">‹ AlgoTap</a>
       <div class="practice-title"><h1>CS基礎 4択</h1><span id="scope-label"></span></div>
-      <button id="filters-open" class="primary" type="button" aria-haspopup="dialog" disabled>出題範囲</button>
+      <button id="filters-open" class="primary" type="button" aria-haspopup="dialog" disabled>出題設定</button>
     </header>
     <div class="practice-tools">
       <progress id="progress" class="quest-progress" value="0" max="325" aria-label="この範囲の回答済み問題数"></progress>
@@ -47,8 +47,9 @@
       <section id="summary" class="quiz-card score-card" hidden>
         <h2 tabindex="-1" id="summary-title">この範囲の結果</h2><p id="score"></p>
         <div class="actions">
+          <button id="retry-wrong" type="button" class="primary" hidden></button>
           <button id="resume" type="button">問題を見直す</button>
-          <button id="summary-filters" class="primary" type="button">出題範囲を変える</button>
+          <button id="summary-filters" type="button">出題設定</button>
         </div>
       </section>
     </div>
@@ -57,9 +58,13 @@
       <button id="next" type="button" class="next-button">次の問題</button>
     </nav>
     <dialog id="filters" class="question-list-dialog" aria-labelledby="filters-title">
-      <header class="question-list-header"><div><h2 id="filters-title">出題範囲</h2><p>各項目は複数選択可。未選択ならすべて。</p></div>
+      <header class="question-list-header"><div><h2 id="filters-title">出題設定</h2><p>科目と優先度は複数選択可。未選択ならすべて。</p></div>
         <form method="dialog"><button>閉じる</button></form></header>
       <div class="question-list-scroll">
+        <fieldset class="shuffle-phases" id="practice-mode"><legend>解き方</legend>
+          <label><input type="checkbox" id="shuffle">シャッフル</label>
+          <label><input type="checkbox" id="wrong-only">間違えた問題だけ</label>
+        </fieldset>
         <fieldset class="shuffle-phases" id="subjects"><legend>科目・分野</legend></fieldset>
         <fieldset class="shuffle-phases" id="priorities"><legend>就活優先度</legend></fieldset>
       </div>

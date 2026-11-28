@@ -34,6 +34,7 @@
 .cs-page .shuffle-phases { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .cs-page .shuffle-phases label { white-space: normal; justify-content: start; padding: .35rem .5rem; gap: .45rem; line-height: 1.32; }
 .cs-page .shuffle-phases legend { margin-bottom: .5rem; font-weight: 750; }
+#practice-mode { margin-bottom: 1.1rem; }
 #priorities { margin-top: 1.1rem; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .filter-actions { padding: .7rem 1rem; border-top: 1px solid var(--quest-line); background: white; }
 #retry-one { margin-top: .5rem; }
