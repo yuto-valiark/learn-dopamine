@@ -198,14 +198,14 @@ const StudyAccount = (() => {
     (current ? signOut : nameInput).focus();
   }
 
-  function showAccount() {
+  function showAccount(restoring = false) {
     button.dataset.signed = String(Boolean(current));
-    button.querySelector('.account-caption').textContent = current ? 'ログイン中' : 'ログイン';
-    button.setAttribute('aria-label', current ? current.name + '、ログイン中。アカウントを開く' : 'アカウントにログイン');
+    button.querySelector('.account-caption').textContent = restoring ? '復元中' : current ? 'ログイン中' : 'ログイン';
+    button.setAttribute('aria-label', restoring ? 'ログイン状態を復元中' : current ? current.name + '、ログイン中。アカウントを開く' : 'アカウントにログイン');
     signIn.hidden = Boolean(current);
     signOut.hidden = !current;
     identity.textContent = current?.name || 'ログイン';
-    error.textContent = '';
+    button.disabled = restoring;
   }
 
   async function start() {
@@ -236,8 +236,7 @@ const StudyAccount = (() => {
     importButton = dialog.querySelector('#account-import');
     identity = dialog.querySelector('#account-identity');
     error = dialog.querySelector('#profile-error');
-    showAccount();
-    button.disabled = Boolean(pageName);
+    showAccount(Boolean(pageName));
     button.onclick = showPanel;
     dialog.querySelector('.account-close').onclick = () => dialog.close();
     dialog.addEventListener('click', e => {
@@ -282,8 +281,7 @@ const StudyAccount = (() => {
         else error.textContent = '履歴を読み込めませんでした。接続を確認してください。';
       }
     }
-    button.disabled = false;
-    if (current) showAccount();
+    showAccount();
     return current;
   }
 

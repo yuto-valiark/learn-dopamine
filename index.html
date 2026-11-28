@@ -7,687 +7,19 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>AlgoTap</title>
-  <style>
-    :root {
-      --bg: #0b1220; --card: #141c2e; --text: #f1f5f9; --muted: #94a3b8;
-      --accent: #38bdf8; --ok: #34d399; --bad: #fb7185;
-      --top: 0px;
-      --glass-bg: rgba(255,255,255,.10);
-      --glass-bg-strong: rgba(15,23,42,.42);
-      --glass-border: rgba(255,255,255,.22);
-      --glass-blur: blur(18px) saturate(180%) brightness(1.08);
-      --glass-shadow:
-        0 10px 36px rgba(0,0,0,.28),
-        inset 0 1px 1px rgba(255,255,255,.55),
-        inset 0 -1px 1px rgba(255,255,255,.18),
-        inset 1px 0 1px rgba(255,255,255,.16),
-        inset -1px 0 1px rgba(255,255,255,.12);
-      --glass-sheen: linear-gradient(
-        135deg,
-        rgba(255,255,255,.42) 0%,
-        rgba(255,255,255,.10) 28%,
-        transparent 58%
-      );
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
-      font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
-    html.bg-on {
-      background-color: #0b1220;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-    }
-    html.bg-on::before {
-      content: "";
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background: rgba(8,12,22,.38);
-    }
-    html.bg-on body { background: transparent; }
-    body {
-      padding: 0 0 calc(24px + env(safe-area-inset-bottom));
-      margin: 0; width: 100%; max-width: none;
-      position: relative; z-index: 1;
-      font-size: 17px;
-    }
-
-    /* Liquid Glass 共通 */
-    .glass {
-      position: relative;
-      isolation: isolate;
-      background: var(--glass-bg-strong);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      overflow: hidden;
-    }
-    .glass::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1px;
-      pointer-events: none;
-      background: linear-gradient(
-        135deg,
-        rgba(255,255,255,.75),
-        rgba(255,255,255,.12) 38%,
-        rgba(255,255,255,0) 55%,
-        rgba(255,255,255,.28)
-      );
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-              mask-composite: exclude;
-      z-index: 1;
-    }
-    .glass::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: var(--glass-sheen);
-      mix-blend-mode: screen;
-      opacity: .85;
-      z-index: 0;
-    }
-    .glass > * { position: relative; z-index: 2; }
-    .glass-inset {
-      background: rgba(255,255,255,.06);
-      backdrop-filter: blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(10px) saturate(160%);
-      border: 1px solid rgba(255,255,255,.14);
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.28),
-        0 4px 16px rgba(0,0,0,.18);
-    }
-    @media (prefers-reduced-transparency: reduce) {
-      .glass, .glass-inset, .top, .menu-btn, button, .jump button, .tap-line {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-      }
-      .glass { background: rgba(20,28,46,.96); }
-      .glass::before, .glass::after { display: none; }
-      .glass-inset { background: #0f172a; }
-    }
-
-    .top {
-      position: sticky; top: 0; z-index: 20;
-      isolation: isolate;
-      overflow: hidden;
-      background: rgba(15,23,42,.36);
-      backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
-      -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
-      padding: 10px 12px 8px;
-      border-bottom: 1px solid rgba(255,255,255,.2);
-      box-shadow:
-        0 10px 32px rgba(0,0,0,.28),
-        inset 0 1px 1px rgba(255,255,255,.5),
-        inset 0 -1px 0 rgba(255,255,255,.12);
-    }
-    .top::before {
-      content: "";
-      position: absolute; inset: 0; padding: 1px 0 0;
-      pointer-events: none; z-index: 1;
-      background: linear-gradient(
-        180deg,
-        rgba(255,255,255,.55),
-        rgba(255,255,255,.08) 40%,
-        transparent 70%
-      );
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-              mask-composite: exclude;
-      opacity: .9;
-    }
-    .top::after {
-      content: "";
-      position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .55;
-      background: linear-gradient(135deg, rgba(255,255,255,.35) 0%, transparent 42%);
-      mix-blend-mode: screen;
-    }
-    .top > * { position: relative; z-index: 2; }
-    html.bg-on .top {
-      background: rgba(15,23,42,.28);
-    }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; }
-    .tap-random {
-      display: none; width: 100%; margin: 0 0 8px; border-radius: 14px;
-      padding: 12px 14px; font-size: 15px; font-weight: 800;
-      background: var(--accent); color: #0b1220;
-    }
-    .tap-random.on { display: block; }
-    h1 { font-size: 14px; margin: 0; font-weight: 800; cursor: pointer; }
-    .cs-entry { color: var(--text); font-size: 13px; font-weight: 650; white-space: nowrap; }
-    .meta { color: var(--muted); font-size: 11px; margin-left: auto; }
-    .progress { height: 4px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
-    .progress > span { display: block; height: 100%; background: linear-gradient(90deg,#22d3ee,#34d399); width: 0%; }
-    .menu-btn {
-      width: 36px; height: 36px; padding: 0; border-radius: 12px; font-size: 18px; line-height: 1;
-      background: rgba(255,255,255,.12);
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      border: 1px solid rgba(255,255,255,.22);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
-      color: var(--text); flex: 0 0 36px;
-    }
-    .menu-btn.on { background: rgba(56,189,248,.85); color: #0b1220; border-color: rgba(255,255,255,.45); }
-    .menu-sheet {
-      display: none; flex-wrap: wrap; gap: 6px; padding: 8px 0 4px;
-    }
-    .menu-sheet.on { display: flex; }
-    .filters { display: contents; }
-    button {
-      border-radius: 999px; padding: 10px 14px; font-size: 14px; font-weight: 700;
-      background: rgba(255,255,255,.10);
-      backdrop-filter: blur(10px) saturate(150%);
-      -webkit-backdrop-filter: blur(10px) saturate(150%);
-      border: 1px solid rgba(255,255,255,.16);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
-      color: var(--text);
-    }
-    .menu-sheet button {
-      padding: 6px 10px; font-size: 12px; font-weight: 700; line-height: 1.2;
-    }
-    .menu-sheet button.active {
-      background: rgba(56,189,248,.82); color: #0b1220;
-      border-color: rgba(255,255,255,.4);
-    }
-    #feed { padding: 10px 12px 80px; display: flex; flex-direction: column; gap: 14px; }
-    .card {
-      border-radius: 22px;
-      padding: 16px 14px 18px;
-      scroll-margin-top: 110px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-    }
-    .card::before {
-      content: "";
-      position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-      pointer-events: none; z-index: 1;
-      background: linear-gradient(
-        135deg,
-        rgba(255,255,255,.75),
-        rgba(255,255,255,.12) 38%,
-        rgba(255,255,255,0) 55%,
-        rgba(255,255,255,.28)
-      );
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-              mask-composite: exclude;
-    }
-    .card::after {
-      content: "";
-      position: absolute; inset: 0; border-radius: inherit;
-      pointer-events: none; z-index: 0; opacity: .8;
-      background: var(--glass-sheen);
-      mix-blend-mode: screen;
-    }
-    .card > * { position: relative; z-index: 2; }
-    .tagrow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .tag { font-size: 11px; color: #0b1220; background: #67e8f9; border-radius: 999px; padding: 3px 9px; font-weight: 800; }
-    .tag.type-quiz { background: #fbbf24; }
-    .difficulty {
-      margin-left: auto; font-size: 12px; letter-spacing: .5px; color: #fbbf24;
-      background: #422006; border: 1px solid #92400e; border-radius: 999px;
-      padding: 3px 9px; font-weight: 900; white-space: nowrap;
-    }
-    .title { font-size: 22px; line-height: 1.4; margin: 0 0 10px; font-weight: 800; word-break: break-word; }
-    .problem {
-      font-size: 17px; line-height: 1.55; color: #e2e8f0; margin: 0 0 12px;
-      padding: 12px 14px; border-radius: 16px;
-      background: rgba(255,255,255,.06);
-      backdrop-filter: blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(10px) saturate(160%);
-      border: 1px solid rgba(255,255,255,.14);
-      border-left: 3px solid var(--accent);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
-    }
-    .block { margin: 0 0 12px; }
-    .label { font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 800; }
-    .one { font-size: 21px; line-height: 1.4; font-weight: 800; }
-    .body { font-size: 18px; line-height: 1.6; white-space: pre-wrap; }
-    .trap .body { color: #fdba74; }
-    .detail .body { color: #e2e8f0; font-size: 16px; }
-    pre.code {
-      margin: 0; padding: 14px; border-radius: 16px;
-      background: rgba(8,12,22,.45); color: #e2e8f0;
-      font-size: 15px; line-height: 1.5; overflow-x: auto; white-space: pre;
-      font-family: ui-monospace, Menlo, monospace; -webkit-overflow-scrolling: touch;
-      border: 1px solid rgba(255,255,255,.12);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-    .choices { display: grid; gap: 8px; }
-    .choices button {
-      border-radius: 16px; text-align: left; padding: 14px; font-size: 16px; line-height: 1.45;
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.18);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
-    }
-    .choices button.correct { background: #064e3b; border-color: var(--ok); }
-    .choices button.wrong { background: #4c0519; border-color: var(--bad); }
-    .explain {
-      margin-top: 10px; padding: 12px; border-radius: 16px;
-      background: rgba(15,118,110,.28); font-size: 16px; line-height: 1.55;
-      border: 1px solid rgba(52,211,153,.28);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
-    }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .actions .speak { grid-column: 1 / -1; background: var(--ok); color: #052e1c; font-size: 15px; padding: 12px; }
-    .actions .mark.on { background: #7c3aed; }
-    .actions .learned.on { background: #059669; }
-    .notes {
-      margin-top: 4px; padding: 12px; border-radius: 16px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
-    }
-    .notes .label { margin-bottom: 8px; }
-    .notes dl { margin: 0; display: grid; gap: 10px; }
-    .notes dt { font-size: 13px; font-weight: 800; color: #7dd3fc; }
-    .notes dd { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: #cbd5e1; }
-    #gloss-view { display: none; padding: 10px 12px 100px; max-width: 100%; overflow-x: hidden; }
-    #gloss-view.on { display: block; }
-    #feed.hide { display: none; }
-    .jump.hide { display: none; }
-    .gloss-search {
-      width: 100%; max-width: 100%; margin-bottom: 10px; padding: 12px 14px; border-radius: 14px;
-      border: 1px solid rgba(255,255,255,.18);
-      background: rgba(255,255,255,.08);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--text); font-size: 16px;
-      box-sizing: border-box; -webkit-appearance: none; appearance: none;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
-    }
-    .gloss-meta { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
-    .gloss-list { display: flex; flex-direction: column; gap: 8px; }
-    .gloss-item {
-      padding: 12px; border-radius: 16px;
-      background: rgba(15,23,42,.42);
-      border: 1px solid rgba(255,255,255,.16);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 18px rgba(0,0,0,.2);
-    }
-    .gloss-item .term {
-      font-weight: 800; color: #7dd3fc; font-size: 14px; line-height: 1.35;
-      margin-bottom: 6px; word-break: break-word; overflow-wrap: anywhere;
-    }
-    .gloss-item .def {
-      font-size: 13px; line-height: 1.5; color: #cbd5e1;
-      word-break: break-word; overflow-wrap: anywhere;
-    }
-    .gloss-empty { color: var(--muted); padding: 30px 8px; text-align: center; }
-
-    /* 幅があるときだけ2カラム表 */
-    @media (min-width: 520px) {
-      .gloss-list { display: none; }
-      .gloss-table-wrap { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .gloss-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-      .gloss-table th, .gloss-table td {
-        text-align: left; vertical-align: top; padding: 10px 8px;
-        border-bottom: 1px solid #1e293b; line-height: 1.45;
-        word-break: break-word; overflow-wrap: anywhere;
-      }
-      .gloss-table th { color: var(--muted); font-size: 11px; position: sticky; top: 108px; background: #0b1220; z-index: 1; }
-      .gloss-table .term-col { width: 32%; font-weight: 800; color: #7dd3fc; }
-    }
-    @media (max-width: 519px) {
-      .gloss-table-wrap { display: none; }
-    }
-    .end { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 0 40px; }
-    .jump {
-      position: fixed; right: 10px; bottom: calc(16px + env(safe-area-inset-bottom));
-      display: flex; flex-direction: column; gap: 8px; z-index: 30;
-    }
-    .jump button {
-      width: 56px; height: 56px; border-radius: 18px; font-size: 22px; padding: 0;
-      background: rgba(15,23,42,.45);
-      backdrop-filter: blur(16px) saturate(170%);
-      -webkit-backdrop-filter: blur(16px) saturate(170%);
-      border: 1px solid rgba(255,255,255,.22);
-      box-shadow: 0 8px 22px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .jump #shuffle {
-      width: 56px; height: 56px; font-size: 26px;
-      background: rgba(14,165,233,.78); color: #0b1220;
-      border-color: rgba(255,255,255,.4);
-    }
-    .jump #podcast {
-      width: 56px; height: 56px; font-size: 22px;
-      background: rgba(51,65,85,.55); color: #f8fafc;
-      border-color: rgba(255,255,255,.22);
-    }
-    .jump #podcast.on {
-      background: #f97316; color: #0b1220; border-color: #fb923c;
-      animation: pod-pulse 1.6s ease-in-out infinite;
-    }
-    @keyframes pod-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-    .pod-banner {
-      display: none; margin: 0 0 8px; padding: 8px 10px; border-radius: 12px;
-      background: #431407; border: 1px solid #c2410c; color: #fed7aa;
-      font-size: 12px; line-height: 1.4; font-weight: 700;
-    }
-    .pod-banner.on { display: block; }
-
-    #tap-view { display: none; padding: 10px 12px 40px; }
-    #tap-view.on { display: block; }
-    /* 外側ラッパーは透明。ガラスは中の小さいブロックだけ */
-    .tap-desk-q, .tap-desk-code {
-      background: transparent;
-      border: 0;
-      box-shadow: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      padding: 0;
-      margin: 0 0 18px;
-      border-radius: 0;
-      overflow: visible;
-    }
-    .tap-desk-q::before, .tap-desk-q::after,
-    .tap-desk-code::before, .tap-desk-code::after { display: none; }
-    .tap-desk-q .title,
-    .tap-desk-code .label {
-      text-shadow: 0 1px 2px rgba(0,0,0,.65), 0 4px 18px rgba(0,0,0,.45);
-    }
-    .tap-desk-code .label { margin-top: 4px; }
-    .tap-built, .tap-pool {
-      background: rgba(15,23,42,.38);
-      backdrop-filter: blur(14px) saturate(170%) brightness(1.06);
-      -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.06);
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 18px;
-      box-shadow:
-        0 8px 24px rgba(0,0,0,.22),
-        inset 0 1px 0 rgba(255,255,255,.35);
-    }
-    body.tap-on-drag .tap-pool,
-    body.tap-on-drag .tap-built {
-      border-color: rgba(255,255,255,.28);
-    }
-    body.tap-on-drag .tap-built {
-      border-color: rgba(56,189,248,.55);
-    }
-    .tap-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-    .tap-chips button {
-      padding: 5px 10px; font-size: 12px; border-radius: 999px;
-    }
-    .tap-chips button.on { background: var(--accent); color: #0b1220; }
-    .tap-item {
-      background: rgba(15,23,42,.42);
-      backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
-      -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
-      border: 1px solid rgba(255,255,255,.2);
-      box-shadow:
-        0 8px 24px rgba(0,0,0,.24),
-        inset 0 1px 0 rgba(255,255,255,.4);
-      border-radius: 18px;
-      padding: 12px 12px 14px; margin-bottom: 10px; width: 100%;
-      text-align: left;
-    }
-    .tap-item .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-    .tap-item .ttl { font-weight: 800; font-size: 18px; }
-    .tap-item .st { font-size: 13px; color: var(--muted); }
-    .tap-item .st.ok { color: var(--ok); }
-    .tap-item .st.ng { color: #fdba74; }
-    .tap-lv { font-size: 12px; font-weight: 800; color: #0b1220; background: #67e8f9; border-radius: 999px; padding: 2px 8px; }
-    .tap-back {
-      margin-bottom: 10px;
-      background: rgba(15,23,42,.4);
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      border: 1px solid rgba(255,255,255,.2);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
-    }
-    .tap-desk-q .tagrow { margin-bottom: 10px; }
-    .tap-desk-q .tap-help a {
-      text-shadow: 0 1px 3px rgba(0,0,0,.7);
-    }
-    .tap-prob {
-      font-size: 17px; line-height: 1.6; color: #e2e8f0;
-      padding: 14px 16px; border-radius: 16px; margin-bottom: 12px; white-space: pre-wrap;
-      background: rgba(255,255,255,.07);
-      backdrop-filter: blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(10px) saturate(160%);
-      border: 1px solid rgba(255,255,255,.14);
-      border-left: 3px solid var(--accent);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.24);
-    }
-    .tap-fold { margin: 0 0 8px; }
-    .tap-fold summary {
-      cursor: pointer; color: #7dd3fc; font-size: 14px; font-weight: 800;
-      list-style: none;
-    }
-    .tap-fold summary::-webkit-details-marker { display: none; }
-    .tap-fold pre {
-      margin: 6px 0 0; padding: 10px 12px; border-radius: 12px;
-      background: rgba(8,12,22,.4);
-      border: 1px solid rgba(255,255,255,.12);
-      font-size: 14px; line-height: 1.4; color: #cbd5e1; white-space: pre-wrap;
-      word-break: break-word; font-family: ui-monospace, Menlo, monospace;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
-    }
-    .tap-io {
-      display: grid; grid-template-columns: 1fr; gap: 8px;
-      margin: 0 0 12px; align-items: start;
-      padding: 12px 12px;
-      border-radius: 18px;
-      background: rgba(15,23,42,.38);
-      backdrop-filter: blur(14px) saturate(170%) brightness(1.06);
-      -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.06);
-      border: 1px solid rgba(255,255,255,.18);
-      box-shadow:
-        0 8px 24px rgba(0,0,0,.22),
-        inset 0 1px 0 rgba(255,255,255,.35);
-    }
-    .tap-io.solo { grid-template-columns: 1fr; }
-    .tap-io .col {
-      padding: 4px 2px; border-radius: 0; min-width: 0;
-      background: transparent;
-      border: 0;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      box-shadow: none;
-    }
-    .tap-io .k { font-size: 12px; font-weight: 800; color: #7dd3fc; margin: 0 0 4px; }
-    .tap-io .k.out { color: #86efac; margin-top: 8px; }
-    .tap-io pre {
-      margin: 0; font-size: 14px; line-height: 1.4; color: #cbd5e1; white-space: pre-wrap;
-      word-break: break-word; font-family: ui-monospace, Menlo, monospace;
-    }
-    .tap-pool, .tap-built {
-      display: grid; gap: 8px; margin: 0 0 12px; min-height: 44px;
-      padding: 6px; border-radius: 14px; border: 1px dashed transparent;
-    }
-    /* drag border colors are set with glass panels above */
-    .tap-line {
-      display: flex; align-items: flex-start; gap: 8px;
-      text-align: left; border-radius: 14px; padding: 12px 12px;
-      font-size: 15px; font-family: ui-monospace, Menlo, monospace; line-height: 1.45;
-      background: rgba(255,255,255,.10);
-      backdrop-filter: blur(10px) saturate(150%);
-      -webkit-backdrop-filter: blur(10px) saturate(150%);
-      border: 1px solid rgba(255,255,255,.2);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 14px rgba(0,0,0,.18);
-      color: #e2e8f0;
-      overflow-wrap: anywhere; touch-action: none; user-select: none;
-      -webkit-user-select: none; cursor: grab;
-    }
-    .tap-line:active { cursor: grabbing; }
-    .tap-line.used { opacity: .28; }
-    .tap-line.built {
-      background: rgba(14,165,233,.18);
-      border-color: rgba(56,189,248,.65);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(56,189,248,.2);
-    }
-    .tap-line.src { opacity: .35; }
-    .tap-grip {
-      flex: 0 0 10px; width: 10px; height: 16px; margin-top: 2px;
-      background: radial-gradient(circle, #64748b 1.15px, transparent 1.3px);
-      background-size: 5px 5px; opacity: .9;
-    }
-    .tap-code {
-      flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word;
-      font-family: ui-monospace, Menlo, monospace; font-size: 15px;
-      border-left: 2px solid #334155;
-    }
-    .tap-line.ghost {
-      position: fixed; z-index: 50; pointer-events: none; margin: 0;
-      box-shadow: 0 12px 28px rgba(0,0,0,.45); transform: rotate(1deg) scale(1.02);
-      opacity: .95;
-    }
-    .tap-ph {
-      height: 6px; border-radius: 99px; background: var(--accent);
-      margin: 2px 4px; pointer-events: none;
-    }
-    .tap-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tap-actions .check { background: var(--ok); color: #052e1c; }
-    .tap-sheet.ok .tap-actions { grid-template-columns: 1fr; }
-    #tap-next {
-      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-      color: #052e16; font-size: 16px; padding: 14px 16px;
-      box-shadow: 0 0 0 1px #facc15, 0 10px 22px rgba(22,163,74,.38);
-      animation: next-glow 1.6s ease-in-out infinite;
-    }
-    #tap-next:active { transform: scale(.98); }
-    @keyframes next-glow {
-      0%, 100% { box-shadow: 0 0 0 1px #facc15, 0 10px 22px rgba(22,163,74,.38); }
-      50% { box-shadow: 0 0 0 2px #fde68a, 0 12px 28px rgba(250,204,21,.45); }
-    }
-    .tap-sheet {
-      display: none; margin-top: 10px; padding: 14px; border-radius: 16px;
-      background: rgba(15,23,42,.45); border: 1px solid rgba(255,255,255,.16);
-      font-size: 15px; line-height: 1.55;
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
-    }
-    .tap-sheet.on { display: block; }
-    .tap-sheet.ok { background: rgba(15,118,110,.32); border-color: rgba(250,204,21,.55); }
-    .tap-sheet.ng { background: rgba(76,5,25,.35); border-color: rgba(251,113,133,.55); }
-    .tap-streak { color: #fde68a; font-weight: 800; font-size: 12px; margin: 4px 0 0; }
-    #tap-fx {
-      position: fixed; inset: 0; z-index: 80; pointer-events: none;
-      overflow: hidden; display: none;
-    }
-    #tap-fx.on { display: block; }
-    .fx-toast {
-      position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
-      padding: 4px; border-radius: 20px; color: #fff;
-      background: linear-gradient(130deg, #fff3b0, #f59e0b 28%, #fde68a 52%, #b45309 76%, #fff7cc);
-      background-size: 220% 220%;
-      box-shadow: 0 0 22px rgba(250,204,21,.55), 0 0 48px rgba(245,158,11,.32);
-      animation: fx-toast 1.9s ease both, fx-gold 1.4s linear infinite;
-    }
-    .fx-inner {
-      display: flex; align-items: center; gap: 16px;
-      min-width: min(82vw, 328px); padding: 18px 24px 18px 18px;
-      background: rgba(32, 32, 36, .92); border-radius: 16px;
-    }
-    .fx-mark {
-      flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%;
-      border: 5px solid #22c55e; box-shadow: 0 0 14px rgba(34,197,94,.55);
-    }
-    .fx-n { font-size: 34px; font-weight: 900; line-height: 1.05; letter-spacing: .04em; }
-    .fx-sub { margin-top: 4px; font-size: 15px; font-weight: 700; color: #e5e7eb; }
-    @keyframes fx-toast {
-      0% { transform: translate(-50%, -42%) scale(.92); opacity: 0; }
-      12% { transform: translate(-50%, -50%) scale(1.03); opacity: 1; }
-      78% { transform: translate(-50%, -52%); opacity: 1; }
-      100% { transform: translate(-50%, -54%); opacity: 0; }
-    }
-    @keyframes fx-gold {
-      0% { background-position: 0% 50%; filter: brightness(1); }
-      50% { background-position: 100% 50%; filter: brightness(1.22); }
-      100% { background-position: 0% 50%; filter: brightness(1); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #tap-next { animation: none !important; }
-      .fx-toast { animation: none; }
-    }
-    .tap-pop {
-      display: none; position: fixed; left: 12px; right: 12px; bottom: calc(18px + env(safe-area-inset-bottom));
-      max-width: 720px; margin: 0 auto; z-index: 40;
-      background: rgba(15,23,42,.48);
-      backdrop-filter: blur(20px) saturate(180%) brightness(1.08);
-      -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.08);
-      border: 1px solid rgba(56,189,248,.45); border-radius: 20px; padding: 14px;
-      box-shadow:
-        0 12px 36px rgba(0,0,0,.4),
-        inset 0 1px 0 rgba(255,255,255,.4);
-    }
-    .tap-pop.on { display: block; }
-    .tap-pop .k { font-size: 12px; color: #7dd3fc; font-weight: 800; margin-bottom: 6px; }
-    .tap-pop code { display: block; font-size: 12px; color: #e2e8f0; margin-bottom: 8px; word-break: break-all; }
-    .tap-help { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
-    .span-all { grid-column: 1 / -1; }
-
-    /* PC: 横いっぱい + もう一段大きく */
-    @media (min-width: 720px) {
-      body { font-size: 18px; padding: 0 0 calc(28px + env(safe-area-inset-bottom)); }
-      .top { padding: 12px 24px 10px; }
-      #feed, #tap-view, #gloss-view { padding-left: 24px; padding-right: 24px; }
-      .card { padding: 24px 28px 26px; border-radius: 26px; }
-      .title { font-size: 28px; line-height: 1.35; }
-      .problem { font-size: 19px; line-height: 1.6; padding: 16px 18px; }
-      .one { font-size: 24px; }
-      .body { font-size: 20px; line-height: 1.65; }
-      .detail .body { font-size: 17px; }
-      .label { font-size: 14px; }
-      pre.code { font-size: 16px; line-height: 1.55; padding: 16px 18px; }
-      .choices button { font-size: 17px; padding: 14px 16px; }
-      .explain { font-size: 17px; }
-      .notes dt { font-size: 16px; }
-      .notes dd { font-size: 16px; }
-      .tap-prob { font-size: 19px; line-height: 1.65; padding: 16px 18px; }
-      .tap-line, .tap-code { font-size: 16px; }
-      .tap-io pre, .tap-fold pre { font-size: 15px; }
-      .tap-sheet { font-size: 16px; }
-      .tap-item .ttl { font-size: 20px; }
-      .tap-help { font-size: 14px; }
-      .jump { right: 24px; }
-      .tap-pop { left: 24px; right: 24px; max-width: none; }
-      .tap-io { grid-template-columns: 1fr 1fr; }
-    }
-    .top header .meta { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-    @media (max-width: 430px) {
-      .top header { gap: 3px; }
-      .top header .cs-entry { font-size: 11px; }
-    }
-  </style>
-  <script defer src="study-account.js?v=1"></script>
+  <meta name="theme-color" content="#f5f5f3">
+  <link rel="stylesheet" href="algotap.css?v=1">
+  <script defer src="study-account.js?v=2"></script>
 </head>
 <body>
   <div class="top">
     <header>
-      <h1 id="home">AlgoTap</h1>
-      <div class="meta" id="counter">—</div>
+      <button type="button" id="home" class="brand-home" aria-label="AlgoTapの問題一覧に戻る">learn-dopamine</button>
+      <div class="meta" id="counter"></div>
       <a class="cs-entry" href="cs-quiz/">CS基礎 4択</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-label="メニュー" aria-expanded="false">☰</button>
       <span data-study-account></span>
     </header>
-    <button type="button" class="tap-random" id="tap-random">ランダムで出題開始</button>
-    <div class="progress"><span id="bar"></span></div>
     <div class="pod-banner" id="pod-banner">ポッドキャスト再生中 · 読み上げ後に自動で次へ · 再タップで停止</div>
     <div class="menu-sheet" id="menu-sheet">
       <div class="filters">
@@ -718,6 +50,18 @@
     <div class="gloss-empty" id="gloss-empty" hidden>該当なし</div>
   </div>
   <div id="tap-view" class="on">
+    <section class="tap-hero" id="tap-hero" aria-labelledby="tap-title">
+      <div>
+        <h1 id="tap-title">AlgoTap</h1>
+        <p>コードを並べて、Pythonで答えを確かめる。</p>
+        <button type="button" class="tap-random" id="tap-random" disabled>ランダムに解く</button>
+      </div>
+      <div class="tap-meter">
+        <span class="tap-meter-label" id="tap-meter-label">クリアした問題</span>
+        <output aria-labelledby="tap-meter-label"><strong id="tap-done">0</strong><small id="tap-total"></small></output>
+        <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+      </div>
+    </section>
     <div id="tap-list"><div class="empty">読み込み中…</div></div>
     <div id="tap-solve" hidden></div>
     <div class="tap-pop" id="tap-pop"></div>
@@ -813,7 +157,7 @@
       account.onChange(() => {
         loadProgress();
         updateStats();
-        if (filter === 'algotap' && !tapCurrent && tapProblems.length) renderTapList();
+        if (filter === 'algotap' && !tapCurrent) renderTapRows();
       });
       const legacy = legacyProgress();
       if (!['learned','saved','algotap'].some(group => Object.keys(legacy[group] || {}).length)) return;
@@ -846,8 +190,10 @@
     function updateStats() {
       const { tapOk, tapN } = tapProgress();
       bar.style.width = tapN ? `${(tapOk / tapN) * 100}%` : "0%";
+      document.getElementById("tap-done").textContent = tapOk;
+      document.getElementById("tap-total").textContent = " / " + tapN;
       if (tapCurrent || filter === "glossary") return;
-      counter.textContent = `${tapOk}/${tapN}`;
+      counter.textContent = filter === "algotap" ? "" : `${tapOk}/${tapN}`;
     }
 
     function setActiveIndex(i, scroll = false) {
@@ -1099,7 +445,7 @@
       feed.classList.toggle("hide", mode !== "feed");
       jump.classList.toggle("hide", mode !== "feed");
       if (mode === "gloss") {
-        showTapRandom(false);
+        showTapHero(false);
         counter.textContent = "用語";
         updateStats();
         renderGlossary(glossQ.value);
@@ -1110,11 +456,11 @@
         renderTapList();
         window.scrollTo(0, 0);
       }
-      if (mode === "feed") showTapRandom(false);
+      if (mode === "feed") showTapHero(false);
     }
 
-    function showTapRandom(on) {
-      tapRandom.classList.toggle("on", !!on);
+    function showTapHero(on) {
+      document.getElementById("tap-hero").hidden = !on;
     }
 
     function tapRec(id) {
@@ -1137,7 +483,7 @@
       hideTapFx();
       fx.innerHTML = `<div class="fx-toast"><div class="fx-inner">
         <div class="fx-mark"></div>
-        <div><div class="fx-n">${streak}問連続</div><div class="fx-sub">Very Good!</div></div>
+        <div class="fx-n">${streak}問連続正解</div>
       </div></div>`;
       fx.classList.add("on");
       try { navigator.vibrate?.(36); } catch {}
@@ -1169,49 +515,65 @@
       openTap(pool[Math.floor(Math.random() * pool.length)].id);
     }
 
+    function renderTapRows() {
+      const directory = tapList.querySelector(".tap-directory");
+      if (!directory) return;
+      const rows = tapFilteredRows();
+      tapRandom.disabled = rows.length === 0;
+      directory.innerHTML = rows.map(p => {
+        const status = tapStatus(p.id);
+        const label = { ok: "クリア", ng: "復習", none: "未解答" }[status];
+        const parts = /^(LC\d+|[ABCE]\d+)\s+(.+)$/.exec(p.title);
+        const code = parts ? parts[1] : p.id.toUpperCase();
+        const title = parts ? parts[2] : p.title;
+        return `<button type="button" class="tap-item" data-pid="${esc(p.id)}">
+          <span class="tap-id">${esc(code)}</span><span><span class="ttl">${esc(title)}</span>
+          <span class="st ${status}">${label}${p.pattern ? " · " + esc(p.pattern) : ""}</span></span>
+        </button>`;
+      }).join("") || '<p class="empty">該当する問題はありません。</p>';
+    }
+
     function renderTapList() {
       hideTapFx();
       tapSolve.hidden = true;
       tapSolve.innerHTML = "";
       tapList.hidden = false;
       tapCurrent = null;
-      showTapRandom(true);
+      showTapHero(true);
       const chips = ["all", "A", "B", "C", "E", "L", "none", "ng"];
       const labels = { all: "全部", A: "A", B: "B", C: "C", E: "型", L: "LC", none: "未解答", ng: "復習" };
-      const rows = tapFilteredRows();
       updateStats();
       tapList.innerHTML = `
-        <div class="tap-help span-all">行を並べてプログラムにする。答え合わせでは、裏で Python を走らせて入力例と同じ出力になるかを見る。</div>
-        <input class="gloss-search span-all" id="tap-q" type="search" placeholder="番号・型（例: A12 / LC1 / Two Sum）。Enterで絞る" enterkeyhint="search" value="${esc(tapQ)}" />
-        <div class="tap-chips span-all">
-          ${chips.map(k => `<button type="button" data-tf="${k}" class="${tapFilter === k ? "on" : ""}">${labels[k]}</button>`).join("")}
+        <div class="tap-tools"><h2>問題一覧</h2>
+          <input class="gloss-search" id="tap-q" type="search" aria-label="問題を検索" placeholder="番号・タイトル・解法で検索">
         </div>
-        ${rows.map(p => {
-          const st = tapStatus(p.id);
-          const label = st === "ok" ? "できた" : st === "ng" ? "やり直し" : "まだ";
-          return `<button type="button" class="tap-item" data-pid="${esc(p.id)}">
-            <div class="row"><span class="ttl">${esc(p.title)}</span><span class="tap-lv">${esc(p.level)}</span></div>
-            <div class="st ${st}">${label} · ${esc(p.pattern || "")}</div>
-          </button>`;
-        }).join("") || '<div class="empty span-all">この条件の問題はない</div>'}
-      `;
-      const qEl = document.getElementById("tap-q");
-      if (qEl) {
-        qEl.oninput = () => { tapQ = qEl.value; };
-        qEl.onkeydown = (e) => {
-          if (e.key === "Enter") { e.preventDefault(); tapQ = qEl.value; renderTapList(); }
+        <div class="tap-chips" role="group" aria-label="問題を絞り込む">
+          ${chips.map(k => `<button type="button" data-tf="${k}" aria-pressed="${tapFilter === k}" class="${tapFilter === k ? "on" : ""}">${labels[k]}</button>`).join("")}
+        </div>
+        <div class="tap-directory"></div>`;
+      const search = document.getElementById("tap-q");
+      const directory = tapList.querySelector(".tap-directory");
+      search.value = tapQ;
+      search.oninput = () => { tapQ = search.value; renderTapRows(); };
+      tapList.querySelectorAll("[data-tf]").forEach(button => {
+        button.onclick = () => {
+          tapFilter = button.dataset.tf;
+          tapList.querySelectorAll("[data-tf]").forEach(item => {
+            item.classList.toggle("on", item === button);
+            item.setAttribute("aria-pressed", String(item === button));
+          });
+          renderTapRows();
         };
-      }
-      tapList.querySelectorAll("[data-tf]").forEach(b => {
-        b.onclick = () => { tapFilter = b.dataset.tf; renderTapList(); };
       });
-      tapList.querySelectorAll("[data-pid]").forEach(b => {
-        b.onclick = () => openTap(b.dataset.pid);
-      });
+      directory.onclick = event => {
+        const button = event.target.closest("[data-pid]");
+        if (button) openTap(button.dataset.pid);
+      };
+      renderTapRows();
     }
 
     function openTap(id) {
-      showTapRandom(false);
+      showTapHero(false);
       const p = tapProblems.find(x => x.id === id);
       if (!p) return;
       hideTapFx();
@@ -1262,19 +624,19 @@
           <h2 class="title">${esc(p.title)}</h2>
           <div class="tap-prob">${esc(p.problem)}</div>
           ${tapIoHTML(p)}
-          ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:#7dd3fc">公式問題</a></div>` : ""}
+          ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener">公式問題</a></div>` : ""}
         </div>
         <div class="tap-desk-code">
           <div class="label">組み立て</div>
-          <div class="tap-built">${tapBuilt.map(id => lineHTML(id, "built")).join("") || '<div class="tap-help">下の行をドラッグ、またはタップして足す</div>'}</div>
+          <div class="tap-built">${tapBuilt.map(id => lineHTML(id, "built")).join("") || '<div class="tap-help">使う行を下から選んでください</div>'}</div>
           <div class="label">まだ使ってない行</div>
           <div class="tap-pool">${tapPool.filter(id => !tapBuilt.includes(id)).map(id => lineHTML(id, "")).join("")}</div>
           <div class="tap-actions">
             <button type="button" id="tap-reset">リセット</button>
             <button type="button" class="check" id="tap-check">答え合わせ</button>
           </div>
-          <div class="tap-sheet" id="tap-sheet"></div>
-          <div class="tap-help">ドラッグで並べ替え。タップで足す／戻す。長押しでその行の意味。並べたプログラムを裏で走らせて、入力例と同じ出力になるかで見る。初期化の順が違っても、同じ結果ならよい。</div>
+          <div class="tap-sheet" id="tap-sheet" role="status"></div>
+          <div class="tap-help">タップで追加・取り消し、ドラッグで並べ替え。長押しするとその行の意味を読めます。</div>
         </div>
       `;
       document.getElementById("tap-back").onclick = () => renderTapList();
@@ -1291,6 +653,11 @@
 
     function wireTapLine(el) {
       const id = el.dataset.bid;
+      el.addEventListener("click", event => {
+        if (event.detail !== 0) return;
+        toggleTapLine(id);
+        tapSolve.querySelector(`[data-bid="${CSS.escape(id)}"]`)?.focus();
+      });
       el.addEventListener("pointerdown", (e) => {
         if (e.button && e.button !== 0) return;
         if (tapDrag) return;
@@ -1427,9 +794,13 @@
         tapLong = false;
         return;
       }
+      toggleTapLine(d.id);
+    }
+
+    function toggleTapLine(id) {
       hideTapPop();
-      if (d.el.classList.contains("built")) tapBuilt = tapBuilt.filter(x => x !== d.id);
-      else tapBuilt.push(d.id);
+      if (tapBuilt.includes(id)) tapBuilt = tapBuilt.filter(x => x !== id);
+      else tapBuilt.push(id);
       drawTapSolve();
     }
 
@@ -1792,6 +1163,7 @@
     document.getElementById("next").onclick = () => go(1);
     podBtn.onclick = () => togglePodcast();
     document.addEventListener("keydown", e => {
+      if (feed.classList.contains("hide") || e.target.closest("input, textarea, button, a, dialog, [contenteditable]")) return;
       if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
       if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); go(1); }
       if (e.key === " " && !/input|textarea/i.test(e.target.tagName)) {
@@ -1869,7 +1241,7 @@
       const html = document.documentElement;
       if (!on || !bgList.length) {
         html.classList.remove("bg-on");
-        html.style.backgroundImage = "";
+        html.style.removeProperty("--study-wallpaper");
         bgCurrent = "";
         return;
       }
@@ -1882,7 +1254,7 @@
       preloadBg(name).then(() => {
         if (bgCurrent !== name || !bgOn()) return;
         html.classList.add("bg-on");
-        html.style.backgroundImage = `url("./bg/${name}")`;
+        html.style.setProperty("--study-wallpaper", `url("./bg/${name}")`);
       });
     }
     menuBtn.onclick = () => setMenu(!menuSheet.classList.contains("on"));
@@ -1928,7 +1300,7 @@
           bgCurrent = name;
           return preloadBg(name).then(() => {
             document.documentElement.classList.add("bg-on");
-            document.documentElement.style.backgroundImage = `url("./bg/${name}")`;
+            document.documentElement.style.setProperty("--study-wallpaper", `url("./bg/${name}")`);
           });
         }
       })
