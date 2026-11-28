@@ -330,3 +330,7 @@
 #question pre { font-size: 1rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; padding: .7rem; background: #f5f5f5; }
 
 .home-controls #open-settings { min-height: 42px; padding: .4rem .85rem; border: 1px solid #ccc; border-radius: .55rem; background: white; color: inherit; font: inherit; white-space: nowrap; }
+
+.site-nav .algo-entry { font-weight:600; text-decoration:underline; text-underline-offset:.22em; }
+.cs-home .site-nav {flex-wrap:wrap;}
+@media (max-width:480px) { .site-nav .home-destinations,.site-nav .home-controls {gap:.45rem;} .cs-home .site-nav {row-gap:0;} }

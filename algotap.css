@@ -154,3 +154,6 @@ input::placeholder { color: #626262; }
   .cs-entry { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .fx-toast { animation: none; } }
+
+.quiz-settings-link { display:inline-flex; align-items:center; min-height:40px; padding:0 .65rem; border:1px solid var(--line); background:var(--white); border-radius:7px; text-decoration:none; font-size:14px; font-weight:600; white-space:nowrap; }
+@media(max-width:560px){ .top header {flex-wrap:wrap; padding-block:5px; gap:4px 8px;} .top .meta:empty { display:none; } .top .meta {order:1; flex-basis:100%;} .top .menu-btn {margin-left:auto;} }

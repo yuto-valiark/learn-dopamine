@@ -1,5 +1,10 @@
 'use strict';
 
+const settingsButton = document.getElementById('open-settings');
+const settingsDialog = document.getElementById('filters');
+settingsButton.onclick = () => settingsDialog.showModal();
+if (new URLSearchParams(location.search).has('settings')) settingsDialog.showModal();
+
 async function openHome() {
   const params = new URLSearchParams(location.search);
   if (!params.has('settings') && (['subject', 'priority', 'source', 'set', 'question', 'run'].some(key => params.has(key)) || /^#q\d+$/.test(location.hash))) {
@@ -98,7 +103,7 @@ function setupSettings(subjects, questions, profile) {
     el('shuffle').checked = !!round?.shuffled;
     el('predict-first').checked = profile?.mark('predict') === true;
     count();
-    el('filters').showModal();
+    if (!settingsDialog.open) settingsDialog.showModal();
   }
   el('open-settings').disabled = false;
   el('open-settings').onclick = open;
@@ -109,5 +114,5 @@ function setupSettings(subjects, questions, profile) {
   };
   el('apply').onclick = () => location.assign('practice/?'+query());
   profile?.onChange(() => { if (el('filters').open) count(); });
-  if (new URLSearchParams(location.search).has('settings')) open();
+  if (settingsDialog.open) open();
 }
