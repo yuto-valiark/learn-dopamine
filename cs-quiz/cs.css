@@ -39,3 +39,52 @@
 .filter-actions { padding: .7rem 1rem; border-top: 1px solid var(--quest-line); background: white; }
 #retry-one { margin-top: .5rem; }
 .cs-page code, .cs-page pre { font-family: ui-monospace, monospace; }
+
+.cs-home { margin: 0; color: var(--quest-text); font-family: system-ui, sans-serif; }
+.cs-home main { max-width: 56rem; margin: auto; padding: 1rem clamp(1rem,4vw,2.5rem) 3rem; }
+.cs-home nav a,.cs-home footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--subject-ink); }
+.cs-home header { padding: clamp(1.15rem,4vw,2.2rem); background: #e2efec; border: 1px solid var(--subject-shadow); border-radius: 1.1rem; }
+.cs-home h1 { font-size: clamp(1.8rem,5vw,2.8rem); color: #183d43; line-height: 1.15; margin: 0; }
+.cs-home header p { color: #3b595b; margin: .65rem 0 1.15rem; }
+.home-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.home-actions a,.course-links a { min-height: 44px; display: flex; align-items: center; border: 1px solid var(--quest-line); border-radius: .65rem; color: var(--quest-text); text-decoration: none; background: white; }
+.home-actions a { padding: .4rem .9rem; font-weight: 650; }
+.home-actions .start-link { background: #145a57; border-color: #145a57; color: white; }
+.cs-home h2 { margin: 1.6rem 0 .6rem; font-size: 1.15rem; }
+.course-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; gap: .55rem; list-style: none; margin: 0; }
+.course-links a { justify-content: space-between; gap: .75rem; padding: .7rem .85rem; }
+.course-links span { color: var(--quest-muted); white-space: nowrap; font-size: .87rem; }
+.cs-home a:hover,.cs-home a:focus-visible { outline: 2px solid var(--subject-ink); outline-offset: 1px; }
+.cs-home footer { padding-top: .9rem; }
+#mobile-evidence:not([hidden]) { display: none; }
+@media (max-width: 600px) {
+  .course-links { grid-template-columns: 1fr; }
+  .cs-page .practice-tools { gap: .4rem; }
+  .cs-page .question-count { flex-wrap: wrap; }
+  .cs-page #text-figure > summary { min-height: 44px; padding-block: .55rem; }
+  #mobile-evidence:not([hidden]) { display: block; margin-top: .7rem; color: var(--quest-text); font-size: .94rem; }
+  #mobile-evidence table { border-collapse: collapse; width: 100%; font: inherit; }
+  #mobile-evidence th,#mobile-evidence td { padding: .38rem; border: 1px solid #bdcecd; text-align: start; vertical-align: top; }
+  #mobile-evidence th { background: #daeae7; }
+  #mobile-evidence td { background: #fff; }
+  #mobile-evidence pre { padding: .65rem; border-radius: .5rem; background: #17333c; color: white; font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #mobile-evidence ol { padding-inline-start: 1.7rem; }
+  #mobile-evidence li { background: #fff; padding: .32rem .5rem; margin: .25rem 0; border-left: 2px solid var(--subject-shadow); }
+  #mobile-evidence p { margin-block: .5rem; }
+  #mobile-evidence:not([hidden]) ~ #text-figure { display: none; }
+  .cs-page #mobile-evidence:not([hidden]) + .figure-preview { padding: 0 .8rem; margin: .5rem 0 0; }
+  #mobile-evidence:not([hidden]) + .figure-preview img { display: none; }
+  #mobile-evidence:not([hidden]) + .figure-preview .zoom-label { position: static; border: 0; font-size: .88rem; }
+}
+
+#items a {
+  display: flex; justify-content: center; align-items: center; gap: .2rem;
+  min-height: 44px; border: 1px solid var(--quest-line); border-radius: .65rem;
+  color: var(--quest-text); text-decoration: none; background: white; font-weight: 650;
+}
+#items a[aria-current] { outline: 2px solid var(--subject-ink); background: var(--subject-card); }
+#items a span { font-size: .75rem; }
+#mobile-evidence { max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; }
+
+#mobile-evidence .transmission strong { display: block; color: #155853; font-size: .86rem; }
+#mobile-evidence .transmission span { display: block; margin-top: .16rem; }

@@ -2,94 +2,20 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f8f8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f7f7">
   <title>CS基礎 4択 | learn-dopamine</title>
   <link rel="stylesheet" href="../study-quest/english/style.css">
-  <link rel="stylesheet" href="../study-quest/quest.css">
-  <link rel="stylesheet" href="cs.css?v=2">
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="cs.css?v=4">
+  <script src="home.js" defer></script>
 </head>
-<body class="practice-page cs-page">
-  <main>
-    <header class="practice-header">
-      <a class="quiz-back" href="../" aria-label="AlgoTapに戻る">‹ AlgoTap</a>
-      <div class="practice-title"><h1>CS基礎 4択</h1><span id="scope-label"></span></div>
-      <button id="filters-open" class="primary" type="button" aria-haspopup="dialog" disabled>出題設定</button>
-    </header>
-    <div class="practice-tools">
-      <progress id="progress" class="quest-progress" value="0" max="325" aria-label="この範囲の回答済み問題数"></progress>
-      <span id="progress-label"></span>
-      <button id="list-open" class="question-list-trigger" type="button" aria-haspopup="dialog" disabled>問題一覧</button>
-    </div>
-    <div id="stage" class="practice-stage">
-      <p id="status" role="status">問題を読み込み中…</p>
-      <section id="quiz" class="quiz-card" hidden aria-labelledby="question">
-        <div class="question-panel">
-          <div class="question-count"><span id="position"></span><span id="priority"></span></div>
-          <p id="topic"></p>
-          <h2 id="question" tabindex="-1"></h2>
-          <button id="figure-open" class="figure-preview" type="button" aria-label="問題の図を拡大" aria-haspopup="dialog">
-            <img id="figure" class="problem-image" alt="">
-            <span class="zoom-label" aria-hidden="true">拡大 ↗</span>
-          </button>
-          <details id="text-figure"><summary>図を文字で読む</summary><pre id="evidence"></pre></details>
-        </div>
-        <div id="options" class="answers" role="group" aria-label="答えの選択肢"></div>
-        <section id="feedback" hidden aria-labelledby="verdict">
-          <h3 id="verdict" tabindex="-1"></h3>
-          <p id="correct-answer"></p>
-          <div id="explanation"></div>
-          <div id="extras"></div>
-          <button id="retry-one" type="button" class="help-button">この問題を解き直す</button>
-        </section>
-        <div class="chat-help">
-          <button id="ask" class="help-button" type="button" aria-controls="chat-next" aria-expanded="false">ChatGPTへの質問文をコピー</button>
-          <div id="chat-next" class="chat-next" hidden>
-            <p id="copy-status" role="status"></p>
-            <textarea id="copy-fallback" aria-label="ChatGPTに貼り付ける質問文" readonly hidden></textarea>
-            <a id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTを開く</a>
-          </div>
-        </div>
-      </section>
-      <section id="summary" class="quiz-card score-card" hidden>
-        <h2 tabindex="-1" id="summary-title">この範囲の結果</h2><p id="score"></p>
-        <div class="actions">
-          <button id="retry-wrong" type="button" class="primary" hidden></button>
-          <button id="resume" type="button">問題を見直す</button>
-          <button id="summary-filters" type="button">出題設定</button>
-        </div>
-      </section>
-    </div>
-    <nav id="navigation" class="advance-dock" hidden aria-label="問題の移動">
-      <button id="prev" type="button">前の問題</button>
-      <button id="next" type="button" class="next-button">次の問題</button>
-    </nav>
-    <dialog id="filters" class="question-list-dialog" aria-labelledby="filters-title">
-      <header class="question-list-header"><div><h2 id="filters-title">出題設定</h2><p>科目と優先度は複数選択可。未選択ならすべて。</p></div>
-        <form method="dialog"><button>閉じる</button></form></header>
-      <div class="question-list-scroll">
-        <fieldset class="shuffle-phases" id="practice-mode"><legend>解き方</legend>
-          <label><input type="checkbox" id="shuffle">シャッフル</label>
-          <label><input type="checkbox" id="wrong-only">間違えた問題だけ</label>
-        </fieldset>
-        <fieldset class="shuffle-phases" id="subjects"><legend>科目・分野</legend></fieldset>
-        <fieldset class="shuffle-phases" id="priorities"><legend>就活優先度</legend></fieldset>
-      </div>
-      <footer class="filter-actions"><button id="clear" type="button">選択を解除</button>
-        <button id="apply" class="primary" type="button"></button><span id="match-status" class="visually-hidden" role="status"></span></footer>
-    </dialog>
-    <dialog id="list" class="question-list-dialog" aria-labelledby="list-title">
-      <header class="question-list-header"><div><h2 id="list-title">問題一覧</h2><p id="list-count"></p></div>
-        <form method="dialog"><button>閉じる</button></form></header>
-      <div class="question-list-scroll"><ol id="items" class="question-list-items"></ol></div>
-    </dialog>
-    <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-title">
-      <header><strong id="figure-title">問題の図</strong><button id="figure-zoom" type="button" aria-pressed="false">拡大</button>
-        <form method="dialog"><button>閉じる</button></form></header>
-      <div id="figure-view" class="figure-view" tabindex="0" aria-label="画像の表示欄"><img id="figure-full" alt=""></div>
-    </dialog>
-    <noscript>問題を解くにはJavaScriptを有効にしてください。</noscript>
-  </main>
-</body>
-</html>
+<body class="cs-page cs-home"><main>
+  <nav><a href="../">‹ AlgoTap</a></nav>
+  <header><h1>CS基礎 4択</h1><p id="bank-size">図で解く問題集</p>
+    <div class="home-actions"><a class="start-link" href="practice/" id="continue-link">練習を始める</a><a href="practice/?settings=1">出題設定</a></div>
+  </header>
+  <section aria-labelledby="field-heading"><h2 id="field-heading">分野から解く</h2><ul id="fields" class="course-links"></ul></section>
+  <section aria-labelledby="course-heading"><h2 id="course-heading">大学の科目から解く</h2><ul id="courses" class="course-links"></ul></section>
+  <footer><a href="practice/?scope=all">全分野を開く</a></footer>
+  <noscript>練習を始めるにはJavaScriptを有効にしてください。</noscript>
+</main></body></html>

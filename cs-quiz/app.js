@@ -40,7 +40,7 @@ function paragraphs(parent, text) {
 
 function normalizeScope(raw = {}) {
   function valid(values, allowed) {
-    return Array.isArray(values) ? [...new Set(values.map(String).filter(x => Object.hasOwn(allowed, x)))] : [];
+    return Array.isArray(values) ? [...new Set(values.map(String).filter(x => Object.hasOwn(allowed, x)))].sort() : [];
   }
   return {subjects: valid(raw.subjects, bank.subjects), priorities: valid(raw.priorities, priorities)};
 }
@@ -52,9 +52,34 @@ function matches(filter) {
   );
 }
 
-function readSaved() {
-  try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
+function readSaved(key = storageKey) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; }
   catch { return {}; }
+}
+
+function checkpointKey(filter) {
+  return storageKey + ':scope:' + filter.subjects.join(',') + '|' + filter.priorities.join(',');
+}
+
+function newRunId() {
+  return crypto.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+}
+
+function questionUrl(id, result = false) {
+  const url = new URL(location.href);
+  url.search = '';
+  url.hash = '';
+  for (const subject of scope.subjects) url.searchParams.append('subject', subject);
+  for (const priority of scope.priorities) url.searchParams.append('priority', priority);
+  url.searchParams.set('question', id);
+  if (round) url.searchParams.set('run', round.key);
+  if (result) url.searchParams.set('view', 'result');
+  return url;
+}
+
+function writeRoute(method, result = false) {
+  const url = questionUrl(questions[current].id, result);
+  if (url.href !== location.href) history[method](null, '', url.href);
 }
 
 function validAnswers(raw, pool) {
@@ -72,9 +97,19 @@ function save(gradedId) {
     const latest = validAnswers(readSaved().answers, bank.questions);
     if (gradedId !== undefined) latest[gradedId] = answers[gradedId];
     Object.assign(answers, latest);
-    localStorage.setItem(storageKey, JSON.stringify({
-      scope, id: questions[current].id, answers, round, retryingId, summary: !el('summary').hidden
-    }));
+    if (round) {
+      const other = readSaved(storageKey + ':run:' + round.key).round;
+      if (other?.key === round.key) {
+        const picks = validAnswers(other.picks, questions);
+        if (gradedId !== undefined) picks[gradedId] = answers[gradedId];
+        Object.assign(round.picks, picks);
+      }
+    }
+    const checkpoint = {scope, id: questions[current].id, round, retryingId, summary: !el('summary').hidden};
+    const encoded = JSON.stringify(checkpoint);
+    localStorage.setItem(storageKey, JSON.stringify({...checkpoint, answers}));
+    localStorage.setItem(checkpointKey(scope), encoded);
+    if (round) localStorage.setItem(storageKey + ':run:' + round.key, encoded);
   }
   catch { /* Private browsing and full storage still allow a practice session. */ }
 }
@@ -101,7 +136,7 @@ function beginRound(pool, shuffled, wrongOnly) {
     }
   }
   round = shuffled || wrongOnly
-    ? {shuffled, wrongOnly, order: questions.map(q => q.id), picks: Object.create(null)}
+    ? {key: newRunId(), shuffled, wrongOnly, order: questions.map(q => q.id), picks: Object.create(null)}
     : null;
   retryingId = null;
 }
@@ -111,10 +146,9 @@ function restoreRound(saved) {
   const byId = new Map(questions.map(q => [q.id, q]));
   const order = saved.order;
   if (!order.length || new Set(order).size !== order.length || !order.every(id => byId.has(id))) return;
-  if (!saved.wrongOnly && order.length !== questions.length) return;
   // Keep the original review list, including questions corrected during this round.
   questions = order.map(id => byId.get(id));
-  round = {shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, picks: validAnswers(saved.picks, questions)};
+  round = {key: saved.key || newRunId(), shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, picks: validAnswers(saved.picks, questions)};
 }
 
 function countAnswered() {
@@ -308,10 +342,47 @@ function renderChoices(q) {
   renderChatHelp(q, picked);
 }
 
-function display(index, focus = true) {
+function mobileEvidence(q) {
+  const panel = el('mobile-evidence');
+  panel.replaceChildren();
+  panel.hidden = !['terminal', 'table', 'record', 'exchange', 'sequence'].includes(q.figureKind);
+  if (panel.hidden) return;
+  const lines = q.evidence.split('\n').filter(Boolean);
+  if (q.figureKind === 'terminal') {
+    panel.append(make('pre', lines.join('\n')));
+  } else if (q.figureKind === 'table' || q.figureKind === 'record') {
+    const table = make('table');
+    const notes = lines.indexOf('補足');
+    const rows = notes < 0 ? lines : lines.slice(0, notes);
+    for (const [i, line] of rows.entries()) {
+      const row = table.insertRow();
+      for (const cell of line.split(' | ')) row.append(make(i ? 'td' : 'th', cell));
+    }
+    panel.append(table);
+    if (notes >= 0) for (const note of lines.slice(notes + 1)) panel.append(make('p', note));
+  } else {
+    const steps = make('ol');
+    if (q.figureKind === 'exchange') {
+      for (const line of lines.slice(1)) {
+        const [source, target, label] = line.split(' | ');
+        const transmission = make('li');
+        transmission.className = 'transmission';
+        transmission.append(make('strong', source + ' → ' + target), make('span', label));
+        steps.append(transmission);
+      }
+    } else {
+      for (const field of lines[0].split(' | ')) steps.append(make('li', field));
+      for (const note of lines.slice(1)) panel.append(make('p', note));
+    }
+    if (steps.children.length) panel.prepend(steps);
+  }
+}
+
+function display(index, focus = true, method = 'pushState') {
   current = index;
   const q = questions[index];
-  if (/^#q\d+$/.test(location.hash)) history.replaceState(null, '', '#q' + q.id);
+  writeRoute(method);
+  document.title = '問' + q.id + ' ' + q.title + ' | CS基礎 4択';
   const subjectNames = scope.subjects.map(s => bank.subjects[s]);
   const bands = scope.priorities.map(s => priorities[s]);
   const label = (subjectNames.join('・') || '全科目') + ' ／ ' + (bands.join('・') || '全優先度');
@@ -322,6 +393,7 @@ function display(index, focus = true) {
   el('priority').textContent = '就活 ' + priorities[q.priority];
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
   el('question').replaceChildren(rich(q.prompt));
+  mobileEvidence(q);
   el('figure').src = q.figure;
   el('figure').alt = q.alt;
   el('evidence').textContent = q.evidence;
@@ -341,13 +413,18 @@ function openList() {
   const picks = attempts();
   const items = questions.map((q, index) => {
     const item = make('li');
-    const button = make('button', String(q.id));
-    button.type = 'button';
+    const button = make('a', String(q.id));
+    button.href = questionUrl(q.id).href;
     const mark = !Object.hasOwn(picks, q.id) ? '' : (picks[q.id] === q.answer ? '○' : '×');
     if (mark) button.append(make('span', mark));
     button.setAttribute('aria-label', '問' + q.id + ' ' + q.title + (mark ? ' ' + mark : ' 未回答'));
     if (index === current) button.setAttribute('aria-current', 'true');
-    button.onclick = () => { el('list').close(); display(index); };
+    button.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      el('list').close();
+      display(index);
+    };
     item.append(button);
     return item;
   });
@@ -357,7 +434,9 @@ function openList() {
   el('items').querySelector('[aria-current]')?.scrollIntoView({block: 'nearest'});
 }
 
-function summary() {
+function summary(method = 'pushState') {
+  writeRoute(method, true);
+  document.title = 'この範囲の結果 | CS基礎 4択';
   const wrong = misses(questions, attempts());
   const finished = countAnswered();
   const correct = finished - wrong.length;
@@ -370,26 +449,62 @@ function summary() {
   save();
 }
 
+function restoreLocation() {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  const last = readSaved();
+  answers = validAnswers(last.answers, bank.questions);
+  const params = new URLSearchParams(location.search);
+  const requestedId = Number(params.get('question') || location.hash.match(/^#q(\d+)$/)?.[1]);
+  const linked = requestedId || ['subject', 'priority', 'scope', 'run'].some(key => params.has(key));
+  const lastScope = normalizeScope(last.scope);
+  scope = linked ? normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority')}) : lastScope;
+  questions = matches(scope);
+  if (requestedId && bank.questions.some(q => q.id === requestedId) && !questions.some(q => q.id === requestedId)) {
+    scope = normalizeScope();
+    questions = matches(scope);
+  }
+  let checkpoint = readSaved(checkpointKey(scope));
+  if (!checkpoint.id && checkpointKey(scope) === checkpointKey(lastScope)) checkpoint = last;
+  const runId = params.get('run');
+  if (runId) {
+    const run = readSaved(storageKey + ':run:' + runId);
+    checkpoint = run.round?.key === runId && checkpointKey(normalizeScope(run.scope)) === checkpointKey(scope) ? run : {};
+  }
+  round = null;
+  retryingId = null;
+  // A shared, ordinary question URL always opens the full filtered list.
+  if ((!requestedId || runId) && (!requestedId || checkpoint.round?.order?.includes(requestedId))) restoreRound(checkpoint.round);
+  if (!checkpoint.round || round) retryingId = checkpoint.retryingId ?? null;
+  el('status').hidden = Boolean(questions.length);
+  el('list-open').disabled = !questions.length;
+  if (!questions.length) {
+    el('quiz').hidden = el('summary').hidden = el('navigation').hidden = true;
+    el('status').textContent = 'この組み合わせは0問です。「出題設定」から科目か優先度を変更してください。';
+    openFilters();
+    return;
+  }
+  const showResult = params.get('view') === 'result' ? (!runId || !!round) : (!requestedId && checkpoint.summary);
+  const index = Math.max(0, questions.findIndex(q => q.id === (requestedId || checkpoint.id)));
+  display(index, false, 'replaceState');
+  if (showResult) summary('replaceState');
+  if (params.has('settings')) openFilters();
+}
+
 async function start() {
-  const response = await fetch('questions.json');
+  const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw new Error(String(response.status));
   bank = await response.json();
-  const saved = readSaved();
-  const savedScope = normalizeScope(saved.scope || {});
-  scope = savedScope;
-  answers = validAnswers(saved.answers, bank.questions);
-
-  const params = new URLSearchParams(location.search);
-  const linked = params.has('subject') || params.has('priority');
-  if (linked) scope = normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority')});
-  questions = matches(scope);
-  const sameScope = ['subjects', 'priorities'].every(key =>
-    scope[key].length === savedScope[key].length && scope[key].every(tag => savedScope[key].includes(tag)));
-  const anchorId = Number(location.hash.match(/^#q(\d+)$/)?.[1]);
-  if (sameScope && (!anchorId || (Array.isArray(saved.round?.order) && saved.round.order.includes(anchorId)))) {
-    restoreRound(saved.round);
+  // Preserve a pre-upgrade checkpoint even when the first visit opens another subject.
+  const legacy = readSaved();
+  if (legacy.id) {
+    const key = checkpointKey(normalizeScope(legacy.scope));
+    try {
+      if (!localStorage.getItem(key)) {
+        const {answers: previousAnswers, ...position} = legacy;
+        localStorage.setItem(key, JSON.stringify(position));
+      }
+    } catch { /* The URL still works when storage is disabled. */ }
   }
-  if (sameScope && (!saved.round || round)) retryingId = saved.retryingId ?? null;
   buildFilters();
   el('filters-open').onclick = el('summary-filters').onclick = openFilters;
   el('filters').onchange = showCount;
@@ -404,19 +519,18 @@ async function start() {
     const pool = matches(selectedScope);
     const selected = wrongOnly ? misses(pool, answers) : pool;
     if (!selected.length) return;
-    scope = selectedScope;
-    beginRound(selected, el('shuffle').checked, wrongOnly);
+    const previousScope = scope;
+    scope = normalizeScope(selectedScope);
+    const checkpoint = readSaved(checkpointKey(scope));
+    const shuffled = el('shuffle').checked;
+    const resumeRound = checkpointKey(previousScope) !== checkpointKey(scope)
+      && checkpoint.round?.shuffled === shuffled && checkpoint.round?.wrongOnly === wrongOnly;
+    beginRound(resumeRound ? pool : selected, !resumeRound && shuffled, !resumeRound && wrongOnly);
+    if (resumeRound) restoreRound(checkpoint.round);
     el('filters').close();
-    const url = new URL(location.href);
-    url.searchParams.delete('subject');
-    url.searchParams.delete('priority');
-    for (const s of scope.subjects) url.searchParams.append('subject', s);
-    for (const p of scope.priorities) url.searchParams.append('priority', p);
-    url.hash = '';
-    history.replaceState(null, '', url);
     el('status').hidden = true;
     el('list-open').disabled = false;
-    display(round ? 0 : Math.max(0, questions.findIndex(q => q.id === oldID)));
+    display(round && !resumeRound ? 0 : Math.max(0, questions.findIndex(q => q.id === (checkpoint.id || oldID))));
   };
   el('list-open').onclick = openList;
   el('prev').onclick = () => { if (current > 0) display(current - 1); };
@@ -439,16 +553,8 @@ async function start() {
     el('figure-zoom').setAttribute('aria-pressed', String(zoom));
   };
   el('filters-open').disabled = false;
-  if (!questions.length) {
-    el('status').textContent = 'この組み合わせは0問です。「出題設定」から科目か優先度を変更してください。';
-    openFilters();
-    return;
-  }
-  el('status').hidden = true;
-  el('list-open').disabled = false;
-  const number = anchorId || saved.id;
-  display(Math.max(0, questions.findIndex(q => q.id === number)), false);
-  if (sameScope && !anchorId && saved.summary && (!saved.round || round)) summary();
+  window.addEventListener('popstate', restoreLocation);
+  restoreLocation();
 }
 
 start().catch(() => { el('status').hidden = false; el('status').textContent = '問題を読み込めませんでした。ページを再読み込みしてください。'; });
