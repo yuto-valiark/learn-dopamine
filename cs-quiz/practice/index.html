@@ -8,8 +8,8 @@
   <base href="../">
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
-  <link rel="stylesheet" href="cs.css?v=5">
-  <script src="app.js?v=6" defer></script>
+  <link rel="stylesheet" href="cs.css?v=8">
+  <script src="app.js?v=8" defer></script>
 </head>
 <body class="practice-page cs-page">
   <main>
@@ -29,7 +29,7 @@
       <p id="status" role="status">問題を読み込み中…</p>
       <section id="quiz" class="quiz-card" hidden aria-labelledby="question">
         <div class="question-panel">
-          <div class="question-count"><span id="position"></span><span id="priority"></span></div>
+          <div class="question-count"><span id="position"></span><span id="priority"></span><button type="button" id="jump-choices" aria-controls="options">選択肢へ ↓</button></div>
           <p id="topic"></p>
           <h2 id="question" tabindex="-1"></h2>
           <div id="mobile-evidence" hidden></div>
@@ -38,9 +38,11 @@
             <span class="zoom-label" aria-hidden="true">図を拡大</span>
           </button>
           <details id="text-figure"><summary>図を文字で読む</summary><pre id="evidence"></pre></details>
+          <div id="object-photos"></div>
         </div>
         <div class="response-panel">
-          <h3 class="choices-heading">選択肢</h3>
+          <h3 class="choices-heading" id="choices-heading" tabindex="-1">選択肢</h3>
+          <button id="reveal-options" class="help-button" type="button" aria-controls="options" hidden>考えたので4択を見る</button>
           <div id="options" class="answers" role="group" aria-label="答えの選択肢"></div>
           <section id="feedback" hidden aria-labelledby="verdict">
             <h3 id="verdict" tabindex="-1"></h3>
@@ -79,8 +81,10 @@
         <fieldset class="shuffle-phases" id="practice-mode"><legend>解き方</legend>
           <label><input type="checkbox" id="shuffle">シャッフル</label>
           <label><input type="checkbox" id="wrong-only">間違えた問題だけ</label>
+          <label><input type="checkbox" id="predict-first">最初は選択肢を隠す</label>
         </fieldset>
-        <fieldset class="shuffle-phases"><legend>教材</legend>
+        <fieldset class="shuffle-phases" id="material-filters"><legend>教材</legend>
+          <label>演習セット <select id="study-set"><option value="">すべて</option></select></label>
           <label><input type="checkbox" id="exam-source">過去問・授業演習・模試から</label>
         </fieldset>
         <fieldset class="shuffle-phases" id="subjects"><legend>科目・分野</legend></fieldset>

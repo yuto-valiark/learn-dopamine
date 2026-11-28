@@ -6,17 +6,18 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>CS基礎 4択 | learn-dopamine</title>
   <link rel="stylesheet" href="../study-quest/english/style.css">
-  <link rel="stylesheet" href="cs.css?v=5">
-  <script src="home.js?v=6" defer></script>
+  <link rel="stylesheet" href="cs.css?v=8">
+  <script src="home.js?v=8" defer></script>
 </head>
 <body class="cs-page cs-home">
+  <a class="skip-link" href="#set-heading">練習セットに移動</a>
   <main>
     <nav class="site-nav" aria-label="ナビゲーション">
       <a class="site-name" href="../" aria-label="learn-dopamine ホーム"><span class="brand-mark" aria-hidden="true"></span>learn-dopamine</a>
       <div><a href="#field-heading">分野</a><a href="#course-heading">大学の科目</a></div>
     </nav>
     <header class="home-hero">
-      <div class="glass-stack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="marble-slab" aria-hidden="true"></div>
       <div class="hero-content">
         <h1>CS基礎<span>図で解く4択</span></h1>
         <p id="bank-size">問題数を読み込み中…</p>
@@ -26,14 +27,30 @@
         </div>
       </div>
     </header>
+    <section aria-labelledby="set-heading">
+      <div class="section-heading"><h2 id="set-heading" tabindex="-1">目的から解く</h2></div>
+      <ul id="study-sets" class="study-sets"></ul>
+    </section>
+    <div class="subject-directory">
     <section aria-labelledby="field-heading">
       <div class="section-heading"><h2 id="field-heading">分野から解く</h2><a href="practice/?scope=all">全分野を開く</a></div>
       <ul id="fields" class="course-links"></ul>
     </section>
     <section aria-labelledby="course-heading">
-      <div class="section-heading"><h2 id="course-heading">大学の科目から解く</h2><a href="practice/?source=exam">過去問・授業演習・模試から解く</a></div>
+      <div class="section-heading"><h2 id="course-heading">今学期の筆記試験</h2><a id="course-exams" hidden>過去問・演習から解く</a></div>
       <ul id="courses" class="course-links"></ul>
+      <details class="past-courses"><summary>終了した科目・実験・制作の復習</summary>
+        <ul id="review-courses" class="course-links"></ul>
+      </details>
     </section>
+    </div>
+    <section aria-labelledby="career-heading" id="career-section" hidden>
+      <div class="section-heading"><h2 id="career-heading">行動面接</h2></div>
+      <ul id="career-sets" class="course-links study-sets"></ul>
+    </section>
+    <footer class="home-footer"><details><summary>背景写真の出典</summary>
+      <p><a href="https://commons.wikimedia.org/wiki/File:Statuarietto_White_Marble_%28Apuan_Marble_Formation%2C_Tertiary_metamorphism_of_Jurassic_limestones%3B_Carrara_region%2C_Italy%29_2_%2841756462202%29.jpg">Statuarietto White Marble</a> · James St. John · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。グレースケール化・縮小。</p>
+    </details></footer>
     <noscript>練習を始めるにはJavaScriptを有効にしてください。</noscript>
   </main>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="icon-defs">

@@ -4,6 +4,7 @@ const el = id => document.getElementById(id);
 const letters = 'ABCD';
 const priorities = {1: '1 直結', 2: '2 土台', 3: '3 深掘り'};
 const storageKey = 'learn-dopamine.cs-quiz.v1';
+let predictFirst = readSaved(storageKey + ':predict') === true;
 let bank, scope, questions, current, answers;
 // A practice round keeps its own attempts and order. The last graded answer
 // for each question remains available across rounds and filter changes.
@@ -42,11 +43,13 @@ function normalizeScope(raw = {}) {
   function valid(values, allowed) {
     return Array.isArray(values) ? [...new Set(values.map(String).filter(x => Object.hasOwn(allowed, x)))].sort() : [];
   }
-  return {subjects: valid(raw.subjects, bank.subjects), priorities: valid(raw.priorities, priorities), exam: raw.exam === true};
+  const set = Object.hasOwn(bank.sets || {}, raw.set) ? raw.set : '';
+  return {subjects: valid(raw.subjects, bank.subjects), priorities: valid(raw.priorities, priorities), exam: raw.exam === true, set};
 }
 
 function matches(filter) {
   return bank.questions.filter(q =>
+    (!filter.set || bank.sets[filter.set].ids.includes(q.id)) &&
     (!filter.subjects.length || q.subjects.some(tag => filter.subjects.includes(tag))) &&
     (!filter.priorities.length || filter.priorities.includes(String(q.priority))) &&
     (!filter.exam || q.examPractice)
@@ -59,7 +62,7 @@ function readSaved(key = storageKey) {
 }
 
 function checkpointKey(filter) {
-  return storageKey + ':scope:' + filter.subjects.join(',') + '|' + filter.priorities.join(',') + (filter.exam ? '|exam' : '');
+  return storageKey + ':scope:' + filter.subjects.join(',') + '|' + filter.priorities.join(',') + (filter.exam ? '|exam' : '') + (filter.set ? '|set=' + filter.set : '');
 }
 
 function newRunId() {
@@ -73,6 +76,7 @@ function questionUrl(id, result = false) {
   for (const subject of scope.subjects) url.searchParams.append('subject', subject);
   for (const priority of scope.priorities) url.searchParams.append('priority', priority);
   if (scope.exam) url.searchParams.set('source', 'exam');
+  if (scope.set) url.searchParams.set('set', scope.set);
   url.searchParams.set('question', id);
   if (round) url.searchParams.set('run', round.key);
   if (result) url.searchParams.set('view', 'result');
@@ -178,11 +182,12 @@ function buildFilters() {
   }
   group('subjects', bank.subjects);
   group('priorities', priorities);
+  for (const [key, value] of Object.entries(bank.sets || {})) el('study-set').add(new Option(value.label, key));
 }
 
 function filterDraft() {
   const selected = id => Array.from(el(id).querySelectorAll('input:checked'), box => box.value);
-  return {subjects: selected('subjects'), priorities: selected('priorities'), exam: el('exam-source').checked};
+  return {subjects: selected('subjects'), priorities: selected('priorities'), exam: el('exam-source').checked, set: el('study-set').value};
 }
 
 function showCount() {
@@ -198,7 +203,9 @@ function openFilters() {
   Object.assign(answers, validAnswers(readSaved().answers, bank.questions));
   el('shuffle').checked = !!round?.shuffled;
   el('wrong-only').checked = !!round?.wrongOnly;
+  el('predict-first').checked = predictFirst;
   el('exam-source').checked = scope.exam;
+  el('study-set').value = scope.set;
   for (const id of ['subjects', 'priorities']) {
     for (const box of el(id).querySelectorAll('input')) box.checked = scope[id].includes(box.value);
   }
@@ -222,6 +229,37 @@ function details(parent, title) {
   return pane;
 }
 
+function renderPhotos(photos = []) {
+  const gallery = el('object-photos');
+  gallery.replaceChildren();
+  for (const photo of photos) {
+    const figure = make('figure');
+    const zoom = make('button');
+    zoom.type = 'button';
+    zoom.setAttribute('aria-label', photo.alt + 'を拡大');
+    zoom.setAttribute('aria-haspopup', 'dialog');
+    const img = make('img');
+    img.src = photo.src;
+    img.alt = photo.alt;
+    img.loading = 'lazy';
+    zoom.append(img);
+    zoom.onclick = () => showFigure(photo.src, photo.alt);
+    const caption = make('figcaption', photo.caption);
+    const credit = make('small');
+    for (const [label, href] of [[photo.credit, photo.source], [photo.license, photo.licenseUrl]]) {
+      const link = make('a', label);
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      if (credit.childNodes.length) credit.append(' · ');
+      credit.append(link);
+    }
+    caption.append(credit);
+    figure.append(zoom, caption);
+    gallery.append(figure);
+  }
+}
+
 function showFeedback(q, picked) {
   const correct = picked === q.answer;
   el('feedback').dataset.correct = String(correct);
@@ -231,6 +269,7 @@ function showFeedback(q, picked) {
   paragraphs(el('explanation'), q.explanation);
   const extras = el('extras');
   extras.replaceChildren();
+  if (q.goal) paragraphs(details(extras, 'この問題で身につくこと'), q.goal);
   if (q.followup) {
     const pane = details(extras, 'もう一歩考える');
     paragraphs(pane, q.followup);
@@ -273,10 +312,13 @@ function questionForChat(q, picked) {
     '問' + q.id + '　' + q.title + '（' + q.subjects.map(tag => bank.subjects[tag]).join('・') + '）',
     '問題\n' + q.prompt,
     '図の文字情報\n' + q.evidence + '\n図のURL　' + new URL(q.figure, document.baseURI).href,
+    ...(q.photos || []).map(p => '実物写真　' + p.alt + '\n' + p.caption + '\n' + new URL(p.src, document.baseURI).href + '\n出典　' + p.credit + '　' + p.source),
+    ...(answered ? q.extraFigures : []).map(p => '解説の補助図　' + p.alt + '\n' + new URL(p.src, document.baseURI).href),
     '選択肢\n' + q.choices.map((_, i) => option(i)).join('\n'),
     answered && '私が選んだ答え　' + option(picked),
     answered && '教材の正答　' + option(q.answer),
     answered && '教材の解説\n' + q.explanation,
+    answered && q.goal && 'この問題で身につくこと\n' + q.goal,
   ].filter(Boolean).join('\n\n');
 }
 
@@ -345,6 +387,8 @@ function renderChoices(q) {
     return button;
   });
   el('options').replaceChildren(...nodes);
+  el('options').hidden = predictFirst && !answered;
+  el('reveal-options').hidden = !el('options').hidden;
   el('feedback').hidden = !answered;
   if (answered) showFeedback(q, picked);
   renderChatHelp(q, picked);
@@ -393,7 +437,7 @@ function display(index, focus = true, method = 'pushState') {
   document.title = '問' + q.id + ' ' + q.title + ' | CS基礎 4択';
   const subjectNames = scope.subjects.map(s => bank.subjects[s]);
   const bands = scope.priorities.map(s => priorities[s]);
-  const label = [subjectNames.join('・') || '全科目', bands.join('・') || '全優先度', scope.exam && '過去問・授業演習・模試'].filter(Boolean).join(' ／ ');
+  const label = [scope.set && bank.sets[scope.set].label, subjectNames.join('・') || '全科目', bands.join('・') || '全優先度', scope.exam && '過去問・授業演習・模試'].filter(Boolean).join(' ／ ');
   el('scope-label').textContent = label;
   el('scope-label').title = label;
   const mode = [round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
@@ -405,6 +449,7 @@ function display(index, focus = true, method = 'pushState') {
   el('figure').classList.toggle('neutral-figure', ['table', 'record', 'terminal', 'exchange', 'sequence'].includes(q.figureKind));
   el('figure').src = q.figure;
   el('figure').alt = q.alt;
+  renderPhotos(q.photos);
   el('evidence').textContent = q.evidence;
   el('text-figure').open = false;
   el('stage').scrollTop = 0;
@@ -464,9 +509,9 @@ function restoreLocation() {
   answers = validAnswers(last.answers, bank.questions);
   const params = new URLSearchParams(location.search);
   const requestedId = Number(params.get('question') || location.hash.match(/^#q(\d+)$/)?.[1]);
-  const linked = requestedId || ['subject', 'priority', 'source', 'scope', 'run'].some(key => params.has(key));
+  const linked = requestedId || ['subject', 'priority', 'source', 'scope', 'set', 'run'].some(key => params.has(key));
   const lastScope = normalizeScope(last.scope);
-  scope = linked ? normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority'), exam: params.get('source') === 'exam'}) : lastScope;
+  scope = linked ? normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority'), exam: params.get('source') === 'exam', set: params.get('set')}) : lastScope;
   questions = matches(scope);
   if (requestedId && bank.questions.some(q => q.id === requestedId) && !questions.some(q => q.id === requestedId)) {
     scope = normalizeScope();
@@ -519,6 +564,7 @@ async function start() {
   el('filters').onchange = showCount;
   el('clear').onclick = () => {
     for (const box of el('filters').querySelectorAll('input')) box.checked = false;
+    el('study-set').value = '';
     showCount();
   };
   el('apply').onclick = () => {
@@ -528,6 +574,9 @@ async function start() {
     const pool = matches(selectedScope);
     const selected = wrongOnly ? misses(pool, answers) : pool;
     if (!selected.length) return;
+    predictFirst = el('predict-first').checked;
+    try { localStorage.setItem(storageKey + ':predict', JSON.stringify(predictFirst)); }
+    catch { /* Keep this preference for the active tab. */ }
     const previousScope = scope;
     scope = normalizeScope(selectedScope);
     const checkpoint = readSaved(checkpointKey(scope));
@@ -542,6 +591,15 @@ async function start() {
     display(round && !resumeRound ? 0 : Math.max(0, questions.findIndex(q => q.id === (checkpoint.id || oldID))));
   };
   el('list-open').onclick = openList;
+  el('jump-choices').onclick = () => {
+    el('choices-heading').focus({preventScroll: true});
+    el('choices-heading').scrollIntoView({block: 'start'});
+  };
+  el('reveal-options').onclick = () => {
+    el('options').hidden = false;
+    el('reveal-options').hidden = true;
+    el('options').querySelector('button').focus();
+  };
   el('prev').onclick = () => { if (current > 0) display(current - 1); };
   el('next').onclick = () => current + 1 < questions.length ? display(current + 1) : summary();
   el('resume').onclick = () => {
