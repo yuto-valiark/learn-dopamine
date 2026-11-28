@@ -273,7 +273,10 @@ function showFeedback(q, picked) {
   el('verdict').textContent = correct ? '正解' : '不正解　選んだ答えは ' + letters[picked];
   el('correct-answer').replaceChildren('正答 ' + letters[q.answer] + '　', rich(q.choices[q.answer]));
   el('explanation').replaceChildren();
-  paragraphs(el('explanation'), q.explanation);
+  for (const [i, part] of q.explanation.split(/^```[^\n]*\n?/m).entries()) {
+    if (i % 2) el('explanation').append(make('pre', part.trimEnd()));
+    else paragraphs(el('explanation'), part);
+  }
   const extras = el('extras');
   extras.replaceChildren();
   if (q.code) {
@@ -325,7 +328,7 @@ function questionForChat(q, picked) {
       : 'まだ回答していません。まずは正解を伏せて、最初に何を読み取ればよいかヒントを一つください。私が答えたら、なぜそうなるのか一緒に確かめてください。',
     '問' + q.id + '　' + q.title + '（' + q.subjects.map(tag => bank.subjects[tag]).join('・') + '）',
     '問題\n' + q.prompt,
-    '図の文字情報\n' + q.evidence + '\n図のURL　' + new URL(q.figure, document.baseURI).href,
+    q.figure && '図の文字情報\n' + q.evidence + '\n図のURL　' + new URL(q.figure, document.baseURI).href,
     ...(q.photos || []).map(p => '実物写真　' + p.alt + '\n' + p.caption + '\n' + new URL(p.src, document.baseURI).href + '\n出典　' + p.credit + '　' + p.source),
     ...(answered ? q.extraFigures : []).map(p => '解説の補助図　' + p.alt + '\n' + new URL(p.src, document.baseURI).href),
     '選択肢\n' + q.choices.map((_, i) => option(i)).join('\n'),
@@ -465,10 +468,19 @@ function display(index, focus = true, method = 'pushState') {
   el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問　 ·　問' + q.id;
   el('priority').textContent = '就活 ' + priorities[q.priority];
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
-  el('question').replaceChildren(rich(q.prompt));
+  const heading = el('question');
+  heading.replaceChildren();
+  for (const [i, part] of q.prompt.split(/^```[^\n]*\n?/m).entries()) {
+    if (i % 2) heading.append(make('pre', part.trimEnd()));
+    else heading.append(rich(part));
+  }
+  heading.style.whiteSpace = q.subjects.includes('algotap') ? 'pre-wrap' : '';
+  el('figure-open').hidden = !q.figure;
+  el('text-figure').hidden = !q.figure;
   mobileEvidence(q);
   el('figure').classList.toggle('neutral-figure', ['table', 'record', 'terminal', 'exchange', 'sequence'].includes(q.figureKind));
-  el('figure').src = q.figure;
+  if (q.figure) el('figure').src = q.figure;
+  else el('figure').removeAttribute('src');
   el('figure').alt = q.alt;
   renderPhotos(q.photos);
   el('evidence').textContent = q.evidence;
