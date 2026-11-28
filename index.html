@@ -669,7 +669,13 @@
       .tap-pop { left: 24px; right: 24px; max-width: none; }
       .tap-io { grid-template-columns: 1fr 1fr; }
     }
+    .top header .meta { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+    @media (max-width: 430px) {
+      .top header { gap: 3px; }
+      .top header .cs-entry { font-size: 11px; }
+    }
   </style>
+  <script defer src="study-account.js?v=1"></script>
 </head>
 <body>
   <div class="top">
@@ -678,6 +684,7 @@
       <div class="meta" id="counter">—</div>
       <a class="cs-entry" href="cs-quiz/">CS基礎 4択</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-label="メニュー" aria-expanded="false">☰</button>
+      <span data-study-account></span>
     </header>
     <button type="button" class="tap-random" id="tap-random">ランダムで出題開始</button>
     <div class="progress"><span id="bar"></span></div>
@@ -762,16 +769,63 @@
     const menuBtn = document.getElementById("menu-btn");
     const menuSheet = document.getElementById("menu-sheet");
 
-    function loadProg() {
-      try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+    let account = null;
+    let progress = {learned: {}, saved: {}, algotap: {}};
+    function legacyProgress() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
     }
-    function saveProg(p) { localStorage.setItem(KEY, JSON.stringify(p)); }
-    function prog() {
-      const p = loadProg();
-      p.learned = p.learned || {};
-      p.saved = p.saved || {};
-      p.algotap = p.algotap || {};
-      return p;
+    function prog() { return progress; }
+    function loadProgress() {
+      const legacy = legacyProgress();
+      if (!account) {
+        progress = {learned: {}, saved: {}, algotap: {}, ...legacy};
+        return;
+      }
+      function items(group) {
+        return Object.fromEntries(account.entries('tap:' + group + ':').filter(([, value]) => value != null));
+      }
+      progress = {learned: items('learned'), saved: items('saved'), algotap: items('baseline')};
+      const events = account.entries('tap:try:').sort(([a,x],[b,y]) => x.at - y.at || a.localeCompare(b));
+      tapStreak = 0;
+      for (const [, {id, ok, at}] of events) {
+        progress.algotap[id] = {ok, at, tries: (progress.algotap[id]?.tries || 0) + 1};
+        tapStreak = ok ? tapStreak + 1 : 0;
+      }
+    }
+    function toggleItem(group, id) {
+      const value = progress[group][id] ? null : Date.now();
+      if (value === null) delete progress[group][id];
+      else progress[group][id] = value;
+      if (account) account.markAt('tap:' + group + ':' + id, value);
+      else localStorage.setItem(KEY, JSON.stringify(progress));
+    }
+    function recordTap(id, ok) {
+      const at = Date.now();
+      progress.algotap[id] = {ok, at, tries: (progress.algotap[id]?.tries || 0) + 1};
+      tapStreak = ok ? tapStreak + 1 : 0;
+      if (account) account.markAt('tap:try:' + crypto.randomUUID(), {id, ok, at});
+      else localStorage.setItem(KEY, JSON.stringify(progress));
+    }
+    async function openAccount() {
+      account = await StudyAccount.ready();
+      loadProgress();
+      if (!account) return;
+      account.onChange(() => {
+        loadProgress();
+        updateStats();
+        if (filter === 'algotap' && !tapCurrent && tapProblems.length) renderTapList();
+      });
+      const legacy = legacyProgress();
+      if (!['learned','saved','algotap'].some(group => Object.keys(legacy[group] || {}).length)) return;
+      StudyAccount.offerImport(KEY, () => {
+        for (const group of ['learned','saved','algotap']) {
+          const prefix = 'tap:' + (group === 'algotap' ? 'baseline' : group) + ':';
+          const existing = new Set(account.entries(prefix).map(([id]) => id));
+          for (const [id,value] of Object.entries(legacy[group] || {})) {
+            if (!existing.has(id)) account.markAt(prefix + id, value);
+          }
+        }
+      });
     }
     function shuffleInPlace(arr) {
       for (let i = arr.length - 1; i > 0; i--) {
@@ -906,8 +960,7 @@
       };
       el.querySelector('[data-act="learned"]').onclick = () => {
         const pr = prog();
-        if (pr.learned[c.id]) delete pr.learned[c.id]; else pr.learned[c.id] = Date.now();
-        saveProg(pr);
+        toggleItem("learned", c.id);
         if (filter === "unlearned" || filter === "saved") applyFilter(false, false);
         else {
           el.querySelector('[data-act="learned"]').classList.toggle("on", !!pr.learned[c.id]);
@@ -916,8 +969,7 @@
       };
       el.querySelector('[data-act="saved"]').onclick = () => {
         const pr = prog();
-        if (pr.saved[c.id]) delete pr.saved[c.id]; else pr.saved[c.id] = Date.now();
-        saveProg(pr);
+        toggleItem("saved", c.id);
         if (filter === "saved") applyFilter(false, false);
         else {
           el.querySelector('[data-act="saved"]').classList.toggle("on", !!pr.saved[c.id]);
@@ -1525,13 +1577,9 @@
       }
       const pre = tapAccept(p, tapBuilt);
       if (!pre.ok) {
-        tapStreak = 0;
         sheet.className = "tap-sheet on ng";
         sheet.textContent = "違う。並びを直してもう一回。正解はまだ出さない。";
-        const pr0 = prog();
-        const prev0 = pr0.algotap[p.id] || { tries: 0 };
-        pr0.algotap[p.id] = { ok: false, at: Date.now(), tries: (prev0.tries || 0) + 1 };
-        saveProg(pr0);
+        recordTap(p.id, false);
         updateStats();
         return;
       }
@@ -1539,18 +1587,13 @@
       sheet.textContent = tapWorker ? "走らせている…" : "判定の準備（初回だけ少し待つ）…";
       const ran = await tapExec(p, tapBuilt);
       const ok = !!ran.ok;
-      const pr = prog();
-      const prev = pr.algotap[p.id] || { tries: 0 };
-      pr.algotap[p.id] = { ok, at: Date.now(), tries: (prev.tries || 0) + 1 };
-      saveProg(pr);
+      recordTap(p.id, ok);
       updateStats();
       if (!ok) {
-        tapStreak = 0;
         sheet.className = "tap-sheet on ng";
         sheet.textContent = "違う。この並びを走らせたら、入力例と同じ出力にならなかった。";
         return;
       }
-      tapStreak += 1;
       playTapClear(tapStreak);
       sheet.className = "tap-sheet on ok";
       sheet.innerHTML = `<b>できた</b><div class="tap-streak">連続 ${tapStreak}</div>この並びを走らせて、入力例と同じ出力になった。<br>${esc(p.explain || "")}${p.complexity ? `<br>計算量 ${esc(p.complexity)}` : ""}
@@ -1870,6 +1913,7 @@
       fetch("./glossary.json").then(r => r.json()).catch(() => []),
       fetch("./algotap.json").then(r => r.json()).catch(() => []),
       fetch("./bg/list.json").then(r => r.ok ? r.json() : []).catch(() => []),
+      new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true})).then(openAccount),
     ])
       .then(([data, g, t, list]) => {
         cards = data;

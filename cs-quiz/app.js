@@ -579,12 +579,15 @@ function restoreLocation() {
 }
 
 async function start() {
-  const opening = StudyProfile.open();
+  const opening = StudyAccount.requireProfile();
+  StudyAccount.ready().then(account => {
+    if (!account) el('status').textContent = '右上からログインすると、問題を開けます。';
+  });
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw new Error(String(response.status));
   bank = await response.json();
   bankById = new Map(bank.questions.map(q => [q.id, q]));
-  profile = await opening;
+  profile = csProgress(await opening);
   predictFirst = profile.mark('predict') === true;
   profile.onChange(() => {
     if (!questions?.length) return;

@@ -1,0 +1,41 @@
+[data-study-account] { display: inline-flex; flex: none; align-items: center; justify-content: flex-end; margin-inline-start: auto; }
+[data-study-account] .study-account-button {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 44px; min-height: 44px; height: auto; width: auto; margin: 0; padding: 3px 5px;
+  background: transparent; color: inherit; border: 0; border-radius: 8px; box-shadow: none;
+  font: 600 10px/1.15 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; white-space: nowrap; cursor: pointer;
+}
+.study-account-button:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.account-avatar { display: grid; position: relative; place-items: center; height: 23px; width: 23px; border: 1.5px solid currentColor; border-radius: 50%; box-sizing: border-box; }
+.account-avatar i::before, .account-avatar i::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border: 1.4px solid currentColor; box-sizing: border-box; }
+.account-avatar i::before { top: 3px; width: 7px; height: 7px; border-radius: 50%; }
+.account-avatar i::after { top: 11px; width: 13px; height: 6px; border-radius: 9px 9px 2px 2px; }
+.account-avatar b { display: none; position: absolute; right: -5px; bottom: -1px; border: 1px solid white; border-radius: 50%; width: 13px; height: 13px; text-align: center; font: 800 10px/12px sans-serif; color: white; background: #187745; }
+[data-signed="true"] .account-avatar b { display: block; }
+#study-account-panel {
+  position: fixed; inset: auto; margin: 0; width: min(16.5rem, calc(100vw - 16px)); max-height: calc(100dvh - 16px);
+  box-sizing: border-box; padding: 16px; border: 1px solid #d5d5d5; border-radius: 14px;
+  box-shadow: 0 10px 36px #0002; background: #fff; color: #1b1b1b; color-scheme: light;
+  font: 500 15px/1.45 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;
+}
+#study-account-panel:not([open]), #study-account-panel [hidden] { display: none !important; }
+#study-account-panel::backdrop { background: #0002; backdrop-filter: none; }
+#study-account-panel .account-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#study-account-panel strong { font-size: 1.1rem; }
+#study-account-panel form { display: grid; gap: 8px; padding: 0; margin: 0; }
+#study-account-panel label { font: inherit; }
+#study-account-panel :is(input,button) { font: inherit; color: inherit; width: 100%; min-height: 44px; padding: 7px 10px; box-sizing: border-box; background: #fff; border: 1px solid #bcbcbc; border-radius: 8px; box-shadow: none; }
+#study-account-panel input { font-size: 16px; }
+#study-account-panel button { cursor: pointer; }
+#study-account-panel button[type="submit"] { color: #fff; font-weight: 650; background: #222; border-color: #222; }
+#study-account-panel .account-close { width: 44px; background: transparent; border: 0; font-size: 22px; line-height: 1; }
+#study-account-panel #account-import { margin: 0 0 8px; }
+#study-account-panel #profile-error { color: #6d3434; font-size: .85rem; margin: 8px 0 0; }
+#study-account-panel #profile-error:empty { display: none; }
+.study-account-button:focus-visible,#study-account-panel :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.home-heading:has([data-study-account]),.brand:has([data-study-account]) { position: relative; }
+.home-heading > [data-study-account],.brand > [data-study-account] { position: absolute; right: 8px; top: 0; }
+body:not(.cs-page) .practice-header:has([data-study-account]) { grid-template-columns: auto minmax(0,1fr) auto auto auto; gap: clamp(2px,1vw,9px); }
+@media (max-width: 370px) {
+  body:not(.cs-page) .practice-header:has([data-study-account]) .streak { padding-inline: 2px; font-size: .74rem; }
+}

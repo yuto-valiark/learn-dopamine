@@ -9,11 +9,10 @@ async function openHome() {
     location.replace(target.href);
     return;
   }
-  const opening = StudyProfile.open();
+  const opening = StudyAccount.ready();
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw Error('問題データを読み込めませんでした');
   const {subjects, questions} = await response.json();
-  const profile = await opening;
   const entries = document.getElementById('fields');
   const counts = new Map();
   for (const question of questions) {
@@ -34,6 +33,9 @@ async function openHome() {
     entries.append(item);
   }
   document.getElementById('bank-size').textContent = questions.length + '問';
+  const account = await opening;
+  if (!account) return;
+  const profile = csProgress(account);
   function updateContinue() {
     const last = profile.mark('last');
     const link = document.getElementById('continue-link');
@@ -44,4 +46,4 @@ async function openHome() {
   profile.onChange(updateContinue);
   profile.offerImport(questions);
 }
-openHome().catch(() => { document.getElementById('profile-error').textContent = '読み込みに失敗しました。ページを再読み込みしてください。'; });
+openHome().catch(() => { document.getElementById('bank-size').textContent = '読み込みに失敗しました。ページを再読み込みしてください。'; });

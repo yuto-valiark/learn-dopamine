@@ -8,27 +8,19 @@
   <base href="../">
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
-  <link rel="stylesheet" href="cs.css?v=algotap1">
-  <script defer src="profile.js?v=9"></script>
-  <script src="app.js?v=algotap1" defer></script>
+  <link rel="stylesheet" href="cs.css?v=account1">
+  <script defer src="../study-account.js?v=1"></script>
+  <script defer src="profile.js?v=10"></script>
+  <script src="app.js?v=account1" defer></script>
 </head>
 <body class="practice-page cs-page">
-  <section class="profile-gate" id="profile-gate" aria-labelledby="gate-title">
-    <form id="profile-form">
-      <h1 id="gate-title">CS基礎</h1>
-      <label for="profile-name">学習に使う名前</label>
-      <input id="profile-name" required maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
-      <button type="submit">続ける</button>
-      <p id="profile-error" role="status"></p>
-    </form>
-  </section>
-  <main hidden>
+  <main>
     <div class="practice-bar">
       <header class="practice-header">
         <a class="quiz-back" href="./" aria-label="分野一覧に戻る">分野一覧</a>
         <div class="practice-title"><h1>CS基礎 4択</h1><span id="scope-label"></span></div>
-        <button type="button" class="profile-switch" aria-label="学習者を切り替え"></button>
         <button id="filters-open" class="primary" type="button" aria-haspopup="dialog" disabled>出題設定</button>
+        <span data-study-account></span>
       </header>
       <div class="practice-tools">
         <progress id="progress" class="quest-progress" value="0" max="1" aria-label="この範囲の回答済み問題数"></progress>

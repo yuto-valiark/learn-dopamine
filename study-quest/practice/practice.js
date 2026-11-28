@@ -6,7 +6,9 @@ const letters = "ABCD";
 const workbookVersion = document.currentScript?.dataset.workbook;
 const progressVersion = document.currentScript?.dataset.progress || workbookVersion || "";
 const figureVersion = document.currentScript?.dataset.figures;
+let account;
 let attempts = new Map();
+const writtenAttempts = new Map();
 const phaseProgress = new Map();
 let token, subject, phase, position, current;
 let streak = 0;
@@ -42,9 +44,60 @@ function storageKey() {
   return "study-quest:practice:v1:" + token;
 }
 
+function cloudKey(key) { return 'quest:' + token + ':' + key; }
+
+function readNormal() {
+  if (!account) return JSON.parse(localStorage.getItem(storageKey()));
+  const old = account.mark(cloudKey('import')) || {};
+  const phases = new Map(old.phases || []);
+  for (const [n, value] of account.entries(cloudKey('phase:'))) phases.set(Number(n), value);
+  const answers = readAttempts('normal', old.workbookVersion === progressVersion ? old.attempts : []);
+  return {
+    workbookVersion: progressVersion, phases: [...phases], attempts: answers,
+    activePhase: account.mark(cloudKey('active')) ?? old.activePhase,
+    streak: account.mark(cloudKey(progressVersion + ':streak')) ?? (old.workbookVersion === progressVersion ? old.streak : 0),
+  };
+}
+
+function answerPrefix(run) { return cloudKey(progressVersion + ':' + run + ':answer:'); }
+function readAttempts(run, legacy = []) {
+  const saved = new Map(legacy || []);
+  for (const [id, value] of account.entries(answerPrefix(run))) {
+    if (value === null) saved.delete(id);
+    else saved.set(id, value);
+  }
+  writtenAttempts.set(run, new Map([...saved].map(([id, value]) => [id, JSON.stringify(value)])));
+  return [...saved];
+}
+function writeAttempts(run) {
+  const previous = writtenAttempts.get(run) || new Map();
+  for (const [id, value] of attempts) {
+    const text = JSON.stringify(value);
+    if (previous.get(id) !== text) account.markAt(answerPrefix(run) + id, value);
+    previous.set(id, text);
+  }
+  for (const id of previous.keys()) {
+    if (attempts.has(id)) continue;
+    account.markAt(answerPrefix(run) + id, null);
+    previous.delete(id);
+  }
+  writtenAttempts.set(run, previous);
+}
+
+function offerQuestImport() {
+  if (!account) return;
+  const old = localStorage.getItem(storageKey());
+  const oldShuffle = localStorage.getItem(storageKey() + ':shuffle');
+  if (!old && !oldShuffle) return;
+  StudyAccount.offerImport(storageKey(), () => {
+    if (old && !account.mark(cloudKey('import'))) account.markAt(cloudKey('import'), JSON.parse(old));
+    if (oldShuffle && !account.mark(cloudKey('shuffle-import'))) account.markAt(cloudKey('shuffle-import'), JSON.parse(oldShuffle));
+  });
+}
+
 function restoreProgress() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey()));
+    const saved = readNormal();
     if (!saved) return;
     for (const [number, progress] of saved.phases || []) phaseProgress.set(number, progress);
     if (saved.workbookVersion === progressVersion) {
@@ -61,11 +114,16 @@ function restoreProgress() {
 function saveProgress(summary = false) {
   if (shuffle) {
     savedShuffle = {
-      version: progressVersion, phases: shuffle.phases, order: shuffle.order,
+      id: shuffle.id, version: progressVersion, phases: shuffle.phases, order: shuffle.order,
       position, summary, attempts: [...attempts], streak,
     };
     try {
-      localStorage.setItem(storageKey() + ":shuffle", JSON.stringify(savedShuffle));
+      if (account) {
+        const run = shuffle.id;
+        account.markAt(cloudKey('shuffle-run'), {id:run, version:progressVersion, phases:shuffle.phases, order:shuffle.order});
+        account.markAt(cloudKey(run + ':cursor'), {position, summary, streak});
+        writeAttempts(run);
+      } else localStorage.setItem(storageKey() + ":shuffle", JSON.stringify(savedShuffle));
     } catch {
       // The current run can still be resumed until this page is closed.
     }
@@ -73,6 +131,13 @@ function saveProgress(summary = false) {
   }
   phaseProgress.set(phase, { question: position + 1, summary });
   try {
+    if (account) {
+      account.markAt(cloudKey('phase:' + phase), phaseProgress.get(phase));
+      account.markAt(cloudKey('active'), phase);
+      account.markAt(cloudKey(progressVersion + ':streak'), streak);
+      writeAttempts('normal');
+      return;
+    }
     localStorage.setItem(storageKey(), JSON.stringify({
       workbookVersion: progressVersion,
       activePhase: phase,
@@ -97,7 +162,12 @@ function shuffleOrder(phases) {
 
 function readShuffle() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey() + ":shuffle"));
+    let saved;
+    if (account) {
+      const run = account.mark(cloudKey('shuffle-run'));
+      saved = run ? {...run, ...account.mark(cloudKey(run.id + ':cursor')), attempts: readAttempts(run.id)}
+        : account.mark(cloudKey('shuffle-import'));
+    } else saved = JSON.parse(localStorage.getItem(storageKey() + ":shuffle"));
     if (saved?.version === progressVersion && Array.isArray(saved.phases) && Array.isArray(saved.attempts) &&
         Number.isInteger(saved.position) && saved.position >= 0 && saved.position < saved.order.length &&
         saved.order.every(([number, index]) => subject.phases[number - 1]?.questions[index])) {
@@ -112,6 +182,7 @@ function readShuffle() {
 function startShuffle(run, focus = true) {
   normalRun ||= { attempts, streak };
   shuffle = {
+    id: run.id || crypto.randomUUID(),
     phases: run.phases,
     order: run.order,
     questions: run.order.map(([number, index]) => subject.phases[number - 1].questions[index]),
@@ -888,12 +959,14 @@ document.addEventListener("keydown", event => {
 
 async function load() {
   const source = workbookVersion ? "workbook.json?v=" + workbookVersion : "workbook.json";
-  const [response, layouts] = await Promise.all([
+  const [response, layouts, learner] = await Promise.all([
     fetch(source),
     figureVersion ? fetch("figure-layout.json?v=" + figureVersion)
       .then(response => response.ok ? response.json() : {})
       .catch(() => ({})) : {},
+    StudyAccount.ready(),
   ]);
+  account = learner;
   if (!response.ok) throw new Error("workbook.json");
   figureLayouts = layouts;
   const workbook = await response.json();
@@ -913,6 +986,7 @@ async function load() {
   $("open-question-list").hidden = false;
   $("open-shuffle").hidden = false;
   $("load-status").hidden = true;
+  offerQuestImport();
   const saved = restoreProgress();
   savedShuffle = readShuffle();
   const validPhase = number => Number.isInteger(number) && number >= 1 && number <= subject.phases.length;

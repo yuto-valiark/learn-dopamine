@@ -304,29 +304,8 @@
 }
 
 .cs-page [hidden] { display: none !important; }
-.profile-gate {
-  position: relative; isolation: isolate; display: grid; align-content: center;
-  min-height: 100svh; padding: 2rem max(7vw,calc((100vw - 62rem)/2)); box-sizing: border-box;
-  background: #f9f9f8;
-}
-.profile-gate::before {
-  position: absolute; z-index: -1; content: ""; inset: 0 0 0 51%;
-  background: #d2d0cf url("marble.webp") center / cover;
-  clip-path: polygon(23% 0,100% 0,100% 100%,0 100%);
-}
-@media (max-width: 600px) {
-  .profile-gate { padding: 24svh 1.6rem 2rem; justify-items: center; }
-  .profile-gate::before { inset: 0 0 auto; height: 25svh; clip-path: polygon(0 0,100% 0,100% 65%,0 100%); }
-}
-.profile-gate form { width: min(100%, 21rem); display: grid; gap: .9rem; }
-.profile-gate h1 { margin: 0 0 1.6rem; font-size: 2.9rem; letter-spacing: -.07em; }
-.profile-gate label { font-size: .94rem; font-weight: 650; }
-.profile-gate input, .profile-gate button { padding: .85rem 1rem; font: inherit; border-radius: .65rem; }
-.profile-gate input { color: #151515; border: 1px solid #858585; background: #fff; }
-.profile-gate button { color: #fff; background: #191919; border: 0; font-weight: 700; cursor: pointer; }
-#profile-error, #profile-status { font-size: .85rem; color: #555; }
+#profile-status { font-size: .85rem; color: #555; }
 #profile-status:empty { display:none; }
-.profile-switch { min-height: 44px; padding: .45rem .7rem; border: 0; background: transparent; color: #333; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 #fields.field-directory { margin: 1.5rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem),1fr)); gap: 0 1.5rem; }
 #fields.field-directory a { grid-template-columns: minmax(0,1fr) auto; min-height:3.5rem; padding:.6rem .35rem; border:0; border-block-end:1px solid #d3d3d3; border-radius:0; box-shadow:none; background:transparent; }
 #fields.field-directory a:hover { background: #f0f0f0; }
@@ -345,7 +324,6 @@
  .cs-page .practice-header { gap:.3rem; }
  .cs-page .practice-header h1 { font-size:.95rem; }
  .cs-page #filters-open,.cs-page #list-open { padding-inline:.45rem; font-size:.8rem; white-space:nowrap; }
- .practice-bar .profile-switch { padding:.25rem; font-size:.76rem; }
  .practice-bar .practice-title span { max-width: 28vw; }
 }
 

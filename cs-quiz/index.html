@@ -6,24 +6,16 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>CS基礎 4択 | learn-dopamine</title>
   <link rel="stylesheet" href="../study-quest/english/style.css">
-  <link rel="stylesheet" href="cs.css?v=9">
-  <script defer src="profile.js?v=9"></script>
-  <script src="home.js?v=9" defer></script>
+  <link rel="stylesheet" href="cs.css?v=10">
+  <script defer src="../study-account.js?v=1"></script>
+  <script defer src="profile.js?v=10"></script>
+  <script src="home.js?v=10" defer></script>
 </head>
 <body class="cs-page cs-home">
-<section class="profile-gate" id="profile-gate" aria-labelledby="gate-title">
-    <form id="profile-form">
-      <h1 id="gate-title">CS基礎</h1>
-      <label for="profile-name">学習に使う名前</label>
-      <input id="profile-name" required maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
-      <button type="submit">続ける</button>
-      <p id="profile-error" role="status"></p>
-    </form>
-  </section>
-  <main hidden>
+  <main>
     <nav class="site-nav" aria-label="ナビゲーション">
       <a class="site-name" href="../" aria-label="learn-dopamine ホーム"><span class="brand-mark" aria-hidden="true"></span>learn-dopamine</a>
-      <button type="button" class="profile-switch" aria-label="学習者を切り替え"></button>
+      <span data-study-account></span>
     </nav>
     <header class="home-hero">
       <div class="marble-slab" aria-hidden="true"></div>
