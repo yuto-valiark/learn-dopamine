@@ -1,0 +1,40 @@
+.cs-page {
+  --subject-ink: #186366;
+  --subject-card: #e6f2f0;
+  --subject-shadow: #b4d2cd;
+  --subject-mascot: none;
+  --quest-page: #f4f7f7;
+  --quest-line: #d2dedd;
+  --quest-muted: #4d666b;
+  --quest-text: #172f37;
+  background: var(--quest-page);
+}
+.cs-page main { max-width: 52rem; }
+.cs-page .practice-title { display: block; }
+.cs-page .practice-title::before { content: none; }
+.cs-page .practice-header { grid-template-columns: auto minmax(0,1fr) auto; }
+.cs-page button:disabled { opacity: .5; cursor: default; }
+#scope-label, #progress-label, #topic, #text-figure { color: var(--quest-muted); font-size: .83rem; }
+#scope-label { display: block; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+#topic { margin: .44rem 0 .2rem; }
+.question-count, .filter-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.zoom-label { position: absolute; right: .3rem; bottom: .25rem; font-size: .7rem; padding: .12rem .35rem; color: #203c43; background: #fffffff2; border: 1px solid var(--quest-line); border-radius: .3rem; }
+.cs-page #text-figure > summary { min-height: 32px; padding-block: .3rem; }
+#evidence { margin: .2rem 0; padding: .7rem; white-space: pre-wrap; overflow-wrap: anywhere; background: white; border-radius: .45rem; color: var(--quest-text); }
+#feedback { margin-block: 1rem; border: 1px solid var(--quest-line); background: white; border-radius: 1rem; padding: 1rem; line-height: 1.65; }
+#feedback h3 { margin: 0; color: #146443; }
+#feedback[data-correct="false"] h3 { color: #8a3039; }
+#correct-answer { margin-block: .3rem .8rem; font-weight: 700; }
+#explanation p, #extras p { margin-block: .55rem; }
+#extras img { display: block; max-width: 100%; max-height: 18rem; margin: .5rem auto; }
+#extras summary { font-weight: 650; }
+#extras li { overflow-wrap: anywhere; }
+#extras a { color: var(--subject-ink); }
+.cs-page .advance-dock { grid-template-columns: auto auto; justify-content: space-between; touch-action: auto; }
+.cs-page .shuffle-phases { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.cs-page .shuffle-phases label { white-space: normal; justify-content: start; padding: .35rem .5rem; gap: .45rem; line-height: 1.32; }
+.cs-page .shuffle-phases legend { margin-bottom: .5rem; font-weight: 750; }
+#priorities { margin-top: 1.1rem; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.filter-actions { padding: .7rem 1rem; border-top: 1px solid var(--quest-line); background: white; }
+#retry-one { margin-top: .5rem; }
+.cs-page code, .cs-page pre { font-family: ui-monospace, monospace; }
