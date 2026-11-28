@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
   <link rel="stylesheet" href="cs.css?v=2">
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body class="practice-page cs-page">
   <main>
@@ -43,6 +43,14 @@
           <div id="extras"></div>
           <button id="retry-one" type="button" class="help-button">この問題を解き直す</button>
         </section>
+        <div class="chat-help">
+          <button id="ask" class="help-button" type="button" aria-controls="chat-next" aria-expanded="false">ChatGPTへの質問文をコピー</button>
+          <div id="chat-next" class="chat-next" hidden>
+            <p id="copy-status" role="status"></p>
+            <textarea id="copy-fallback" aria-label="ChatGPTに貼り付ける質問文" readonly hidden></textarea>
+            <a id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTを開く</a>
+          </div>
+        </div>
       </section>
       <section id="summary" class="quiz-card score-card" hidden>
         <h2 tabindex="-1" id="summary-title">この範囲の結果</h2><p id="score"></p>

@@ -225,6 +225,53 @@ function showFeedback(q, picked) {
   }
 }
 
+function questionForChat(q, picked) {
+  const option = i => letters[i] + '　' + q.choices[i];
+  const answered = Number.isInteger(picked);
+  return [
+    'CS基礎を勉強しています。専門用語は初めに意味を説明して、図のどの値や矢印に注目するか教えてください。',
+    answered
+      ? '図の条件から答えに至るまでを順に説明してください。私が選んだ答えの根拠や、ほかの選択肢が当てはまらない理由も知りたいです。最後に、条件を一つ変えて、自分の言葉で説明できるか試す問題を一つください。'
+      : 'まだ回答していません。まずは正解を伏せて、最初に何を読み取ればよいかヒントを一つください。私が答えたら、なぜそうなるのか一緒に確かめてください。',
+    '問' + q.id + '　' + q.title + '（' + q.subjects.map(tag => bank.subjects[tag]).join('・') + '）',
+    '問題\n' + q.prompt,
+    '図の文字情報\n' + q.evidence + '\n図のURL　' + new URL(q.figure, document.baseURI).href,
+    '選択肢\n' + q.choices.map((_, i) => option(i)).join('\n'),
+    answered && '私が選んだ答え　' + option(picked),
+    answered && '教材の正答　' + option(q.answer),
+    answered && '教材の解説\n' + q.explanation,
+  ].filter(Boolean).join('\n\n');
+}
+
+function renderChatHelp(q, picked) {
+  const ask = el('ask');
+  const panel = el('chat-next');
+  const fallback = el('copy-fallback');
+  ask.setAttribute('aria-expanded', 'false');
+  panel.hidden = true;
+  fallback.hidden = true;
+  fallback.value = '';
+  el('copy-status').textContent = '';
+  ask.onclick = async function copyQuestion() {
+    const prompt = questionForChat(q, picked);
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      copied = true;
+    } catch { /* Offer manual copying when clipboard access is unavailable. */ }
+    if (ask.onclick !== copyQuestion || el('quiz').hidden) return;
+    panel.hidden = false;
+    ask.setAttribute('aria-expanded', 'true');
+    fallback.hidden = copied;
+    fallback.value = copied ? '' : prompt;
+    el('copy-status').textContent = copied
+      ? '質問文をコピーしました。ChatGPTの入力欄に貼り付けて送ってください。'
+      : '下の質問文をコピーして、ChatGPTの入力欄に貼り付けてください。';
+    if (!copied) { fallback.focus(); fallback.select(); }
+    panel.scrollIntoView({block: 'nearest'});
+  };
+}
+
 function renderChoices(q) {
   const picks = attempts();
   const answered = Object.hasOwn(picks, q.id);
@@ -258,6 +305,7 @@ function renderChoices(q) {
   el('options').replaceChildren(...nodes);
   el('feedback').hidden = !answered;
   if (answered) showFeedback(q, picked);
+  renderChatHelp(q, picked);
 }
 
 function display(index, focus = true) {
