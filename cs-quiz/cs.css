@@ -323,8 +323,10 @@
  .cs-page .practice-tools { column-gap:.35rem; }
  .cs-page .practice-header { gap:.3rem; }
  .cs-page .practice-header h1 { font-size:.95rem; }
- .cs-page #filters-open,.cs-page #list-open { padding-inline:.45rem; font-size:.8rem; white-space:nowrap; }
+ .cs-page #shuffle-round,.cs-page #list-open { padding-inline:.45rem; font-size:.8rem; white-space:nowrap; }
  .practice-bar .practice-title span { max-width: 28vw; }
 }
 
 #question pre { font-size: 1rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; padding: .7rem; background: #f5f5f5; }
+
+.home-controls #open-settings { min-height: 42px; padding: .4rem .85rem; border: 1px solid #ccc; border-radius: .55rem; background: white; color: inherit; font: inherit; white-space: nowrap; }

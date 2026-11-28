@@ -169,54 +169,6 @@ function updateProgress() {
   el('progress-label').textContent = completed + ' / ' + questions.length + ' 回答';
 }
 
-function buildFilters() {
-  function group(id, items) {
-    for (const [key, name] of Object.entries(items)) {
-      const label = make('label');
-      const box = make('input');
-      box.type = 'checkbox';
-      box.value = key;
-      label.append(box, name);
-      el(id).append(label);
-    }
-  }
-  group('subjects', bank.subjects);
-  group('priorities', priorities);
-}
-
-function filterDraft() {
-  const selected = id => Array.from(el(id).querySelectorAll('input:checked'), box => box.value);
-  return {subjects: selected('subjects'), priorities: selected('priorities'), exam: el('exam-source').checked, set: ''};
-}
-
-function selectedPool(pool) {
-  if (el('wrong-only').checked) return misses(pool, answers);
-  if (el('shuffle').checked) return pool.filter(q => !profile.seen(q.id));
-  return pool;
-}
-
-function showCount() {
-  const count = selectedPool(matches(filterDraft())).length;
-  el('apply').disabled = count === 0;
-  const blank = el('wrong-only').checked ? '復習する問題は0問' :
-    el('shuffle').checked ? '未出題の問題は0問' : '該当する問題は0問';
-  el('apply').textContent = count ? count + '問で解く' : blank;
-  el('match-status').textContent = '該当 ' + count + ' 問';
-}
-
-function openFilters() {
-  refreshAnswers();
-  el('shuffle').checked = !!round?.shuffled;
-  el('wrong-only').checked = !!round?.wrongOnly;
-  el('predict-first').checked = predictFirst;
-  el('exam-source').checked = scope.exam;
-  for (const id of ['subjects', 'priorities']) {
-    for (const box of el(id).querySelectorAll('input')) box.checked = scope[id].includes(box.value);
-  }
-  showCount();
-  el('filters').showModal();
-}
-
 function showFigure(src, alt) {
   el('figure-full').src = src;
   el('figure-full').alt = alt;
@@ -455,6 +407,7 @@ function mobileEvidence(q) {
 function display(index, focus = true, method = 'pushState') {
   current = index;
   const q = questions[index];
+  el('shuffle-round').disabled = false;
   if (round?.shuffled && !round.wrongOnly) round.presented[q.id] = true;
   profile.visit(q.id);
   writeRoute(method);
@@ -538,6 +491,7 @@ function summary(method = 'pushState') {
 
 function restoreLocation() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  if (new URLSearchParams(location.search).has('settings')) { location.replace('./?settings=1'); return; }
   const last = readSaved();
   refreshAnswers();
   const params = new URLSearchParams(location.search);
@@ -563,19 +517,28 @@ function restoreLocation() {
   if ((!requestedId || runId) && (!requestedId || checkpoint.round?.order?.includes(requestedId))) restoreRound(checkpoint.round);
   if (round) Object.assign(round.picks, metrics.runPicks[round.key]);
   if (!checkpoint.round || round) retryingId = checkpoint.retryingId ?? null;
+  if (params.has('start')) {
+    predictFirst = params.has('predict');
+    profile.markAt('predict', predictFirst);
+    const wrong = params.has('wrong');
+    const shuffle = params.has('shuffle');
+    const pool = matches(scope);
+    beginRound(wrong ? misses(pool, answers) : shuffle ? pool.filter(q => !profile.seen(q.id)) : pool, shuffle, wrong);
+    checkpoint = {};
+  }
   el('status').hidden = Boolean(questions.length);
   el('list-open').disabled = !questions.length;
   if (!questions.length) {
     el('quiz').hidden = el('summary').hidden = el('navigation').hidden = true;
-    el('status').textContent = 'この組み合わせは0問です。「出題設定」から科目か優先度を変更してください。';
-    openFilters();
+    el('status').textContent = '該当する問題は0問です。分野一覧に戻って出題設定を変更できます。';
+    el('shuffle-round').disabled = true;
     return;
   }
   const showResult = params.get('view') === 'result' ? (!runId || !!round) : (!requestedId && checkpoint.summary);
   const index = Math.max(0, questions.findIndex(q => q.id === (requestedId || checkpoint.id)));
   display(index, false, 'replaceState');
   if (showResult) summary('replaceState');
-  if (params.has('settings')) openFilters();
+
 }
 
 async function start() {
@@ -594,32 +557,20 @@ async function start() {
     refreshAnswers();
     renderChoices(questions[current]);
     updateProgress();
-    if (el('filters').open) showCount();
+
   });
-  buildFilters();
-  el('filters-open').onclick = el('summary-filters').onclick = openFilters;
-  el('filters').onchange = showCount;
-  el('clear').onclick = () => {
-    for (const box of el('filters').querySelectorAll('input')) box.checked = false;
-    showCount();
-  };
-  el('apply').onclick = () => {
-    const oldID = questions[current]?.id;
-    const selectedScope = filterDraft();
-    const wrongOnly = el('wrong-only').checked;
-    const pool = matches(selectedScope);
-    const selected = selectedPool(pool);
-    if (!selected.length) return;
-    predictFirst = el('predict-first').checked;
-    profile.markAt('predict', predictFirst);
-    scope = normalizeScope(selectedScope);
-    const checkpoint = readSaved(checkpointKey(scope));
-    const shuffled = el('shuffle').checked;
-    beginRound(selected, shuffled, wrongOnly);
-    el('filters').close();
+  el('shuffle-round').onclick = () => {
+    refreshAnswers();
+    const wrong = !!round?.wrongOnly;
+    const pool = wrong ? misses(matches(scope), answers) : matches(scope).filter(q => !profile.seen(q.id));
+    if (!pool.length) {
+      el('status').hidden = false;
+      el('status').textContent = wrong ? 'この範囲の復習は完了しました。' : 'この範囲の未出題の問題は0問です。';
+      return;
+    }
+    beginRound(pool, true, wrong);
     el('status').hidden = true;
-    el('list-open').disabled = false;
-    display(round ? 0 : Math.max(0, questions.findIndex(q => q.id === (checkpoint.id || oldID))));
+    display(0);
   };
   el('list-open').onclick = openList;
   el('jump-choices').onclick = () => {
@@ -658,7 +609,7 @@ async function start() {
     el('figure-zoom').textContent = zoom ? '元の大きさ' : '拡大';
     el('figure-zoom').setAttribute('aria-pressed', String(zoom));
   };
-  el('filters-open').disabled = false;
+  el('shuffle-round').disabled = false;
   window.addEventListener('popstate', restoreLocation);
   restoreLocation();
 }

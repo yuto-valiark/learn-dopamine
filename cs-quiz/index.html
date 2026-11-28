@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>CS基礎 4択 | learn-dopamine</title>
   <link rel="stylesheet" href="../study-quest/english/style.css">
-  <link rel="stylesheet" href="cs.css?v=10">
+  <link rel="stylesheet" href="../study-quest/quest.css">
+  <link rel="stylesheet" href="cs.css?v=home-settings2">
   <script defer src="../study-account.js?v=1"></script>
   <script defer src="profile.js?v=10"></script>
-  <script src="home.js?v=10" defer></script>
+  <script src="home.js?v=home-settings2" defer></script>
 </head>
 <body class="cs-page cs-home">
   <main>
     <nav class="site-nav" aria-label="ナビゲーション">
       <a class="site-name" href="../" aria-label="learn-dopamine ホーム"><span class="brand-mark" aria-hidden="true"></span>learn-dopamine</a>
-      <span data-study-account></span>
+      <div class="home-controls"><button id="open-settings" type="button" aria-haspopup="dialog" disabled>出題設定</button><span data-study-account></span></div>
     </nav>
     <header class="home-hero">
       <div class="marble-slab" aria-hidden="true"></div>
@@ -35,6 +36,24 @@
       <p><a href="https://commons.wikimedia.org/wiki/File:Statuarietto_White_Marble_%28Apuan_Marble_Formation%2C_Tertiary_metamorphism_of_Jurassic_limestones%3B_Carrara_region%2C_Italy%29_2_%2841756462202%29.jpg">Statuarietto White Marble</a> · James St. John · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。グレースケール化・縮小。</p>
     </details></footer>
     <noscript>練習を始めるにはJavaScriptを有効にしてください。</noscript>
+      <dialog id="filters" class="question-list-dialog" aria-labelledby="filters-title">
+      <header class="question-list-header"><div><h2 id="filters-title">出題設定</h2><p>科目と優先度は複数選択可。未選択ならすべて。</p></div>
+        <form method="dialog"><button>閉じる</button></form></header>
+      <div class="question-list-scroll">
+        <fieldset class="shuffle-phases" id="practice-mode"><legend>解き方</legend>
+          <label><input type="checkbox" id="shuffle">シャッフル</label>
+          <label><input type="checkbox" id="wrong-only">間違えた問題だけ</label>
+          <label><input type="checkbox" id="predict-first">最初は選択肢を隠す</label>
+        </fieldset>
+        <fieldset class="shuffle-phases" id="material-filters"><legend>教材</legend>
+          <label><input type="checkbox" id="exam-source">過去問・授業演習・模試から</label>
+        </fieldset>
+        <fieldset class="shuffle-phases" id="subjects"><legend>科目・分野</legend></fieldset>
+        <fieldset class="shuffle-phases" id="priorities"><legend>就活優先度</legend></fieldset>
+      </div>
+      <footer class="filter-actions"><button id="clear" type="button">選択を解除</button>
+        <button id="apply" class="primary" type="button"></button><span id="match-status" class="visually-hidden" role="status"></span></footer>
+    </dialog>
   </main>
 </body>
 </html>

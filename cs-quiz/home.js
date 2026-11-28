@@ -2,7 +2,7 @@
 
 async function openHome() {
   const params = new URLSearchParams(location.search);
-  if (['subject', 'priority', 'source', 'set', 'question', 'run', 'settings'].some(key => params.has(key)) || /^#q\d+$/.test(location.hash)) {
+  if (!params.has('settings') && (['subject', 'priority', 'source', 'set', 'question', 'run'].some(key => params.has(key)) || /^#q\d+$/.test(location.hash))) {
     const target = new URL('practice/', location.href);
     target.search = location.search;
     target.hash = location.hash;
@@ -34,8 +34,10 @@ async function openHome() {
   }
   document.getElementById('bank-size').textContent = questions.length + '問';
   const account = await opening;
-  if (!account) return;
-  const profile = csProgress(account);
+
+  const profile = account ? csProgress(account) : null;
+  setupSettings(subjects, questions, profile);
+  if (!profile) return;
   function updateContinue() {
     const last = profile.mark('last');
     const link = document.getElementById('continue-link');
@@ -47,3 +49,65 @@ async function openHome() {
   profile.offerImport(questions);
 }
 openHome().catch(() => { document.getElementById('bank-size').textContent = '読み込みに失敗しました。ページを再読み込みしてください。'; });
+
+function setupSettings(subjects, questions, profile) {
+  const el = id => document.getElementById(id);
+  const bank = new Map(questions.map(q => [q.id, q]));
+  for (const [group, values] of Object.entries({subjects, priorities: {1:'1 直結', 2:'2 土台', 3:'3 深掘り'}})) {
+    for (const [key, text] of Object.entries(values)) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = key;
+      label.append(input, text);
+      el(group).append(label);
+    }
+  }
+  const selected = group => [...el(group).querySelectorAll('input:checked')].map(node => node.value);
+  function query() {
+    const p = new URLSearchParams({scope:'custom', start:'1'});
+    for (const key of selected('subjects')) p.append('subject', key);
+    for (const key of selected('priorities')) p.append('priority', key);
+    if (el('exam-source').checked) p.set('source','exam');
+    if (el('shuffle').checked) p.set('shuffle','1');
+    if (el('wrong-only').checked) p.set('wrong','1');
+    if (el('predict-first').checked) p.set('predict','1');
+    return p;
+  }
+  function count() {
+    const p = query(), fields = p.getAll('subject'), bands = p.getAll('priority');
+    const answers = profile?.stats(bank).answers || {};
+    const n = questions.filter(q =>
+      (!fields.length || q.subjects.some(s => fields.includes(s))) &&
+      (!bands.length || bands.includes(String(q.priority))) &&
+      (!p.has('source') || q.examPractice) &&
+      (p.has('wrong') ? Object.hasOwn(answers,q.id) && answers[q.id] !== q.answer :
+       !p.has('shuffle') || !profile?.seen(q.id))).length;
+    el('apply').disabled = !n;
+    el('apply').textContent = n ? n+'問で解く' : '該当する問題は0問';
+    el('match-status').textContent = '該当 '+n+' 問';
+  }
+  function open() {
+    const last = profile?.mark('last') || {};
+    const round = last.roundKey && profile.mark('run:'+last.roundKey)?.round;
+    for (const group of ['subjects','priorities']) {
+      for (const box of el(group).querySelectorAll('input')) box.checked = !!last.scope?.[group]?.includes(box.value);
+    }
+    el('exam-source').checked = !!last.scope?.exam;
+    el('wrong-only').checked = !!round?.wrongOnly;
+    el('shuffle').checked = !!round?.shuffled;
+    el('predict-first').checked = profile?.mark('predict') === true;
+    count();
+    el('filters').showModal();
+  }
+  el('open-settings').disabled = false;
+  el('open-settings').onclick = open;
+  el('filters').onchange = count;
+  el('clear').onclick = () => {
+    for (const box of el('filters').querySelectorAll('input')) box.checked = false;
+    count();
+  };
+  el('apply').onclick = () => location.assign('practice/?'+query());
+  profile?.onChange(() => { if (el('filters').open) count(); });
+  if (new URLSearchParams(location.search).has('settings')) open();
+}
