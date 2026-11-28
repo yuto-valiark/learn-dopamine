@@ -332,5 +332,14 @@
 .home-controls #open-settings { min-height: 42px; padding: .4rem .85rem; border: 1px solid #ccc; border-radius: .55rem; background: white; color: inherit; font: inherit; white-space: nowrap; }
 
 .site-nav .algo-entry { font-weight:600; text-decoration:underline; text-underline-offset:.22em; }
-.cs-home .site-nav {flex-wrap:wrap;}
+.cs-home .site-nav { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+.cs-home .home-controls { justify-self: end; }
 @media (max-width:480px) { .site-nav .home-destinations,.site-nav .home-controls {gap:.45rem;} .cs-home .site-nav {row-gap:0;} }
+
+@media (max-width: 360px) {
+  .cs-home .site-nav { column-gap: .25rem; }
+  .cs-home .site-name { font-size: .86rem; gap: .3rem; }
+  .cs-home .brand-mark { width: 19px; height: 19px; }
+  .cs-home .home-controls { gap: .2rem; }
+  .cs-home #open-settings { padding-inline: .4rem; }
+}
