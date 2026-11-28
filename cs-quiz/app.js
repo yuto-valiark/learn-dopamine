@@ -3,8 +3,8 @@
 const el = id => document.getElementById(id);
 const letters = 'ABCD';
 const priorities = {1: '1 直結', 2: '2 土台', 3: '3 深掘り'};
-const storageKey = 'learn-dopamine.cs-quiz.v1';
-let predictFirst = readSaved(storageKey + ':predict') === true;
+let profile, bankById, metrics;
+let predictFirst = false;
 let bank, scope, questions, current, answers;
 // A practice round keeps its own attempts and order. The last graded answer
 // for each question remains available across rounds and filter changes.
@@ -56,13 +56,24 @@ function matches(filter) {
   );
 }
 
-function readSaved(key = storageKey) {
-  try { return JSON.parse(localStorage.getItem(key)) || {}; }
-  catch { return {}; }
+function readSaved(key = 'last') {
+  const saved = profile.mark(key);
+  if (!saved || typeof saved !== 'object') return {};
+  if (saved.roundKey) {
+    const run = profile.mark('run:' + saved.roundKey);
+    return {...saved, round: run?.round};
+  }
+  return saved;
+}
+
+function refreshAnswers() {
+  metrics = profile.stats(bankById);
+  answers = {...metrics.answers};
+  if (round) Object.assign(round.picks, metrics.runPicks[round.key]);
 }
 
 function checkpointKey(filter) {
-  return storageKey + ':scope:' + filter.subjects.join(',') + '|' + filter.priorities.join(',') + (filter.exam ? '|exam' : '') + (filter.set ? '|set=' + filter.set : '');
+  return 'scope:' + filter.subjects.join(',') + '|' + filter.priorities.join(',') + (filter.exam ? '|exam' : '') + (filter.set ? '|set=' + filter.set : '');
 }
 
 function newRunId() {
@@ -97,27 +108,15 @@ function validAnswers(raw, pool) {
   return picks;
 }
 
-function save(gradedId) {
-  try {
-    // Navigation in another tab must not overwrite more recent answers.
-    const latest = validAnswers(readSaved().answers, bank.questions);
-    if (gradedId !== undefined) latest[gradedId] = answers[gradedId];
-    Object.assign(answers, latest);
-    if (round) {
-      const other = readSaved(storageKey + ':run:' + round.key).round;
-      if (other?.key === round.key) {
-        const picks = validAnswers(other.picks, questions);
-        if (gradedId !== undefined) picks[gradedId] = answers[gradedId];
-        Object.assign(round.picks, picks);
-      }
-    }
-    const checkpoint = {scope, id: questions[current].id, round, retryingId, summary: !el('summary').hidden};
-    const encoded = JSON.stringify(checkpoint);
-    localStorage.setItem(storageKey, JSON.stringify({...checkpoint, answers}));
-    localStorage.setItem(checkpointKey(scope), encoded);
-    if (round) localStorage.setItem(storageKey + ':run:' + round.key, encoded);
+function save() {
+  const position = {scope, id: questions[current].id, retryingId, summary: !el('summary').hidden};
+  if (round) {
+    // The order belongs to the round; answer history is merged independently across devices.
+    profile.markAt('run:' + round.key, {...position, round});
+    position.roundKey = round.key;
   }
-  catch { /* Private browsing and full storage still allow a practice session. */ }
+  profile.markAt(checkpointKey(scope), position);
+  profile.markAt('last', position);
 }
 
 function attempts() {
@@ -142,7 +141,7 @@ function beginRound(pool, shuffled, wrongOnly) {
     }
   }
   round = shuffled || wrongOnly
-    ? {key: newRunId(), shuffled, wrongOnly, order: questions.map(q => q.id), picks: Object.create(null)}
+    ? {key: newRunId(), shuffled, wrongOnly, order: questions.map(q => q.id), presented: {}, picks: Object.create(null)}
     : null;
   retryingId = null;
 }
@@ -154,7 +153,7 @@ function restoreRound(saved) {
   if (!order.length || new Set(order).size !== order.length || !order.every(id => byId.has(id))) return;
   // Keep the original review list, including questions corrected during this round.
   questions = order.map(id => byId.get(id));
-  round = {key: saved.key || newRunId(), shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, picks: validAnswers(saved.picks, questions)};
+  round = {key: saved.key || newRunId(), shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, presented: saved.presented || {}, picks: validAnswers(saved.picks, questions)};
 }
 
 function countAnswered() {
@@ -164,6 +163,7 @@ function countAnswered() {
 
 function updateProgress() {
   const completed = countAnswered();
+  el('streak').textContent = metrics.streak + ' 連続正解';
   el('progress').max = questions.length;
   el('progress').value = completed;
   el('progress-label').textContent = completed + ' / ' + questions.length + ' 回答';
@@ -182,30 +182,34 @@ function buildFilters() {
   }
   group('subjects', bank.subjects);
   group('priorities', priorities);
-  for (const [key, value] of Object.entries(bank.sets || {})) el('study-set').add(new Option(value.label, key));
 }
 
 function filterDraft() {
   const selected = id => Array.from(el(id).querySelectorAll('input:checked'), box => box.value);
-  return {subjects: selected('subjects'), priorities: selected('priorities'), exam: el('exam-source').checked, set: el('study-set').value};
+  return {subjects: selected('subjects'), priorities: selected('priorities'), exam: el('exam-source').checked, set: ''};
+}
+
+function selectedPool(pool) {
+  if (el('wrong-only').checked) return misses(pool, answers);
+  if (el('shuffle').checked) return pool.filter(q => !profile.seen(q.id));
+  return pool;
 }
 
 function showCount() {
-  const pool = matches(filterDraft());
-  const wrongOnly = el('wrong-only').checked;
-  const count = wrongOnly ? misses(pool, answers).length : pool.length;
+  const count = selectedPool(matches(filterDraft())).length;
   el('apply').disabled = count === 0;
-  el('apply').textContent = count ? count + '問で解く' : (wrongOnly ? '復習する問題は0問' : '該当する問題は0問');
+  const blank = el('wrong-only').checked ? '復習する問題は0問' :
+    el('shuffle').checked ? '未出題の問題は0問' : '該当する問題は0問';
+  el('apply').textContent = count ? count + '問で解く' : blank;
   el('match-status').textContent = '該当 ' + count + ' 問';
 }
 
 function openFilters() {
-  Object.assign(answers, validAnswers(readSaved().answers, bank.questions));
+  refreshAnswers();
   el('shuffle').checked = !!round?.shuffled;
   el('wrong-only').checked = !!round?.wrongOnly;
   el('predict-first').checked = predictFirst;
   el('exam-source').checked = scope.exam;
-  el('study-set').value = scope.set;
   for (const id of ['subjects', 'priorities']) {
     for (const box of el(id).querySelectorAll('input')) box.checked = scope[id].includes(box.value);
   }
@@ -263,12 +267,22 @@ function renderPhotos(photos = []) {
 function showFeedback(q, picked) {
   const correct = picked === q.answer;
   el('feedback').dataset.correct = String(correct);
+  const samePick = metrics.answers[q.id] === picked;
+  const count = samePick && (correct ? metrics.lastStreak[q.id] : metrics.wrong[q.id]);
+  el('answer-streak').textContent = count ? (correct ? count + '問連続正解' : 'この問題で' + count + '回連続ミス') : '';
   el('verdict').textContent = correct ? '正解' : '不正解　選んだ答えは ' + letters[picked];
   el('correct-answer').replaceChildren('正答 ' + letters[q.answer] + '　', rich(q.choices[q.answer]));
   el('explanation').replaceChildren();
   paragraphs(el('explanation'), q.explanation);
   const extras = el('extras');
   extras.replaceChildren();
+  if (q.code) {
+    const language = {python:'Python', sql:'SQL · SQLite', javascript:'JavaScript', sh:'sh', java:'Java'}[q.code.language];
+    const pane = details(extras, 'コードで確かめる · ' + language);
+    const block = make('pre');
+    block.append(make('code', q.code.source));
+    pane.append(block, make('strong', '実行結果'), make('pre', q.code.output));
+  }
   if (q.goal) paragraphs(details(extras, 'この問題で身につくこと'), q.goal);
   if (q.followup) {
     const pane = details(extras, 'もう一歩考える');
@@ -318,6 +332,7 @@ function questionForChat(q, picked) {
     answered && '私が選んだ答え　' + option(picked),
     answered && '教材の正答　' + option(q.answer),
     answered && '教材の解説\n' + q.explanation,
+    answered && q.code && '確認用コード\n' + q.code.source + '\n実行結果\n' + q.code.output,
     answered && q.goal && 'この問題で身につくこと\n' + q.goal,
   ].filter(Boolean).join('\n\n');
 }
@@ -374,14 +389,18 @@ function renderChoices(q) {
       }
     } else {
       button.addEventListener('click', () => {
-        answers[q.id] = i;
-        if (round) round.picks[q.id] = i;
+        profile.answer(q.id, i, round?.key);
+        refreshAnswers();
         if (retryingId === q.id) retryingId = null;
-        save(q.id);
+        save();
         renderChoices(q);
         updateProgress();
         el('verdict').focus({preventScroll: true});
-        el('feedback').scrollIntoView({block: 'start'});
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (i === q.answer && !reduced) el('result-mark').animate(
+          [{opacity:0, transform:'scale(.45)'},{opacity:1, transform:'scale(1.12)',offset:.65},{opacity:1, transform:'scale(1)'}],
+          {duration:390, easing:'cubic-bezier(.2,.75,.25,1)'});
+        el('feedback').scrollIntoView({block:'start',behavior:reduced ? 'instant' : 'smooth'});
       }, {once: true});
     }
     return button;
@@ -433,6 +452,8 @@ function mobileEvidence(q) {
 function display(index, focus = true, method = 'pushState') {
   current = index;
   const q = questions[index];
+  if (round?.shuffled && !round.wrongOnly) round.presented[q.id] = true;
+  profile.visit(q.id);
   writeRoute(method);
   document.title = '問' + q.id + ' ' + q.title + ' | CS基礎 4択';
   const subjectNames = scope.subjects.map(s => bank.subjects[s]);
@@ -506,7 +527,7 @@ function summary(method = 'pushState') {
 function restoreLocation() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   const last = readSaved();
-  answers = validAnswers(last.answers, bank.questions);
+  refreshAnswers();
   const params = new URLSearchParams(location.search);
   const requestedId = Number(params.get('question') || location.hash.match(/^#q(\d+)$/)?.[1]);
   const linked = requestedId || ['subject', 'priority', 'source', 'scope', 'set', 'run'].some(key => params.has(key));
@@ -521,13 +542,14 @@ function restoreLocation() {
   if (!checkpoint.id && checkpointKey(scope) === checkpointKey(lastScope)) checkpoint = last;
   const runId = params.get('run');
   if (runId) {
-    const run = readSaved(storageKey + ':run:' + runId);
+    const run = readSaved('run:' + runId);
     checkpoint = run.round?.key === runId && checkpointKey(normalizeScope(run.scope)) === checkpointKey(scope) ? run : {};
   }
   round = null;
   retryingId = null;
   // A shared, ordinary question URL always opens the full filtered list.
   if ((!requestedId || runId) && (!requestedId || checkpoint.round?.order?.includes(requestedId))) restoreRound(checkpoint.round);
+  if (round) Object.assign(round.picks, metrics.runPicks[round.key]);
   if (!checkpoint.round || round) retryingId = checkpoint.retryingId ?? null;
   el('status').hidden = Boolean(questions.length);
   el('list-open').disabled = !questions.length;
@@ -545,26 +567,25 @@ function restoreLocation() {
 }
 
 async function start() {
+  const opening = StudyProfile.open();
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw new Error(String(response.status));
   bank = await response.json();
-  // Preserve a pre-upgrade checkpoint even when the first visit opens another subject.
-  const legacy = readSaved();
-  if (legacy.id) {
-    const key = checkpointKey(normalizeScope(legacy.scope));
-    try {
-      if (!localStorage.getItem(key)) {
-        const {answers: previousAnswers, ...position} = legacy;
-        localStorage.setItem(key, JSON.stringify(position));
-      }
-    } catch { /* The URL still works when storage is disabled. */ }
-  }
+  bankById = new Map(bank.questions.map(q => [q.id, q]));
+  profile = await opening;
+  predictFirst = profile.mark('predict') === true;
+  profile.onChange(() => {
+    if (!questions?.length) return;
+    refreshAnswers();
+    renderChoices(questions[current]);
+    updateProgress();
+    if (el('filters').open) showCount();
+  });
   buildFilters();
   el('filters-open').onclick = el('summary-filters').onclick = openFilters;
   el('filters').onchange = showCount;
   el('clear').onclick = () => {
     for (const box of el('filters').querySelectorAll('input')) box.checked = false;
-    el('study-set').value = '';
     showCount();
   };
   el('apply').onclick = () => {
@@ -572,23 +593,18 @@ async function start() {
     const selectedScope = filterDraft();
     const wrongOnly = el('wrong-only').checked;
     const pool = matches(selectedScope);
-    const selected = wrongOnly ? misses(pool, answers) : pool;
+    const selected = selectedPool(pool);
     if (!selected.length) return;
     predictFirst = el('predict-first').checked;
-    try { localStorage.setItem(storageKey + ':predict', JSON.stringify(predictFirst)); }
-    catch { /* Keep this preference for the active tab. */ }
-    const previousScope = scope;
+    profile.markAt('predict', predictFirst);
     scope = normalizeScope(selectedScope);
     const checkpoint = readSaved(checkpointKey(scope));
     const shuffled = el('shuffle').checked;
-    const resumeRound = checkpointKey(previousScope) !== checkpointKey(scope)
-      && checkpoint.round?.shuffled === shuffled && checkpoint.round?.wrongOnly === wrongOnly;
-    beginRound(resumeRound ? pool : selected, !resumeRound && shuffled, !resumeRound && wrongOnly);
-    if (resumeRound) restoreRound(checkpoint.round);
+    beginRound(selected, shuffled, wrongOnly);
     el('filters').close();
     el('status').hidden = true;
     el('list-open').disabled = false;
-    display(round && !resumeRound ? 0 : Math.max(0, questions.findIndex(q => q.id === (checkpoint.id || oldID))));
+    display(round ? 0 : Math.max(0, questions.findIndex(q => q.id === (checkpoint.id || oldID))));
   };
   el('list-open').onclick = openList;
   el('jump-choices').onclick = () => {
@@ -601,7 +617,15 @@ async function start() {
     el('options').querySelector('button').focus();
   };
   el('prev').onclick = () => { if (current > 0) display(current - 1); };
-  el('next').onclick = () => current + 1 < questions.length ? display(current + 1) : summary();
+  el('next').onclick = () => {
+    if (round?.shuffled && !round.wrongOnly) {
+      // Another round may have shown a pending question since this order was drawn.
+      questions = questions.filter((q, i) => i <= current || round.presented[q.id] || !profile.seen(q.id));
+      round.order = questions.map(q => q.id);
+    }
+    if (current + 1 < questions.length) display(current + 1);
+    else summary();
+  };
   el('resume').onclick = () => {
     const picks = attempts();
     display(Math.max(0, questions.findIndex(q => !Object.hasOwn(picks, q.id))));

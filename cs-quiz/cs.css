@@ -120,7 +120,7 @@
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
 }
 .practice-bar { z-index: 2; border-radius: .8rem; padding: .35rem clamp(.65rem,2.2vw,1.5rem) .55rem; }
-.cs-page .practice-header { grid-template-columns: auto minmax(0,1fr) auto; padding-block: .15rem .3rem; gap: .85rem; }
+.cs-page .practice-header { grid-template-columns: auto minmax(0,1fr) auto auto; padding-block: .15rem .3rem; gap: .85rem; }
 .cs-page .practice-title { display: block; }
 .cs-page .practice-title::before { content: none; }
 .cs-page .practice-title h1 { font-size: 1.08rem; letter-spacing: -.045em; }
@@ -128,7 +128,7 @@
 #scope-label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-page .quiz-back, .cs-page button, #items a { border-radius: .7rem; box-shadow: none; }
 .cs-page .quiz-back { padding: 0 .7rem; background: #ffffffb3; font-weight: 580; }
-.cs-page .practice-tools { column-gap: .7rem; }
+.cs-page .practice-tools { grid-template-columns: minmax(0,1fr) auto auto auto; column-gap: .55rem; }
 .cs-page .quest-progress { height: 4px; }
 #progress-label { font-variant-numeric: tabular-nums; }
 .cs-page .practice-tools button { border: 0; min-height: 44px; background: transparent; padding: .25rem .55rem; font-size: .88rem; }
@@ -301,4 +301,50 @@
 }
 @media (forced-colors: active) {
   .cs-page .answers .correct, #items a[aria-current] { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+
+.cs-page [hidden] { display: none !important; }
+.profile-gate {
+  position: relative; isolation: isolate; display: grid; align-content: center;
+  min-height: 100svh; padding: 2rem max(7vw,calc((100vw - 62rem)/2)); box-sizing: border-box;
+  background: #f9f9f8;
+}
+.profile-gate::before {
+  position: absolute; z-index: -1; content: ""; inset: 0 0 0 51%;
+  background: #d2d0cf url("marble.webp") center / cover;
+  clip-path: polygon(23% 0,100% 0,100% 100%,0 100%);
+}
+@media (max-width: 600px) {
+  .profile-gate { padding: 24svh 1.6rem 2rem; justify-items: center; }
+  .profile-gate::before { inset: 0 0 auto; height: 25svh; clip-path: polygon(0 0,100% 0,100% 65%,0 100%); }
+}
+.profile-gate form { width: min(100%, 21rem); display: grid; gap: .9rem; }
+.profile-gate h1 { margin: 0 0 1.6rem; font-size: 2.9rem; letter-spacing: -.07em; }
+.profile-gate label { font-size: .94rem; font-weight: 650; }
+.profile-gate input, .profile-gate button { padding: .85rem 1rem; font: inherit; border-radius: .65rem; }
+.profile-gate input { color: #151515; border: 1px solid #858585; background: #fff; }
+.profile-gate button { color: #fff; background: #191919; border: 0; font-weight: 700; cursor: pointer; }
+#profile-error, #profile-status { font-size: .85rem; color: #555; }
+#profile-status:empty { display:none; }
+.profile-switch { min-height: 44px; padding: .45rem .7rem; border: 0; background: transparent; color: #333; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+#fields.field-directory { margin: 1.5rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem),1fr)); gap: 0 1.5rem; }
+#fields.field-directory a { grid-template-columns: minmax(0,1fr) auto; min-height:3.5rem; padding:.6rem .35rem; border:0; border-block-end:1px solid #d3d3d3; border-radius:0; box-shadow:none; background:transparent; }
+#fields.field-directory a:hover { background: #f0f0f0; }
+.home-actions:has(a[hidden]:only-child) { display:none; }
+#streak { margin-inline-start: .4rem; font-size:.82rem; font-weight:700; white-space:nowrap; }
+#profile-status:not(:empty) { padding: .45rem .75rem; }
+#feedback { scroll-margin-top: 1.25rem; }
+#result-mark { display: none; }
+#feedback[data-correct="true"] #result-mark { display:block; width:4.75rem; height:4.75rem; box-sizing:border-box; border:.65rem solid #15874c; border-radius:50%; margin:.3rem 0 .7rem; }
+#feedback[data-correct="true"] #verdict { color:#12693d; }
+#answer-streak { margin:.1rem 0 .7rem; font-weight:650; font-size:.94rem; }
+#answer-streak:empty { display:none; }
+#feedback pre { margin:.6rem 0; overflow:auto; padding:.8rem; border:1px solid #d6d6d6; background:#f8f8f8; border-radius:.45rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:430px) {
+ .cs-page .practice-tools { column-gap:.35rem; }
+ .cs-page .practice-header { gap:.3rem; }
+ .cs-page .practice-header h1 { font-size:.95rem; }
+ .cs-page #filters-open,.cs-page #list-open { padding-inline:.45rem; font-size:.8rem; white-space:nowrap; }
+ .practice-bar .profile-switch { padding:.25rem; font-size:.76rem; }
+ .practice-bar .practice-title span { max-width: 28vw; }
 }

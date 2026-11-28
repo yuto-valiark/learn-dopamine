@@ -6,15 +6,24 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>CS基礎 4択 | learn-dopamine</title>
   <link rel="stylesheet" href="../study-quest/english/style.css">
-  <link rel="stylesheet" href="cs.css?v=8">
-  <script src="home.js?v=8" defer></script>
+  <link rel="stylesheet" href="cs.css?v=9">
+  <script defer src="profile.js?v=9"></script>
+  <script src="home.js?v=9" defer></script>
 </head>
 <body class="cs-page cs-home">
-  <a class="skip-link" href="#set-heading">練習セットに移動</a>
-  <main>
+<section class="profile-gate" id="profile-gate" aria-labelledby="gate-title">
+    <form id="profile-form">
+      <h1 id="gate-title">CS基礎</h1>
+      <label for="profile-name">学習に使う名前</label>
+      <input id="profile-name" required maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+      <button type="submit">続ける</button>
+      <p id="profile-error" role="status"></p>
+    </form>
+  </section>
+  <main hidden>
     <nav class="site-nav" aria-label="ナビゲーション">
       <a class="site-name" href="../" aria-label="learn-dopamine ホーム"><span class="brand-mark" aria-hidden="true"></span>learn-dopamine</a>
-      <div><a href="#field-heading">分野</a><a href="#course-heading">大学の科目</a></div>
+      <button type="button" class="profile-switch" aria-label="学習者を切り替え"></button>
     </nav>
     <header class="home-hero">
       <div class="marble-slab" aria-hidden="true"></div>
@@ -22,44 +31,18 @@
         <h1>CS基礎<span>図で解く4択</span></h1>
         <p id="bank-size">問題数を読み込み中…</p>
         <div class="home-actions">
-          <a class="start-link" href="practice/" id="continue-link">練習を始める</a>
-          <a class="settings-link" href="practice/?settings=1">出題設定</a>
+          <a class="start-link" href="practice/" id="continue-link" hidden>前回の続き</a>
+
         </div>
       </div>
     </header>
-    <section aria-labelledby="set-heading">
-      <div class="section-heading"><h2 id="set-heading" tabindex="-1">目的から解く</h2></div>
-      <ul id="study-sets" class="study-sets"></ul>
-    </section>
-    <div class="subject-directory">
-    <section aria-labelledby="field-heading">
-      <div class="section-heading"><h2 id="field-heading">分野から解く</h2><a href="practice/?scope=all">全分野を開く</a></div>
-      <ul id="fields" class="course-links"></ul>
-    </section>
-    <section aria-labelledby="course-heading">
-      <div class="section-heading"><h2 id="course-heading">今学期の筆記試験</h2><a id="course-exams" hidden>過去問・演習から解く</a></div>
-      <ul id="courses" class="course-links"></ul>
-      <details class="past-courses"><summary>終了した科目・実験・制作の復習</summary>
-        <ul id="review-courses" class="course-links"></ul>
-      </details>
-    </section>
-    </div>
-    <section aria-labelledby="career-heading" id="career-section" hidden>
-      <div class="section-heading"><h2 id="career-heading">行動面接</h2></div>
-      <ul id="career-sets" class="course-links study-sets"></ul>
-    </section>
+    <div id="profile-status" role="status"></div>
+    <button type="button" id="import-legacy" hidden>以前の学習履歴を引き継ぐ</button>
+    <ul id="fields" class="course-links field-directory" aria-label="分野"></ul>
     <footer class="home-footer"><details><summary>背景写真の出典</summary>
       <p><a href="https://commons.wikimedia.org/wiki/File:Statuarietto_White_Marble_%28Apuan_Marble_Formation%2C_Tertiary_metamorphism_of_Jurassic_limestones%3B_Carrara_region%2C_Italy%29_2_%2841756462202%29.jpg">Statuarietto White Marble</a> · James St. John · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。グレースケール化・縮小。</p>
     </details></footer>
     <noscript>練習を始めるにはJavaScriptを有効にしてください。</noscript>
   </main>
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="icon-defs">
-    <symbol id="icon-linux" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m6.5 9 3 3-3 3m6.5 0h4"/></symbol>
-    <symbol id="icon-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
-    <symbol id="icon-cloud" viewBox="0 0 24 24"><path d="M6.5 18.5h11a4.4 4.4 0 0 0 .4-8.8 6.3 6.3 0 0 0-12.1-1A5 5 0 0 0 6.5 18.5Z"/></symbol>
-    <symbol id="icon-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v12c0 4 16 4 16 0v-12M4 11.5c0 4 16 4 16 0"/></symbol>
-    <symbol id="icon-security" viewBox="0 0 24 24"><path d="m12 2.5 8 3v5.8c0 4.3-3.5 7.9-8 10.2-4.5-2.3-8-5.9-8-10.2V5.5Z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></symbol>
-    <symbol id="icon-engineering" viewBox="0 0 24 24"><path d="M3 4v15.5h18M6.5 15l4-5 3.4 2.4 5.6-7"/><path d="M16 5.4h3.5v3.5"/></symbol>
-  </svg>
 </body>
 </html>
