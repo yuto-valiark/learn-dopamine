@@ -42,13 +42,14 @@ function normalizeScope(raw = {}) {
   function valid(values, allowed) {
     return Array.isArray(values) ? [...new Set(values.map(String).filter(x => Object.hasOwn(allowed, x)))].sort() : [];
   }
-  return {subjects: valid(raw.subjects, bank.subjects), priorities: valid(raw.priorities, priorities)};
+  return {subjects: valid(raw.subjects, bank.subjects), priorities: valid(raw.priorities, priorities), exam: raw.exam === true};
 }
 
 function matches(filter) {
   return bank.questions.filter(q =>
     (!filter.subjects.length || q.subjects.some(tag => filter.subjects.includes(tag))) &&
-    (!filter.priorities.length || filter.priorities.includes(String(q.priority)))
+    (!filter.priorities.length || filter.priorities.includes(String(q.priority))) &&
+    (!filter.exam || q.examPractice)
   );
 }
 
@@ -58,7 +59,7 @@ function readSaved(key = storageKey) {
 }
 
 function checkpointKey(filter) {
-  return storageKey + ':scope:' + filter.subjects.join(',') + '|' + filter.priorities.join(',');
+  return storageKey + ':scope:' + filter.subjects.join(',') + '|' + filter.priorities.join(',') + (filter.exam ? '|exam' : '');
 }
 
 function newRunId() {
@@ -71,6 +72,7 @@ function questionUrl(id, result = false) {
   url.hash = '';
   for (const subject of scope.subjects) url.searchParams.append('subject', subject);
   for (const priority of scope.priorities) url.searchParams.append('priority', priority);
+  if (scope.exam) url.searchParams.set('source', 'exam');
   url.searchParams.set('question', id);
   if (round) url.searchParams.set('run', round.key);
   if (result) url.searchParams.set('view', 'result');
@@ -180,7 +182,7 @@ function buildFilters() {
 
 function filterDraft() {
   const selected = id => Array.from(el(id).querySelectorAll('input:checked'), box => box.value);
-  return {subjects: selected('subjects'), priorities: selected('priorities')};
+  return {subjects: selected('subjects'), priorities: selected('priorities'), exam: el('exam-source').checked};
 }
 
 function showCount() {
@@ -196,6 +198,7 @@ function openFilters() {
   Object.assign(answers, validAnswers(readSaved().answers, bank.questions));
   el('shuffle').checked = !!round?.shuffled;
   el('wrong-only').checked = !!round?.wrongOnly;
+  el('exam-source').checked = scope.exam;
   for (const id of ['subjects', 'priorities']) {
     for (const box of el(id).querySelectorAll('input')) box.checked = scope[id].includes(box.value);
   }
@@ -390,7 +393,7 @@ function display(index, focus = true, method = 'pushState') {
   document.title = '問' + q.id + ' ' + q.title + ' | CS基礎 4択';
   const subjectNames = scope.subjects.map(s => bank.subjects[s]);
   const bands = scope.priorities.map(s => priorities[s]);
-  const label = (subjectNames.join('・') || '全科目') + ' ／ ' + (bands.join('・') || '全優先度');
+  const label = [subjectNames.join('・') || '全科目', bands.join('・') || '全優先度', scope.exam && '過去問・授業演習・模試'].filter(Boolean).join(' ／ ');
   el('scope-label').textContent = label;
   el('scope-label').title = label;
   const mode = [round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
@@ -461,9 +464,9 @@ function restoreLocation() {
   answers = validAnswers(last.answers, bank.questions);
   const params = new URLSearchParams(location.search);
   const requestedId = Number(params.get('question') || location.hash.match(/^#q(\d+)$/)?.[1]);
-  const linked = requestedId || ['subject', 'priority', 'scope', 'run'].some(key => params.has(key));
+  const linked = requestedId || ['subject', 'priority', 'source', 'scope', 'run'].some(key => params.has(key));
   const lastScope = normalizeScope(last.scope);
-  scope = linked ? normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority')}) : lastScope;
+  scope = linked ? normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority'), exam: params.get('source') === 'exam'}) : lastScope;
   questions = matches(scope);
   if (requestedId && bank.questions.some(q => q.id === requestedId) && !questions.some(q => q.id === requestedId)) {
     scope = normalizeScope();

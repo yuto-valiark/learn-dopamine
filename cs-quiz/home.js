@@ -14,7 +14,7 @@ window.addEventListener('pageshow', event => { if (event.persisted) updateContin
 async function openHome() {
   const publicHome = 'https://yuto-valiark.github.io/learn-dopamine/cs-quiz/';
   const params = new URLSearchParams(location.search);
-  const oldPracticeLink = ['subject', 'priority', 'question', 'run', 'settings'].some(key => params.has(key)) || /^#q\d+$/.test(location.hash);
+  const oldPracticeLink = ['subject', 'priority', 'source', 'question', 'run', 'settings'].some(key => params.has(key)) || /^#q\d+$/.test(location.hash);
   if (location.protocol === 'file:' || oldPracticeLink) {
     const target = new URL(oldPracticeLink ? 'practice/' : './', location.protocol === 'file:' ? publicHome : location.href);
     target.search = location.search;
