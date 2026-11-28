@@ -6,7 +6,7 @@ const StudyAccount = (() => {
   const site = new URL('.', document.currentScript.src);
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('study-account.css?v=1', site).href;
+  stylesheet.href = new URL('study-account.css?v=3', site).href;
   document.head.append(stylesheet);
   const endpoint = 'https://learn-dopamine-yuto-default-rtdb.asia-southeast1.firebasedatabase.app/v1/';
   // Keep the existing CS session, cache and cloud paths for returning learners.
@@ -179,7 +179,9 @@ const StudyAccount = (() => {
   let current = null;
   let startup;
   let dialog, button, nameInput, error, signIn, signOut, identity, importButton;
-  const remembered = () => localStorage.getItem(sessionKey);
+  const remembered = () => {
+    try { return localStorage.getItem(sessionKey); } catch { return null; }
+  };
   let pageName = remembered();
   window.addEventListener('pageshow', event => {
     if (event.persisted && pageName !== remembered()) location.replace(appHome());
@@ -200,8 +202,8 @@ const StudyAccount = (() => {
 
   function showAccount(restoring = false) {
     button.dataset.signed = String(Boolean(current));
-    button.querySelector('.account-caption').textContent = restoring ? '復元中' : current ? 'ログイン中' : 'ログイン';
-    button.setAttribute('aria-label', restoring ? 'ログイン状態を復元中' : current ? current.name + '、ログイン中。アカウントを開く' : 'アカウントにログイン');
+    button.textContent = current?.name || (restoring ? pageName : 'ログイン');
+    button.title = current ? 'アカウントを開く' : '';
     signIn.hidden = Boolean(current);
     signOut.hidden = !current;
     identity.textContent = current?.name || 'ログイン';
@@ -215,7 +217,6 @@ const StudyAccount = (() => {
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-controls', 'study-account-panel');
     button.setAttribute('aria-expanded', 'false');
-    button.innerHTML = '<span class="account-avatar" aria-hidden="true"><i></i><b>✓</b></span><span class="account-caption">ログイン</span>';
     const slot = document.querySelector('[data-study-account]');
     slot.append(button);
     dialog = document.createElement('dialog');
@@ -268,6 +269,14 @@ const StudyAccount = (() => {
           const url = new URL(location.href);
           for (const k of ['phase','question','mode','result']) url.searchParams.delete(k);
           location.replace(url.href);
+        } else if (location.pathname.startsWith(site.pathname + 'cs-quiz/practice/') &&
+                   typeof history.state?.guestQuery === 'string') {
+          const original = new URL(location.href);
+          const [query, hash] = history.state.guestQuery.split('#', 2);
+          original.search = query;
+          original.hash = hash || '';
+          if (original.search === location.search) location.reload();
+          else location.replace(original.href);
         } else location.reload();
       } catch (err) {
         error.textContent = err.message === 'name' ? 'その名前では入れません。' : '接続できませんでした。もう一度お試しください。';
@@ -286,12 +295,30 @@ const StudyAccount = (() => {
   }
 
   function ready() { return startup ||= start(); }
-  async function requireProfile() {
+  // CS rounds link across the home and practice pages. Keep guest state in
+  // this tab only, separate from named progress and its cloud write queue.
+  let guest;
+  async function practiceProfile() {
     const profile = await ready();
-    if (profile) return profile;
-    showPanel();
-    // Signing in reloads the page so every app starts with its own named state.
-    return new Promise(() => {});
+    if (profile || guest) return profile || guest;
+    const key = 'learn-dopamine.cs.guest.v1';
+    let state = empty();
+    try { Object.assign(state, JSON.parse(sessionStorage.getItem(key))); } catch {}
+    function persist() {
+      try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
+    }
+    guest = {
+      name: null, state,
+      write(path, value) {
+        const [group, id] = path.split('/');
+        state[group][id] = value;
+        persist();
+      },
+      mark(key) { return state.marks[key] ?? null; },
+      markAt(key, value) { state.marks[key] = value; persist(); },
+      onChange() {}, // One document owns the guest state until navigation.
+    };
+    return guest;
   }
   function offerImport(oldKey, action) {
     if (!current || localStorage.getItem(oldKey + ':imported-by')) return;
@@ -304,5 +331,5 @@ const StudyAccount = (() => {
   }
   // This script is deferred on all pages, so its header slot exists here.
   ready();
-  return {ready, requireProfile, offerImport};
+  return {ready, practiceProfile, requireProfile: practiceProfile, offerImport};
 })();

@@ -1,17 +1,11 @@
 [data-study-account] { display: inline-flex; flex: none; align-items: center; justify-content: flex-end; margin-inline-start: auto; }
 [data-study-account] .study-account-button {
-  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: inline-flex; align-items: center; justify-content: center;
   min-width: 44px; min-height: 44px; height: auto; width: auto; margin: 0; padding: 3px 5px;
   background: transparent; color: inherit; border: 0; border-radius: 8px; box-shadow: none;
-  font: 600 10px/1.15 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; white-space: nowrap; cursor: pointer;
+  font: 600 13px/1.25 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; white-space: nowrap; cursor: pointer;
 }
 .study-account-button:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
-.account-avatar { display: grid; position: relative; place-items: center; height: 23px; width: 23px; border: 1.5px solid currentColor; border-radius: 50%; box-sizing: border-box; }
-.account-avatar i::before, .account-avatar i::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border: 1.4px solid currentColor; box-sizing: border-box; }
-.account-avatar i::before { top: 3px; width: 7px; height: 7px; border-radius: 50%; }
-.account-avatar i::after { top: 11px; width: 13px; height: 6px; border-radius: 9px 9px 2px 2px; }
-.account-avatar b { display: none; position: absolute; right: -5px; bottom: -1px; border: 1px solid white; border-radius: 50%; width: 13px; height: 13px; text-align: center; font: 800 10px/12px sans-serif; color: white; background: #187745; }
-[data-signed="true"] .account-avatar b { display: block; }
 #study-account-panel {
   position: fixed; inset: auto; margin: 0; width: min(16.5rem, calc(100vw - 16px)); max-height: calc(100dvh - 16px);
   box-sizing: border-box; padding: 16px; border: 1px solid #d5d5d5; border-radius: 14px;

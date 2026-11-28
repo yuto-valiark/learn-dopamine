@@ -96,7 +96,12 @@ function questionUrl(id, result = false) {
 
 function writeRoute(method, result = false) {
   const url = questionUrl(questions[current].id, result);
-  if (url.href !== location.href) history[method](null, '', url.href);
+  if (url.href === location.href) return;
+  // A guest cannot restore a named round yet. Retain the incoming link on
+  // this history entry so signing in here can open the learner's own round.
+  const entry = !profile.named && method === 'replaceState'
+    ? {guestQuery: history.state?.guestQuery ?? location.search + location.hash} : null;
+  history[method](entry, '', url.href);
 }
 
 function validAnswers(raw, pool) {
@@ -356,6 +361,7 @@ function renderChoices(q) {
           [{opacity:0, transform:'scale(.45)'},{opacity:1, transform:'scale(1.12)',offset:.65},{opacity:1, transform:'scale(1)'}],
           {duration:390, easing:'cubic-bezier(.2,.75,.25,1)'});
         el('feedback').scrollIntoView({block:'start',behavior:reduced ? 'instant' : 'smooth'});
+        if (i === q.answer) StudyFlow.afterCorrect(nextQuestion, el('stage'));
       }, {once: true});
     }
     return button;
@@ -541,11 +547,18 @@ function restoreLocation() {
 
 }
 
+function nextQuestion() {
+  if (round?.shuffled && !round.wrongOnly) {
+    // Another round may have shown a pending question since this order was drawn.
+    questions = questions.filter((q, i) => i <= current || round.presented[q.id] || !profile.seen(q.id));
+    round.order = questions.map(q => q.id);
+  }
+  if (current + 1 < questions.length) display(current + 1);
+  else summary();
+}
+
 async function start() {
-  const opening = StudyAccount.requireProfile();
-  StudyAccount.ready().then(account => {
-    if (!account) el('status').textContent = '右上からログインすると、問題を開けます。';
-  });
+  const opening = StudyAccount.practiceProfile();
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw new Error(String(response.status));
   bank = await response.json();
@@ -583,15 +596,7 @@ async function start() {
     el('options').querySelector('button').focus();
   };
   el('prev').onclick = () => { if (current > 0) display(current - 1); };
-  el('next').onclick = () => {
-    if (round?.shuffled && !round.wrongOnly) {
-      // Another round may have shown a pending question since this order was drawn.
-      questions = questions.filter((q, i) => i <= current || round.presented[q.id] || !profile.seen(q.id));
-      round.order = questions.map(q => q.id);
-    }
-    if (current + 1 < questions.length) display(current + 1);
-    else summary();
-  };
+  el('next').onclick = nextQuestion;
   el('resume').onclick = () => {
     const picks = attempts();
     display(Math.max(0, questions.findIndex(q => !Object.hasOwn(picks, q.id))));

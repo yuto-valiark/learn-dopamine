@@ -9,7 +9,8 @@
   <title>AlgoTap</title>
   <link rel="stylesheet" href="algotap.css?v=classic-gray">
 
-  <script defer src="study-account.js?v=2"></script>
+  <script defer src="study-account.js?v=guest3"></script>
+  <script defer src="study-flow.js?v=1"></script>
 </head>
 <body>
   <div class="top">
@@ -194,7 +195,7 @@
       if (scroll) {
         ensureShown(idx + 1);
         const el = document.getElementById(`card-${idx}`);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
       }
     }
 
@@ -329,6 +330,9 @@
             if (c.track === "atcoder" && c.code) {
               el.querySelector(".sol-slot").innerHTML =
                 `<div class="block"><div class="label">正解コード</div><pre class="code">${esc(c.code)}</pre></div>`;
+            }
+            if (ok && i + 1 < filtered.length) {
+              StudyFlow.afterCorrect(() => setActiveIndex(i + 1, true));
             }
           };
         });
@@ -917,10 +921,15 @@
         updateStats();
         return;
       }
+      const check = document.getElementById("tap-check");
+      if (check.disabled) return;
+      check.disabled = true;
       sheet.className = "tap-sheet on";
       sheet.textContent = tapWorker ? "走らせている…" : "判定の準備（初回だけ少し待つ）…";
       const ran = await tapExec(p, tapBuilt);
+      if (!sheet.isConnected || tapSolve.hidden || !tapView.classList.contains("on")) return;
       const ok = !!ran.ok;
+      check.disabled = ok;
       recordTap(p.id, ok);
       updateStats();
       if (!ok) {
@@ -936,11 +945,13 @@
         </div>`;
       const nxt = nextTap(p.id);
       const nextBtn = document.getElementById("tap-next");
+      if (!nxt) nextBtn.textContent = "一覧に戻る";
       nextBtn.onclick = () => {
         if (nxt) openTap(nxt.id);
         else renderTapList();
       };
-      sheet.scrollIntoView({ behavior: "smooth", block: "end" });
+      sheet.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start"});
+      StudyFlow.afterCorrect(nextBtn.onclick, tapSolve);
     }
 
     function nextTap(id) {

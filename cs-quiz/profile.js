@@ -23,7 +23,7 @@ function csProgress(profile) {
   }
   let latestLocalTime=0;
   const api = {
-    mark, markAt, stats, onChange,
+    named: Boolean(name), mark, markAt, stats, onChange,
     seen: n => Boolean(state.seen['q'+n]) || Object.hasOwn(state.baseline,'q'+n),
     visit(n) { if (!state.seen['q'+n]) write('seen/q'+n, true); },
     answer(q,pick,run) {
@@ -32,6 +32,7 @@ function csProgress(profile) {
       api.visit(q);
     },
     offerImport(bank) {
+      if (!name) return;
       const btn=document.getElementById('import-legacy'), oldKey='learn-dopamine.cs-quiz.v1',old=read(oldKey);
       if (!btn || !old?.id || localStorage.getItem(oldKey+':imported-by')) return;
       btn.hidden=false;

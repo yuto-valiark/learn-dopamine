@@ -14,7 +14,7 @@ async function openHome() {
     location.replace(target.href);
     return;
   }
-  const opening = StudyAccount.ready();
+  const opening = StudyAccount.practiceProfile();
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw Error('問題データを読み込めませんでした');
   const {subjects, questions} = await response.json();
@@ -38,11 +38,8 @@ async function openHome() {
     entries.append(item);
   }
   document.getElementById('bank-size').textContent = questions.length + '問';
-  const account = await opening;
-
-  const profile = account ? csProgress(account) : null;
+  const profile = csProgress(await opening);
   setupSettings(subjects, questions, profile);
-  if (!profile) return;
   function updateContinue() {
     const last = profile.mark('last');
     const link = document.getElementById('continue-link');
