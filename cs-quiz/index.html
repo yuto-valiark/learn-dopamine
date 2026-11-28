@@ -2,20 +2,47 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f4f7f7">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f7">
   <title>CS基礎 4択 | learn-dopamine</title>
   <link rel="stylesheet" href="../study-quest/english/style.css">
-  <link rel="stylesheet" href="cs.css?v=4">
-  <script src="home.js" defer></script>
+  <link rel="stylesheet" href="cs.css?v=5">
+  <script src="home.js?v=5" defer></script>
 </head>
-<body class="cs-page cs-home"><main>
-  <nav><a href="../">‹ AlgoTap</a></nav>
-  <header><h1>CS基礎 4択</h1><p id="bank-size">図で解く問題集</p>
-    <div class="home-actions"><a class="start-link" href="practice/" id="continue-link">練習を始める</a><a href="practice/?settings=1">出題設定</a></div>
-  </header>
-  <section aria-labelledby="field-heading"><h2 id="field-heading">分野から解く</h2><ul id="fields" class="course-links"></ul></section>
-  <section aria-labelledby="course-heading"><h2 id="course-heading">大学の科目から解く</h2><ul id="courses" class="course-links"></ul></section>
-  <footer><a href="practice/?scope=all">全分野を開く</a></footer>
-  <noscript>練習を始めるにはJavaScriptを有効にしてください。</noscript>
-</main></body></html>
+<body class="cs-page cs-home">
+  <main>
+    <nav class="site-nav" aria-label="ナビゲーション">
+      <a class="site-name" href="../" aria-label="learn-dopamine ホーム"><span class="brand-mark" aria-hidden="true"></span>learn-dopamine</a>
+      <div><a href="#field-heading">分野</a><a href="#course-heading">大学の科目</a></div>
+    </nav>
+    <header class="home-hero">
+      <div class="glass-stack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="hero-content">
+        <h1>CS基礎<span>図で解く4択</span></h1>
+        <p id="bank-size">問題数を読み込み中…</p>
+        <div class="home-actions">
+          <a class="start-link" href="practice/" id="continue-link">練習を始める</a>
+          <a class="settings-link" href="practice/?settings=1">出題設定</a>
+        </div>
+      </div>
+    </header>
+    <section aria-labelledby="field-heading">
+      <div class="section-heading"><h2 id="field-heading">分野から解く</h2><a href="practice/?scope=all">全分野を開く</a></div>
+      <ul id="fields" class="course-links"></ul>
+    </section>
+    <section aria-labelledby="course-heading">
+      <div class="section-heading"><h2 id="course-heading">大学の科目から解く</h2></div>
+      <ul id="courses" class="course-links"></ul>
+    </section>
+    <noscript>練習を始めるにはJavaScriptを有効にしてください。</noscript>
+  </main>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="icon-defs">
+    <symbol id="icon-linux" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m6.5 9 3 3-3 3m6.5 0h4"/></symbol>
+    <symbol id="icon-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="icon-cloud" viewBox="0 0 24 24"><path d="M6.5 18.5h11a4.4 4.4 0 0 0 .4-8.8 6.3 6.3 0 0 0-12.1-1A5 5 0 0 0 6.5 18.5Z"/></symbol>
+    <symbol id="icon-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v12c0 4 16 4 16 0v-12M4 11.5c0 4 16 4 16 0"/></symbol>
+    <symbol id="icon-security" viewBox="0 0 24 24"><path d="m12 2.5 8 3v5.8c0 4.3-3.5 7.9-8 10.2-4.5-2.3-8-5.9-8-10.2V5.5Z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></symbol>
+    <symbol id="icon-engineering" viewBox="0 0 24 24"><path d="M3 4v15.5h18M6.5 15l4-5 3.4 2.4 5.6-7"/><path d="M16 5.4h3.5v3.5"/></symbol>
+  </svg>
+</body>
+</html>

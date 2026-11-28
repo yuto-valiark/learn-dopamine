@@ -320,8 +320,13 @@ function renderChoices(q) {
     button.append(letter, body);
     if (answered) {
       button.setAttribute('aria-disabled', 'true');
-      if (i === q.answer) button.classList.add('correct');
-      else if (i === picked) button.classList.add('incorrect');
+      if (i === q.answer || i === picked) {
+        const correct = i === q.answer;
+        button.classList.add(correct ? 'correct' : 'incorrect');
+        const mark = make('span', correct ? '正解' : '誤答');
+        mark.className = 'choice-state';
+        button.append(mark);
+      }
     } else {
       button.addEventListener('click', () => {
         answers[q.id] = i;
@@ -394,6 +399,7 @@ function display(index, focus = true, method = 'pushState') {
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
   el('question').replaceChildren(rich(q.prompt));
   mobileEvidence(q);
+  el('figure').classList.toggle('neutral-figure', ['table', 'record', 'terminal', 'exchange', 'sequence'].includes(q.figureKind));
   el('figure').src = q.figure;
   el('figure').alt = q.alt;
   el('evidence').textContent = q.evidence;
