@@ -1068,8 +1068,11 @@ async function load() {
     return;
   }
   params.delete("mode");
+  const openHistory = params.has("history");
+  params.delete("history");
   const initialQuestion = Number(params.get("question")) || undefined;
   resumePhase(initialPhase, initialQuestion, params.get("result") === "1");
+  if (openHistory) $("past-questions").click();
 }
 load().catch(() => {
   $("load-status").hidden = false;

@@ -566,6 +566,8 @@ async function start() {
   bank = await response.json();
   bankById = new Map(bank.questions.map(q => [q.id, q]));
   profile = csProgress(await opening);
+  el('past-questions').onclick = () => profile.stats(bankById).history.openList(
+    id => bankById.get(id)?.title, id => location.assign('practice/?question='+id));
   predictFirst = profile.mark('predict') === true;
   profile.onChange(() => {
     if (!questions?.length) return;

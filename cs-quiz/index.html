@@ -8,22 +8,22 @@
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
   <link rel="stylesheet" href="cs.css?v=guest-header">
-  <script defer src="../study-account.js?v=history1"></script>
-  <script defer src="profile.js?v=history1"></script>
-  <script src="home.js?v=history1" defer></script>
+  <script defer src="../study-account.js?v=history-header2"></script>
+  <script defer src="profile.js?v=history-header2"></script>
+  <script src="home.js?v=history-header2" defer></script>
 </head>
 <body class="cs-page cs-home">
   <main>
     <nav class="site-nav" aria-label="ナビゲーション">
       <a class="site-name" href="../" aria-label="learn-dopamine · AlgoTapへ移動"><span class="brand-mark" aria-hidden="true"></span>learn-dopamine</a>
-      <div class="home-controls"><button id="open-settings" type="button" aria-haspopup="dialog" aria-controls="filters">出題設定</button><span data-study-account></span></div>
+      <div class="home-controls"><button id="open-settings" type="button" aria-haspopup="dialog" aria-controls="filters">出題設定</button><span data-study-account><button type="button" id="past-questions" class="study-account-button" aria-haspopup="dialog">学習履歴</button></span></div>
     </nav>
     <header class="home-hero">
       <div class="marble-slab" aria-hidden="true"></div>
       <div class="hero-content">
         <h1>CS基礎<span>図で解く4択</span></h1>
         <p id="bank-size">問題数を読み込み中…</p>
-        <div class="home-actions"><button type="button" id="past-questions">学習履歴</button>
+        <div class="home-actions">
           <a class="start-link" href="practice/" id="continue-link" hidden>前回の続き</a>
 
         </div>

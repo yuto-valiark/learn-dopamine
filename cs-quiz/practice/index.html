@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
   <link rel="stylesheet" href="cs.css?v=home-settings2">
-  <script defer src="../study-account.js?v=history1"></script>
+  <script defer src="../study-account.js?v=history-header2"></script>
   <script defer src="../study-flow.js?v=1"></script>
-  <script defer src="profile.js?v=history1"></script>
-  <script src="app.js?v=history1" defer></script>
+  <script defer src="profile.js?v=history-header2"></script>
+  <script src="app.js?v=history-header2" defer></script>
 </head>
 <body class="practice-page cs-page">
   <main>
@@ -21,7 +21,7 @@
         <a class="quiz-back" href="./" aria-label="分野一覧に戻る">分野一覧</a>
         <div class="practice-title"><h1>CS基礎 4択</h1><span id="scope-label"></span></div>
         <button id="shuffle-round" class="primary" type="button" disabled>シャッフル</button>
-        <span data-study-account></span>
+        <span data-study-account><button type="button" id="past-questions" class="study-account-button" aria-haspopup="dialog">学習履歴</button></span>
       </header>
       <div class="practice-tools">
         <progress id="progress" class="quest-progress" value="0" max="1" aria-label="この範囲の回答済み問題数"></progress>

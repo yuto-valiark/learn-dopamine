@@ -40,3 +40,10 @@ body:not(.cs-page) .practice-header:has([data-study-account]) { grid-template-co
 .study-history-dialog button { background:#fff; color:#111; border:1px solid #777; border-radius:.5rem; padding:.4rem .65rem; text-align:left; }
 .study-history-dialog section { border-top:1px solid #ccc; padding:.75rem 0; }
 .study-history-dialog summary, #question-history summary, #tap-history summary { cursor:pointer; }
+
+[data-study-account] { gap: 4px; }
+.study-history-dialog > a { display:block; padding:.75rem; color:inherit; }
+@media (max-width:600px) {
+  .home-heading:has([data-study-account]) { padding-top:44px; }
+  .practice-header [data-study-account] { gap:0; }
+}

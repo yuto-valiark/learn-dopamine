@@ -9,7 +9,7 @@
   <title>AlgoTap</title>
   <link rel="stylesheet" href="algotap.css?v=upright-mono">
 
-  <script defer src="study-account.js?v=history1"></script>
+  <script defer src="study-account.js?v=history-header2"></script>
   <script defer src="study-flow.js?v=1"></script>
 </head>
 <body>
@@ -19,14 +19,14 @@
       <div class="meta" id="counter">—</div>
       <button type="button" class="menu-btn" id="menu-btn" aria-label="メニュー" aria-expanded="false">☰</button>
       <a class="cs-entry" href="cs-quiz/?settings=1">出題設定</a>
-      <span data-study-account></span>
+      <span data-study-account><button type="button" id="past-questions" class="study-account-button" aria-haspopup="dialog">学習履歴</button></span>
     </header>
     <button type="button" class="tap-random" id="tap-random">ランダムで出題開始</button>
     <div class="progress"><span id="bar"></span></div>
     <div class="pod-banner" id="pod-banner">ポッドキャスト再生中 · 読み上げ後に自動で次へ · 再タップで停止</div>
     <div class="menu-sheet" id="menu-sheet">
       <div class="filters">
-        <button type="button" id="past-questions">学習履歴</button>
+
         <label><input type="checkbox" id="menu-skip">正解済みを除く</label>
         <button type="button" data-f="algotap" class="active">AlgoTap</button>
         <button type="button" data-f="all">全部</button>
@@ -874,7 +874,7 @@
           resolve(r);
         };
         try {
-          if (!tapWorker) tapWorker = new Worker("py-worker.js?v=history1");
+          if (!tapWorker) tapWorker = new Worker("py-worker.js?v=history-header2");
         } catch (e) {
           finish({ unavailable: true, why: String(e) });
           return;

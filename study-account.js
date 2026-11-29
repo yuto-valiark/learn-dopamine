@@ -6,7 +6,7 @@ const StudyAccount = (() => {
   const site = new URL('.', document.currentScript.src);
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('study-account.css?v=history1', site).href;
+  stylesheet.href = new URL('study-account.css?v=history-header2', site).href;
   document.head.append(stylesheet);
   const endpoint = 'https://learn-dopamine-yuto-default-rtdb.asia-southeast1.firebasedatabase.app/v1/';
   // Keep the existing CS session, cache and cloud paths for returning learners.
@@ -218,6 +218,34 @@ const StudyAccount = (() => {
     button.setAttribute('aria-controls', 'study-account-panel');
     button.setAttribute('aria-expanded', 'false');
     const slot = document.querySelector('[data-study-account]');
+    if (!document.getElementById('past-questions') && location.pathname.startsWith(site.pathname + 'study-quest/')) {
+      const historyLink = document.createElement('button');
+      historyLink.className = 'study-account-button';
+      historyLink.type = 'button';
+      historyLink.textContent = '学習履歴';
+      historyLink.setAttribute('aria-haspopup','dialog');
+      historyLink.onclick = () => {
+        const picker = document.createElement('dialog');
+        picker.className = 'study-history-dialog';
+        picker.setAttribute('aria-label','学習履歴');
+        const close = document.createElement('button');
+        close.textContent = '閉じる';
+        close.onclick = () => picker.close();
+        const heading = document.createElement('h2');
+        heading.textContent = '教科別の学習履歴';
+        picker.append(close,heading);
+        for (const [subject,label] of Object.entries({math:'算数',science:'理科',social:'社会'})) {
+          const link = document.createElement('a');
+          link.href = new URL('study-quest/practice/?subject='+subject+'&history=1',site);
+          link.textContent = label;
+          picker.append(link);
+        }
+        picker.addEventListener('close', () => picker.remove(), {once:true});
+        document.body.append(picker);
+        picker.showModal();
+      };
+      slot.append(historyLink);
+    }
     slot.append(button);
     dialog = document.createElement('dialog');
     dialog.id = 'study-account-panel';
