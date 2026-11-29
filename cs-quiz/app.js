@@ -330,29 +330,10 @@ function renderScene(panel, q, review) {
   panel.replaceChildren();
   panel.hidden = !q.scene;
   if (!q.scene) return;
-  const scene = q.scene;
-  const heading = make('strong');
-  const board = make('div');
-  board.className = 'scene-board';
-  const cells = scene.labels.map(label => {
-    const card = make('div');
-    const value = make('span');
-    card.append(make('small', label), value);
-    board.append(card);
-    return value;
-  });
+  const heading = make('strong', review ? '動きで答え合わせ' : '問題の場面');
   const diagram = make('div');
-  const notes = make('details');
-  notes.append(make('summary', 'この図を使う理由 · 優先度' + scene.rank), make('p', scene.reason));
-  heading.textContent = review ? '動きで答え合わせ' : '操作前';
-  panel.append(heading, diagram, board, notes);
-  notes.append(Object.assign(make('a', '全問の理由と優先度'), {href:'visual-index.html'}));
-  let previousState;
-  drawStudyScene(diagram, q, review, finished => {
-    if(previousState === finished) return;
-    previousState = finished;
-    cells.forEach((cell,i) => { cell.textContent = (finished ? scene.after : scene.before)[i]; });
-  });
+  panel.append(heading, diagram);
+  drawStudyScene(diagram, q, review);
 }
 
 function renderChoices(q) {
