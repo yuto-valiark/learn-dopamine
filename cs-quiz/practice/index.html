@@ -8,11 +8,11 @@
   <base href="../">
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
-  <link rel="stylesheet" href="cs.css?v=home-settings2">
+  <link rel="stylesheet" href="cs.css?v=visual90">
   <script defer src="../study-account.js?v=history-header2"></script>
   <script defer src="../study-flow.js?v=1"></script>
   <script defer src="profile.js?v=history-header2"></script>
-  <script src="app.js?v=history-header2" defer></script>
+  <script src="app.js?v=visual90" defer></script>
 </head>
 <body class="practice-page cs-page">
   <main>
@@ -38,6 +38,7 @@
           <div id="question-history"></div>
           <p id="topic"></p>
           <h2 id="question" tabindex="-1"></h2>
+          <div id="scene-start" hidden></div>
           <div id="mobile-evidence" hidden></div>
           <button id="figure-open" class="figure-preview" type="button" aria-label="問題の図を拡大" aria-haspopup="dialog">
             <img id="figure" class="problem-image" alt="">
@@ -56,6 +57,7 @@
             <p id="answer-streak"></p>
             <p id="correct-answer"></p>
             <div id="explanation"></div>
+            <div id="scene-review" hidden></div>
             <div id="extras"></div>
             <button id="retry-one" type="button" class="help-button">この問題を解き直す</button>
           </section>

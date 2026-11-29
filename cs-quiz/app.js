@@ -326,6 +326,57 @@ function renderChatHelp(q, picked) {
   };
 }
 
+function renderScene(panel, q, review) {
+  panel.replaceChildren();
+  panel.hidden = !q.scene;
+  if (!q.scene) return;
+  const scene = q.scene;
+  const heading = make('strong');
+  const board = make('div');
+  board.className = 'scene-board';
+  const cells = scene.labels.map(label => {
+    const card = make('div');
+    const value = make('span');
+    card.append(make('small', label), value);
+    board.append(card);
+    return value;
+  });
+  const graphic = make('div');
+  panel.append(heading, graphic, board);
+  function frame(after) {
+    heading.textContent = after ? '操作後' : '操作前';
+    scene[after ? 'after' : 'before'].forEach((text, i) => {
+      cells[i].textContent = text;
+      cells[i].parentElement.classList.toggle('scene-change', after && scene.before[i] !== text);
+    });
+    graphic.replaceChildren();
+    if (q.id >= 639 && q.id <= 641) {
+      graphic.className = 'scene-grid';
+      for (let r = 1; r <= 3; r++) for (let c = 1; c <= 4; c++) {
+        const tile = make('span', q.id === 641 ? '1' : r + ',' + c);
+        const target = r >= 2 && c >= 2;
+        tile.classList.toggle('in-region', target);
+        tile.classList.toggle('grid-step', after && (q.id === 639 || (q.id === 640 ? r === 1 && c === 1 : target)));
+        graphic.append(tile);
+      }
+      graphic.setAttribute('aria-label', '3行4列の格子。枠内は行2〜3・列2〜4');
+    }
+  }
+  frame(review);
+  if (review) {
+    let after = true;
+    const button = make('button', '操作前に戻す');
+    button.type = 'button';
+    button.className = 'help-button';
+    button.onclick = () => {
+      after = !after;
+      frame(after);
+      button.textContent = after ? '操作前に戻す' : '1ステップ進める';
+    };
+    panel.append(button);
+  }
+}
+
 function renderChoices(q) {
   const picks = attempts();
   const answered = Object.hasOwn(picks, q.id);
@@ -362,7 +413,7 @@ function renderChoices(q) {
           [{opacity:0, transform:'scale(.45)'},{opacity:1, transform:'scale(1.12)',offset:.65},{opacity:1, transform:'scale(1)'}],
           {duration:390, easing:'cubic-bezier(.2,.75,.25,1)'});
         el('feedback').scrollIntoView({block:'start',behavior:reduced ? 'instant' : 'smooth'});
-        if (i === q.answer) StudyFlow.afterCorrect(nextQuestion, el('stage'));
+        if (i === q.answer && !q.scene) StudyFlow.afterCorrect(nextQuestion, el('stage'));
       }, {once: true});
     }
     return button;
@@ -371,7 +422,10 @@ function renderChoices(q) {
   el('options').hidden = predictFirst && !answered;
   el('reveal-options').hidden = !el('options').hidden;
   el('feedback').hidden = !answered;
-  if (answered) showFeedback(q, picked);
+  if (answered) {
+    showFeedback(q, picked);
+    renderScene(el('scene-review'), q, true);
+  }
   renderChatHelp(q, picked);
 }
 
@@ -435,6 +489,7 @@ function display(index, focus = true, method = 'pushState') {
     else heading.append(rich(part));
   }
   heading.style.whiteSpace = q.subjects.includes('algotap') ? 'pre-wrap' : '';
+  renderScene(el('scene-start'), q, false);
   el('figure-open').hidden = !q.figure;
   el('text-figure').hidden = !q.figure;
   mobileEvidence(q);

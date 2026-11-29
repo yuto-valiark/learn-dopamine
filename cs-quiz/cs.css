@@ -343,3 +343,17 @@
   .cs-home .home-controls { gap: .2rem; }
   .cs-home #open-settings { padding-inline: .4rem; }
 }
+
+#scene-start, #scene-review { margin-block: 1rem; color: #151515; }
+.scene-board { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; margin: .5rem 0; }
+.scene-board > div { background: white; border: 1px solid #555; border-bottom-width: 3px; border-radius: .45rem; padding: .55rem .4rem; overflow-wrap: anywhere; }
+.scene-board small, .scene-board span { display: block; }
+.scene-board span { margin-top: .35rem; font-weight: 650; }
+.scene-board > .scene-change, .scene-grid .grid-step { background: #222; color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-change { animation: scene-step .32s ease-out; }
+  @keyframes scene-step { from { transform: translateY(.25rem); opacity: .6; } }
+}
+.scene-grid { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 16rem; margin-block: .4rem; }
+.scene-grid span { border: 1px solid #777; text-align: center; color: #111; background: white; }
+.scene-grid .in-region { font-weight: bold; outline: 2px solid #111; outline-offset: -2px; }
