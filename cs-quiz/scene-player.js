@@ -301,6 +301,44 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
     }
   }
 
+  function natPackets(frame,f){
+    const multi=id===599, reply=id===598;
+    const router=260, inside=95, outside=425;
+    text(inside,30,multi?'PC①・PC②':'PC',16,cyan);text(router,30,'NAPTルーター',15);text(outside,30,'外部サーバー',15);
+    const local=['10.0.0.2','10.0.0.3'], external='203.0.113.9';
+    const cards=multi?2:1;
+    for(let k=0;k<cards;k++){
+      const y=cards===1?93:77+k*63;
+      line(inside,y,outside,y,muted,2);
+      const from=reply?outside:inside, to=reply?inside:outside;
+      const depart=multi?3+k:3;
+      let x=from, translated=false;
+      if(frame===1)x=from+(router-from)*f;
+      if(frame>=2)x=router;
+      if(frame>=depart){translated=true;x=router+(to-router)*(frame===depart?f:1);}
+      const usePublic=reply?!translated:translated;
+      const value=(usePublic?external:local[k])+':'+(usePublic?40001+k:5000);
+      rect(x-83,y-21,166,42,k?'#365568':'#285d59',5);
+      text(x,y-4,(multi?'通信'+(k+1)+'　':'')+(reply?'宛先':'送信元'),11,muted);
+      text(x,y+13,value,13,ink);
+    }
+    text(260,183,'ルーターの変換表　　内側 ↔ 外側',13,muted);
+    for(let k=0;k<cards;k++){
+      const mapped=multi?frame>=3+k:frame>=2;
+      text(260,203+20*k,local[k]+':5000　↔　'+(mapped?external+':'+(40001+k):'照合前'),14,mapped?gold:muted);
+    }
+  }
+  function bfsQueue(frame){
+    const nodes=[[80,115],[189,72],[189,157],[288,72]];
+    for(const [a,b] of [[0,1],[0,2],[1,3]])line(...nodes[a],...nodes[b],muted,2);
+    const active=[0,1,2,3,2][frame];
+    nodes.forEach(([x,y],j)=>{dot(x,y,j===active?'#856133':panel,18);text(x,y+5,'SABC'[j],16);});
+    text(400,42,'キュー（上が先頭）',14,cyan);
+    const queues=[[],['A'],['A','B'],['B','C'],['C']];
+    queues[frame].forEach((v,i)=>{rect(354,63+47*i,92,36,panel);text(400,86+47*i,v,17);});
+    text(260,216,['Sから探索を開始','Aを追加','続いてBを追加','Aを取り出しCを追加','Bを取り出す'][frame],15,gold);
+  }
+
   function graph(frame,f){
     const nodes=scene.nodes,n=nodes.length;
     const templates={2:[[105,115],[410,115]],3:[[82,140],[257,70],[442,140]],
@@ -335,15 +373,34 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
       if(a===b){mark('circle',{cx:ax,cy:ay,r:25+3*f,fill:'none',stroke:gold,'stroke-width':2});continue;}
       const x=ax+(bx-ax)*f,y=ay+(by-ay)*f-12*Math.sin(f*Math.PI);
       const angle=Math.atan2(by-ay,bx-ax);
+      if(id>=603&&id<=605){const methods={603:['GET','topic_id=7','SELECT'],604:['POST','redirect'],605:['POST','303','GET','GET']};
+        text(x,Math.max(22,y-17),methods[id][frame-1],13,gold);}
       if(id===614||id===643||id===644||id===649||id===653||id===665){
         line(ax,ay,x,y,gold,3);mark('polygon',{points:[[0,0],[-9,-4],[-9,4]].map(([u,v])=>[x+u*Math.cos(angle)-v*Math.sin(angle),y+u*Math.sin(angle)+v*Math.cos(angle)].join(',')).join(' '),fill:gold});
       }else{rect(x-9,y-7,18,14,gold,2);path([[x-8,y-6],[x,y],[x+8,y-6]],'#664722',1.5);}
     }
-    if([597,598,599,682,684,686].includes(id)){
-      const strips={597:['PC → Web','送信元 10.0.0.2:5000','対応表を検索','送信元 203.0.113.9:40001'],
-        598:['Web → PC','宛先 203.0.113.9:40001','同じ通信の内側を検索','宛先 10.0.0.2:5000'],
-        599:['外側のIPは1個','内側はどちらも :5000','外側の対応表は2行', '① → :40001','① → :40001　② → :40002'],
-        682:['IPの宛先：Web','IP：Web ／ MAC：ルーター','IP：Web ／ MAC：Web'],
+    if(id===643||id===644){
+      const distances=id===643?(frame===0?'S=0　A=∞　B=∞　C=∞':frame===1?'S=0　A=1　B=1　C=∞':'S=0　A=1　B=1　C=2')
+        :(frame===0?'S=0　A=∞　B=∞':'S=0　A=9　B=1');
+      text(260,225,'距離　'+distances,15,gold);
+      if(id===644){for(const [a,b,w] of [[0,1,9],[0,2,1],[2,1,2]]){
+        const [x,y]=pts[a],[u,v]=pts[b];const angle=Math.atan2(v-y,u-x),px=x+.64*(u-x),py=y+.64*(v-y);
+        mark('polygon',{points:[[0,0],[-9,-4],[-9,4]].map(([a,b])=>[px+a*Math.cos(angle)-b*Math.sin(angle),py+a*Math.sin(angle)+b*Math.cos(angle)].join(',')).join(' '),fill:cyan});
+        text((x+u)/2,(y+v)/2-7,w,13,cyan);
+      }}
+    }
+    if(id===614&&frame>=2){
+      for(const [idx,offset,label] of [[2,-34,'Yを待つ →'],[3,37,'← Xを待つ']]){
+        if(frame<idx)continue;
+        const y=115+offset;line(125,y,390,y,gold,2);
+        text(258,y-5,label,14,gold);
+      }
+    }
+    if(id===594){text(140,148,'旧IP・残り30秒',13,cyan);text(380,148,frame>=4?'新IPを保存':'キャッシュなし',13,cyan);}
+    if(id===593&&frame===2)text(260,217,'PC：IP・マスク・ゲートウェイ設定済み',14,gold);
+    if(id===592)text(260,222,frame>=3?'ARPの対象IP：ルーター　／　IPパケットの宛先：Web':'最終宛先：Web　／　次ホップのMAC：未解決',13,cyan);
+    if([682,684,686].includes(id)){
+      const strips={682:['IPの宛先：Web','IP：Web ／ MAC：ルーター','IP：Web ／ MAC：Web'],
         684:['最終ACKを返すまで','SYN　seq=100','SYN＋ACK　seq=500, ack=101','ACK　ack=501'],
         686:['ブラウザ → LB → アプリ','外側：TLS暗号文','内側：HTTP本文']};
       text(260,232,strips[id][frame],14,gold);
@@ -361,7 +418,9 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
   function paint(){
     const frame=Math.min(end,Math.ceil(position)),frac=frame?position-frame+1:1;
     svg.replaceChildren();
-    if(id>=606&&id<=608)delivery(frame,frac);
+    if(id>=597&&id<=599)natPackets(frame,frac);
+    else if(id===642)bfsQueue(frame);
+    else if(id>=606&&id<=608)delivery(frame,frac);
     else if(id===650)unionTree(frame);
     else if(id>=654&&id<=656)huffman(frame);
     else if(id>=624&&id<=626)referenceDiagram(frame);
