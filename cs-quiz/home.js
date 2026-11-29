@@ -17,7 +17,7 @@ async function openHome() {
   const opening = StudyAccount.practiceProfile();
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw Error('問題データを読み込めませんでした');
-  const {subjects, questions} = await response.json();
+  const {subjects, questions, mergedQuestions} = await response.json();
   const entries = document.getElementById('fields');
   const counts = new Map();
   for (const question of questions) {
@@ -38,7 +38,7 @@ async function openHome() {
     entries.append(item);
   }
   document.getElementById('bank-size').textContent = questions.length + '問';
-  const profile = csProgress(await opening);
+  const profile = csProgress(await opening, mergedQuestions);
   setupSettings(subjects, questions, profile);
   function updateContinue() {
     const last = profile.mark('last');
