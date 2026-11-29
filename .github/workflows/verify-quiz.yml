@@ -1,0 +1,16 @@
+name: Quiz browser verification
+on:
+  push:
+    branches: [verify/quiz-quality-nov29]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --ignore-scripts playwright-core@1.56.1
+      - run: |
+          python3 -m http.server 8764 --bind 127.0.0.1 >/tmp/quiz-http.log 2>&1 &
+          node .github/check-quiz.cjs
