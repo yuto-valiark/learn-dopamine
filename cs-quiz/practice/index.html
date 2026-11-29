@@ -8,13 +8,13 @@
   <base href="../">
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
-  <link rel="stylesheet" href="cs.css?v=scenes2">
+  <link rel="stylesheet" href="cs.css?v=quality3">
   <script defer src="../study-account.js?v=history-header2"></script>
   <script defer src="../study-flow.js?v=1"></script>
   <script defer src="profile.js?v=history-header2"></script>
-  <script defer src="scene-models.js?v=scenes2"></script>
-  <script defer src="scene-player.js?v=scenes3"></script>
-  <script src="app.js?v=scenes2" defer></script>
+  <script defer src="scene-models.js?v=quality3"></script>
+  <script defer src="scene-player.js?v=quality3"></script>
+  <script src="app.js?v=quality3" defer></script>
 </head>
 <body class="practice-page cs-page">
   <main>
@@ -36,18 +36,17 @@
       <p id="status" role="status">問題を読み込み中…</p>
       <section id="quiz" class="quiz-card" hidden aria-labelledby="question">
         <div class="question-panel">
-          <div class="question-count"><span id="position"></span><span id="priority"></span><button type="button" id="jump-choices" aria-controls="options">選択肢へ ↓</button></div>
+          <div class="question-count"><span id="position"></span><button type="button" id="jump-choices" aria-controls="options">選択肢へ ↓</button></div>
           <div id="question-history"></div>
           <p id="topic"></p>
           <h2 id="question" tabindex="-1"></h2>
+          <div id="problem-material" hidden></div>
           <div id="scene-start" hidden></div>
           <div id="mobile-evidence" hidden></div>
           <button id="figure-open" class="figure-preview" type="button" aria-label="問題の図を拡大" aria-haspopup="dialog">
             <img id="figure" class="problem-image" alt="">
-            <span class="zoom-label" aria-hidden="true">図を拡大</span>
           </button>
           <details id="text-figure"><summary>図を文字で読む</summary><pre id="evidence"></pre></details>
-          <div id="object-photos"></div>
         </div>
         <div class="response-panel">
           <h3 class="choices-heading" id="choices-heading" tabindex="-1">選択肢</h3>
@@ -60,6 +59,7 @@
             <p id="correct-answer"></p>
             <div id="explanation"></div>
             <div id="scene-review" hidden></div>
+            <div id="review-photos"></div>
             <div id="extras"></div>
             <button id="retry-one" type="button" class="help-button">この問題を解き直す</button>
           </section>

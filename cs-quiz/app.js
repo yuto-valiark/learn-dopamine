@@ -154,7 +154,7 @@ function beginRound(pool, shuffled, wrongOnly, skipSolved = false) {
 function restoreRound(saved) {
   if (!saved || (!saved.shuffled && !saved.wrongOnly && !saved.skipSolved) || !Array.isArray(saved.order)) return;
   const byId = new Map(questions.map(q => [q.id, q]));
-  const order = saved.order;
+  const order = [...new Set(saved.order.map(id => bank.mergedQuestions?.[id] ?? id))];
   if (!order.length || new Set(order).size !== order.length || !order.every(id => byId.has(id))) return;
   // Keep the original review list, including questions corrected during this round.
   questions = order.map(id => byId.get(id));
@@ -191,7 +191,7 @@ function details(parent, title) {
 }
 
 function renderPhotos(photos = []) {
-  const gallery = el('object-photos');
+  const gallery = el('review-photos');
   gallery.replaceChildren();
   for (const photo of photos) {
     const figure = make('figure');
@@ -236,6 +236,7 @@ function showFeedback(q, picked) {
   }
   const extras = el('extras');
   extras.replaceChildren();
+  details(extras, '問題情報').append(make('p', '問題ID ' + q.id + '　就活 ' + priorities[q.priority]));
   if (q.code) {
     const language = {python:'Python', sql:'SQL · SQLite', javascript:'JavaScript', sh:'sh', java:'Java'}[q.code.language];
     const pane = details(extras, 'コードで確かめる · ' + language);
@@ -286,7 +287,7 @@ function questionForChat(q, picked) {
     '問' + q.id + '　' + q.title + '（' + q.subjects.map(tag => bank.subjects[tag]).join('・') + '）',
     '問題\n' + q.prompt,
     q.figure && '図の文字情報\n' + q.evidence + '\n図のURL　' + new URL(q.figure, document.baseURI).href,
-    ...(q.photos || []).map(p => '実物写真　' + p.alt + '\n' + p.caption + '\n' + new URL(p.src, document.baseURI).href + '\n出典　' + p.credit + '　' + p.source),
+    ...((answered && q.photos) || []).map(p => '実物写真　' + p.alt + '\n' + p.caption + '\n' + new URL(p.src, document.baseURI).href + '\n出典　' + p.credit + '　' + p.source),
     ...(answered ? q.extraFigures : []).map(p => '解説の補助図　' + p.alt + '\n' + new URL(p.src, document.baseURI).href),
     '選択肢\n' + q.choices.map((_, i) => option(i)).join('\n'),
     answered && '私が選んだ答え　' + option(picked),
@@ -383,6 +384,7 @@ function renderChoices(q) {
   el('feedback').hidden = !answered;
   if (answered) {
     showFeedback(q, picked);
+    renderPhotos(q.photos);
     renderScene(el('scene-review'), q, true);
   }
   renderChatHelp(q, picked);
@@ -438,15 +440,26 @@ function display(index, focus = true, method = 'pushState') {
   el('scope-label').textContent = label;
   el('scope-label').title = label;
   const mode = [round?.skipSolved && '正解済みを除く', round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
-  el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問　 ·　問' + q.id;
-  el('priority').textContent = '就活 ' + priorities[q.priority];
+  el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問';
+  el('position').title = '問題ID ' + q.id;
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
   const heading = el('question');
   heading.replaceChildren();
-  for (const [i, part] of q.prompt.split(/^```[^\n]*\n?/m).entries()) {
-    if (i % 2) heading.append(make('pre', part.trimEnd()));
-    else heading.append(rich(part));
+  const material = el('problem-material');
+  material.replaceChildren();
+  const paragraphs = q.prompt.trim().split(/\n\s*\n/);
+  const taskIndex = q.subjects.includes('algotap') && paragraphs.length > 1
+    ? paragraphs.findIndex(part => !part.includes('\n') && (part.endsWith('？') || part.includes('正しい実装だけが通るテスト')))
+    : -1;
+  const destination = taskIndex >= 0 ? material : heading;
+  const task = paragraphs[taskIndex];
+  if (taskIndex >= 0) heading.append(rich(task));
+  const prompt = taskIndex >= 0 ? q.prompt.replace(task, '').trim() : q.prompt;
+  for (const [i, part] of prompt.split(/^```[^\n]*\n?/m).entries()) {
+    if (i % 2) destination.append(make('pre', part.trimEnd()));
+    else destination.append(rich(part));
   }
+  material.hidden = taskIndex < 0;
   heading.style.whiteSpace = q.subjects.includes('algotap') ? 'pre-wrap' : '';
   renderScene(el('scene-start'), q, false);
   el('figure-open').hidden = !q.figure;
@@ -456,7 +469,6 @@ function display(index, focus = true, method = 'pushState') {
   if (q.figure) el('figure').src = q.figure;
   else el('figure').removeAttribute('src');
   el('figure').alt = q.alt;
-  renderPhotos(q.photos);
   el('evidence').textContent = q.evidence;
   el('text-figure').open = false;
   el('stage').scrollTop = 0;
@@ -474,11 +486,11 @@ function openList() {
   const picks = attempts();
   const items = questions.map((q, index) => {
     const item = make('li');
-    const button = make('a', String(q.id));
+    const button = make('a', String(index + 1));
     button.href = questionUrl(q.id).href;
     const mark = !Object.hasOwn(picks, q.id) ? (metrics.history.solved(q.id) ? '✓' : '') : (picks[q.id] === q.answer ? '○' : '×');
     if (mark) button.append(make('span', mark));
-    button.setAttribute('aria-label', '問' + q.id + ' ' + q.title + (mark ? ' ' + mark : ' 未回答'));
+    button.setAttribute('aria-label', (index + 1) + '問目 ' + q.title + (mark ? ' ' + mark : ' 未回答'));
     if (index === current) button.setAttribute('aria-current', 'true');
     button.onclick = event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -516,7 +528,8 @@ function restoreLocation() {
   const last = readSaved();
   refreshAnswers();
   const params = new URLSearchParams(location.search);
-  const requestedId = Number(params.get('question') || location.hash.match(/^#q(\d+)$/)?.[1]);
+  const linkedId = Number(params.get('question') || location.hash.match(/^#q(\d+)$/)?.[1]);
+  const requestedId = bank.mergedQuestions?.[linkedId] ?? linkedId;
   const linked = requestedId || ['subject', 'priority', 'source', 'scope', 'set', 'run'].some(key => params.has(key));
   const lastScope = normalizeScope(last.scope);
   scope = linked ? normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority'), exam: params.get('source') === 'exam', set: params.get('set')}) : lastScope;
@@ -535,7 +548,7 @@ function restoreLocation() {
   round = null;
   retryingId = null;
   // A shared, ordinary question URL always opens the full filtered list.
-  if ((!requestedId || runId) && (!requestedId || checkpoint.round?.order?.includes(requestedId))) restoreRound(checkpoint.round);
+  if ((!requestedId || runId) && (!requestedId || checkpoint.round?.order?.some(id => (bank.mergedQuestions?.[id] ?? id) === requestedId))) restoreRound(checkpoint.round);
   if (round) Object.assign(round.picks, metrics.runPicks[round.key]);
   if (!checkpoint.round || round) retryingId = checkpoint.retryingId ?? null;
   if (params.has('start')) {
@@ -557,7 +570,7 @@ function restoreLocation() {
     return;
   }
   const showResult = params.get('view') === 'result' ? (!runId || !!round) : (!requestedId && checkpoint.summary);
-  const index = Math.max(0, questions.findIndex(q => q.id === (requestedId || checkpoint.id)));
+  const index = Math.max(0, questions.findIndex(q => q.id === (requestedId || bank.mergedQuestions?.[checkpoint.id] || checkpoint.id)));
   display(index, false, 'replaceState');
   if (showResult) summary('replaceState');
 

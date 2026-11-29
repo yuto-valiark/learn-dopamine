@@ -414,7 +414,10 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
   const toggle=button('再生',()=>playing?stop():play());
   const back=button('前の場面',()=>seek(Math.ceil(position)-1));
   const next=button('次の場面',()=>seek(Math.floor(position)+1));
-  controls.append(slider);slider.oninput=()=>seek(Number(slider.value));
+  const steps = el('details');
+  const stepTitle = el('summary', 'コマ送り');
+  steps.append(stepTitle, back, next, slider);
+  controls.append(steps);slider.oninput=()=>seek(Number(slider.value));
   function paint(){
     const frame=Math.min(end,Math.ceil(position)),frac=frame?position-frame+1:1;
     svg.replaceChildren();
