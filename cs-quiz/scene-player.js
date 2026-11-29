@@ -318,6 +318,18 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
     if(id===591||id===592||id===682){rect(12,30,id===591?345:310,185,'#193d49',9);text(25,49,'自宅LAN',13,cyan,'start');text(436,43,'外部ネットワーク',12,muted);}
     for(const pair of edges){const [a,b]=pair.split('').map(Number);line(...pts[a],...pts[b],muted,2);}
     pts.forEach(([x,y],j)=>{const label=nodes[j], w=Math.max(54,Math.min(117,16+label.length*12));rect(x-w/2,y-18,w,36,active.some(p=>+p[1]===j)&&f>.85?'#38655d':panel,8);text(x,y+5,label,Math.min(14,(w-6)/label.length));});
+    if(id<=605||id>=681){
+      nodes.forEach((label,j)=>{
+        const [x,y]=pts[j];
+        if(/PC|ブラウザ|端末/.test(label)){
+          rect(x-14,y-47,28,18,cyan,2);rect(x-11,y-44,22,12,panel,1);line(x,y-29,x,y-24,cyan,2);line(x-8,y-24,x+8,y-24,cyan,2);
+        }else if(/サーバー|権威|外部Web|DHCP|DB/.test(label)){
+          for(let k=0;k<2;k++){rect(x-14,y-45+k*10,28,8,'#426478',2);dot(x+9,y-41+k*10,cyan,1.5);}
+        }else if(/スイッチ|ルーター|NAPT|終端/.test(label)){
+          rect(x-16,y-38,32,11,'#426478',2);for(let k=0;k<4;k++)rect(x-12+7*k,y-35,4,4,cyan,1);
+        }
+      });
+    }
     for(const pair of active){const [a,b]=pair.split('').map(Number);
       const [ax,ay]=pts[a],[bx,by]=pts[b];
       if(a===b){mark('circle',{cx:ax,cy:ay,r:25+3*f,fill:'none',stroke:gold,'stroke-width':2});continue;}
@@ -338,7 +350,7 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
     }
   }
 
-  let position=0, raf=0, last=null, playing=false;
+  let position=0, raf=0, last=null, playing=false, openingHold=0;
   const slider=el('input');slider.type='range';slider.min='0';slider.max=String(end);slider.step='0.01';
   slider.setAttribute('aria-label','場面の再生位置');
   function button(name,action){const b=el('button',name);b.type='button';b.onclick=action;controls.append(b);return b;}
@@ -376,11 +388,16 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
   function seek(value){position=Math.max(0,Math.min(end,value));stop();}
   function tick(now){
     if(!svg.isConnected||host.closest('[hidden]')){stop();return;}
-    if(last!==null)position=Math.min(end,position+Math.min(now-last,100)/1900);
+    if(last!==null){
+      const elapsed=Math.min(now-last,100);
+      const held=Math.min(openingHold,elapsed);
+      openingHold-=held;
+      position=Math.min(end,position+(elapsed-held)/1900);
+    }
     last=now;
     if(position>=end){stop();return;}
     paint();raf=requestAnimationFrame(tick);
   }
-  function play(){if(position>=end)position=0;playing=true;last=null;paint();raf=requestAnimationFrame(tick);}
+  function play(){if(position>=end)position=0;openingHold=position===0?1200:0;playing=true;last=null;paint();raf=requestAnimationFrame(tick);}
   paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
 };
