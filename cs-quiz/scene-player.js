@@ -17,8 +17,13 @@ window.drawStudyScene = function drawStudyScene(host, q, review, onFrame) {
   controls.className = 'scene-controls';
   host.className = 'spatial-scene';
   host.append(svg, cap, controls);
-  let time = 0, angle = -.15, playing = false, raf = 0, last = null;
+  const angle = -.15;
+  let time = 0, playing = false, raf = 0, last = null;
   const length = scene.steps.length;
+  // In these questions the first event is explicitly given in the prompt.
+  const showFirstEvent = [591,597,598,603,604,605,607,610,612,614,618,619,621,
+    627,628,634,638,642,643,644,650,663,664,665,666,671,672,673,674,684,685,686].includes(q.id);
+  const end = review ? length : 1;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const count = scene.nodes.length;
   const slots = {
@@ -152,7 +157,7 @@ window.drawStudyScene = function drawStudyScene(host, q, review, onFrame) {
   }
   function paint() {
     svg.replaceChildren();
-    const i = time<=0 ? -1 : Math.min(Math.ceil(time)-1,length-1);
+    const i = time<=0 || (!review && !showFirstEvent) ? -1 : Math.min(Math.ceil(time)-1,length-1);
     const frac = i<0 ? 0 : Math.min(1,time-i);
     const step = scene.steps[i];
     const active = step ? step.paths.map(p=>Array.from(p,Number)) : [];
@@ -168,6 +173,7 @@ window.drawStudyScene = function drawStudyScene(host, q, review, onFrame) {
         mark('text',{x:px,y:py,'text-anchor':'middle',fill:'#d0edf0','font-size':12},text);
       }
     }
+    const preview = !review && !showFirstEvent;
     if (!specialized(i,frac)) {
       edges.clear();
       const physicalLinks = {
@@ -190,6 +196,13 @@ window.drawStudyScene = function drawStudyScene(host, q, review, onFrame) {
         p[1]+=.65+.45*Math.sin(Math.PI*frac);
         box(p,.12,.21,.12,true);
       }
+      if(preview) {
+        const origins = new Set(scene.steps[0].paths.map(pair=>Number(pair[0])));
+        for(const index of origins) {
+          const [x,y,z]=points[index];
+          box([x,y+.65+.9*(1-time),z],.12,.21,.12,true);
+        }
+      }
       points.forEach((p,j)=>{
         const [x,y]=project(p);
         // Stack labels are placed to the side of their frame.
@@ -198,9 +211,13 @@ window.drawStudyScene = function drawStudyScene(host, q, review, onFrame) {
           stroke:'#112334','stroke-width':3,'paint-order':'stroke', 'font-size':13,'font-weight':650},scene.nodes[j]);
       });
     }
+    if(preview && (q.id>=630 && q.id<=632 || q.id>=639 && q.id<=641 || q.id>=660 && q.id<=662 || q.id>=666 && q.id<=668)) {
+      // Sweep across the known inputs; the prediction frame stays unsolved.
+      line([(time-.5)*5.6,-.04,-2.1],[(time-.5)*5.6,-.04,2.1],palette.hot,3);
+    }
     cap.textContent=step ? (i+1)+' / '+length+'　'+step.caption : '開始位置　'+(q.id>=660 && q.id<=662?'横方向は時間、高さは振幅':q.id>=639 && q.id<=641?'枠は3行×4列、明るいマスが対象領域':'配置と初期値を確認');
     if(review) slider.value=String(time);
-    onFrame(time>=length);
+    onFrame(review && time>=length);
   }
   const button=(label,fn)=>{
     const b=element('button',label); b.type='button'; b.onclick=fn; controls.append(b); return b;
@@ -209,21 +226,21 @@ window.drawStudyScene = function drawStudyScene(host, q, review, onFrame) {
   function stop(){
     if(raf) cancelAnimationFrame(raf);
     raf=0;last=null;playing=false;
-    if(toggle) toggle.textContent=time>=length?'もう一度再生':'再生';
+    if(toggle) toggle.textContent=time>=end?'もう一度再生':'再生';
   }
   function tick(now){
     if(!host.isConnected || host.closest('[hidden]')) {stop();return;}
-    if(last!==null) time=Math.min(length,time+Math.min(now-last,100)/1450);
+    if(last!==null) time=Math.min(end,time+Math.min(now-last,100)/1450);
     last=now;paint();
-    if(time>=length) stop(); else raf=requestAnimationFrame(tick);
+    if(time>=end) stop(); else raf=requestAnimationFrame(tick);
   }
   function play(){
     if(playing){stop();return;}
-    if(time>=length) time=0;
+    if(time>=end) time=0;
     playing=true;toggle.textContent='一時停止';raf=requestAnimationFrame(tick);
   }
+  toggle=button('再生',play);
   if(review){
-    toggle=button('再生',play);
     for(const [label,delta] of [['前へ',-1],['次へ',1]]) button(label,()=>{
       stop();time=Math.max(0,Math.min(length,delta<0?Math.ceil(time)-1:Math.floor(time)+1));paint();
     });
@@ -231,7 +248,6 @@ window.drawStudyScene = function drawStudyScene(host, q, review, onFrame) {
     slider.setAttribute('aria-label','アニメーションの再生位置');
     slider.oninput=()=>{stop();time=Number(slider.value);paint();};controls.append(slider);
   }
-  button('視点を変える',()=>{angle=angle<0?.22:-.15;paint();});
   paint();
-  if(review && !reduced) play();
+  if(!reduced) play();
 };
