@@ -468,12 +468,12 @@ function display(index, focus = true, method = 'pushState') {
   heading.replaceChildren();
   const material = el('problem-material');
   material.replaceChildren();
-  const paragraphs = q.prompt.trim().split(/\n\s*\n/);
-  const taskIndex = q.subjects.includes('algotap') && paragraphs.length > 1
-    ? paragraphs.findIndex(part => !part.includes('\n') && (part.replace(/\*\*$/, '').endsWith('？') || part.includes('正しい実装だけが通るテスト')))
+  const promptParts = q.prompt.trim().split(/\n\s*\n/);
+  const taskIndex = q.subjects.includes('algotap') && promptParts.length > 1
+    ? promptParts.findIndex(part => !part.includes('\n') && (part.replace(/\*\*$/, '').endsWith('？') || part.includes('正しい実装だけが通るテスト')))
     : -1;
   const destination = taskIndex >= 0 ? material : heading;
-  const task = paragraphs[taskIndex];
+  const task = promptParts[taskIndex];
   if (taskIndex >= 0) heading.append(rich(task));
   const prompt = taskIndex >= 0 ? q.prompt.replace(task, '').trim() : q.prompt;
   for (const [i, part] of prompt.split(/^```[^\n]*\n?/m).entries()) {
