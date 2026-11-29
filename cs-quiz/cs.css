@@ -368,3 +368,5 @@
 .scene-controls {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;padding:.65rem}
 .scene-controls button {font:inherit;font-size:.8rem;color:white;background:#20394b;border:1px solid #789aaa;border-radius:.4rem;padding:.43rem .6rem;cursor:pointer}
 .scene-controls input {width:6.5rem;flex:1 1 5rem;accent-color:#81d9db}
+
+.scene-controls button[aria-pressed="true"] { background: #275a57; border-color: #80ddd5; }
