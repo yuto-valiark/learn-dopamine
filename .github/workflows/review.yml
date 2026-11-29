@@ -1,0 +1,21 @@
+name: Review standalone quiz
+on: push
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install playwright && npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p /tmp/quiz-deep
+          python3 -m http.server 8874 --bind 127.0.0.1 >/tmp/serve.log 2>&1 &
+          node check.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rendered
+          path: /tmp/quiz-deep/
