@@ -3,7 +3,7 @@
 const el = id => document.getElementById(id);
 const letters = 'ABCD';
 const priorities = {1: '1 直結', 2: '2 土台', 3: '3 深掘り'};
-let profile, bankById, metrics;
+let profile, bankById, metrics, numbering;
 let predictFirst = false;
 let bank, scope, questions, current, answers;
 // A practice round keeps its own attempts and order. The last graded answer
@@ -88,7 +88,7 @@ function questionUrl(id, result = false) {
   for (const priority of scope.priorities) url.searchParams.append('priority', priority);
   if (scope.exam) url.searchParams.set('source', 'exam');
   if (scope.set) url.searchParams.set('set', scope.set);
-  url.searchParams.set('question', id);
+  url.searchParams.set('question', numbering.numberOf(id));
   if (round) url.searchParams.set('run', round.key);
   if (result) url.searchParams.set('view', 'result');
   return url;
@@ -237,7 +237,7 @@ function showFeedback(q, picked) {
   }
   const extras = el('extras');
   extras.replaceChildren();
-  details(extras, '問題情報').append(make('p', '問題ID ' + q.id + '　就活 ' + priorities[q.priority]));
+  details(extras, '問題情報').append(make('p', '問' + numbering.numberOf(q.id) + '　就活 ' + priorities[q.priority]));
   if (q.code) {
     const language = {python:'Python', sql:'SQL · SQLite', javascript:'JavaScript', sh:'sh', java:'Java'}[q.code.language];
     const pane = details(extras, 'コードで確かめる · ' + language);
@@ -285,7 +285,7 @@ function questionForChat(q, picked) {
     answered
       ? '図の条件から答えに至るまでを順に説明してください。私が選んだ答えの根拠や、ほかの選択肢が当てはまらない理由も知りたいです。最後に、条件を一つ変えて、自分の言葉で説明できるか試す問題を一つください。'
       : 'まだ回答していません。まずは正解を伏せて、最初に何を読み取ればよいかヒントを一つください。私が答えたら、なぜそうなるのか一緒に確かめてください。',
-    '問' + q.id + '　' + q.title + '（' + q.subjects.map(tag => bank.subjects[tag]).join('・') + '）',
+    '問' + numbering.numberOf(q.id) + '　' + q.title + '（' + q.subjects.map(tag => bank.subjects[tag]).join('・') + '）',
     '問題\n' + q.prompt,
     q.figure && '図の文字情報\n' + q.evidence + '\n図のURL　' + new URL(q.figure, document.baseURI).href,
     ...((answered && q.photos) || []).map(p => '実物写真　' + p.alt + '\n' + p.caption + '\n' + new URL(p.src, document.baseURI).href + '\n出典　' + p.credit + '　' + p.source),
@@ -434,15 +434,15 @@ function display(index, focus = true, method = 'pushState') {
   if (round?.shuffled && !round.wrongOnly && !round.skipSolved) round.presented[q.id] = true;
   profile.visit(q.id);
   writeRoute(method);
-  document.title = '問' + q.id + ' ' + q.title + ' | CS基礎 4択';
+  document.title = '問' + numbering.numberOf(q.id) + ' ' + q.title + ' | CS基礎 4択';
   const subjectNames = scope.subjects.map(s => bank.subjects[s]);
   const bands = scope.priorities.map(s => priorities[s]);
   const label = [scope.set && bank.sets[scope.set].label, subjectNames.join('・') || '全科目', bands.join('・') || '全優先度', scope.exam && '過去問・授業演習・模試'].filter(Boolean).join(' ／ ');
   el('scope-label').textContent = label;
   el('scope-label').title = label;
   const mode = [round?.skipSolved && '正解済みを除く', round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
-  el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問';
-  el('position').title = '問題ID ' + q.id;
+  el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問　·　問' + numbering.numberOf(q.id);
+  el('position').title = '問' + numbering.numberOf(q.id);
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
   const heading = el('question');
   heading.replaceChildren();
@@ -487,11 +487,11 @@ function openList() {
   const picks = attempts();
   const items = questions.map((q, index) => {
     const item = make('li');
-    const button = make('a', String(index + 1));
+    const button = make('a', String(numbering.numberOf(q.id)));
     button.href = questionUrl(q.id).href;
     const mark = !Object.hasOwn(picks, q.id) ? (metrics.history.solved(q.id) ? '✓' : '') : (picks[q.id] === q.answer ? '○' : '×');
     if (mark) button.append(make('span', mark));
-    button.setAttribute('aria-label', (index + 1) + '問目 ' + q.title + (mark ? ' ' + mark : ' 未回答'));
+    button.setAttribute('aria-label', '問' + numbering.numberOf(q.id) + ' ' + q.title + (mark ? ' ' + mark : ' 未回答'));
     if (index === current) button.setAttribute('aria-current', 'true');
     button.onclick = event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -530,7 +530,7 @@ function restoreLocation() {
   refreshAnswers();
   const params = new URLSearchParams(location.search);
   const linkedId = Number(params.get('question') || location.hash.match(/^#q(\d+)$/)?.[1]);
-  const requestedId = bank.mergedQuestions?.[linkedId] ?? linkedId;
+  const requestedId = bank.mergedQuestions?.[linkedId] ?? numbering.resolve(linkedId);
   const linked = requestedId || ['subject', 'priority', 'source', 'scope', 'set', 'run'].some(key => params.has(key));
   const lastScope = normalizeScope(last.scope);
   scope = linked ? normalizeScope({subjects: params.getAll('subject'), priorities: params.getAll('priority'), exam: params.get('source') === 'exam', set: params.get('set')}) : lastScope;
@@ -592,10 +592,12 @@ async function start() {
   const response = await fetch('questions.json', {cache: 'no-cache'});
   if (!response.ok) throw new Error(String(response.status));
   bank = await response.json();
+  bank.questions.sort((a, b) => a.id - b.id);
+  numbering = csQuestionNumbers(bank.questions);
   bankById = new Map(bank.questions.map(q => [q.id, q]));
   profile = csProgress(await opening, bank.mergedQuestions);
   el('past-questions').onclick = () => profile.stats(bankById).history.openList(
-    id => bankById.get(id)?.title, id => location.assign('practice/?question='+id));
+    id => bankById.get(id)?.title, id => location.assign('practice/?question='+numbering.numberOf(id)));
   predictFirst = profile.mark('predict') === true;
   profile.onChange(() => {
     if (!questions?.length) return;

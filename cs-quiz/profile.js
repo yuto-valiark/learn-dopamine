@@ -1,5 +1,15 @@
 'use strict';
 
+function csQuestionNumbers(questions) {
+  const ids = questions.map(q => q.id).sort((a, b) => a - b);
+  const numbers = new Map(ids.map((id, index) => [id, index + 1]));
+  return {
+    numberOf: id => numbers.get(id),
+    // Earlier links used IDs above 10000. The original low IDs keep their numbers.
+    resolve: value => ids[value - 1] ?? value
+  };
+}
+
 // The CS quiz keeps the same question IDs, event log and legacy import format.
 function csProgress(profile, merged = {}) {
   // Each entry maps the four original choice positions to the surviving card.

@@ -39,12 +39,14 @@ async function openHome() {
   }
   document.getElementById('bank-size').textContent = questions.length + '問';
   const profile = csProgress(await opening, mergedQuestions);
-  setupSettings(subjects, questions, profile);
+  const numbering = csQuestionNumbers(questions);
+  setupSettings(subjects, questions, profile, numbering);
   function updateContinue() {
     const last = profile.mark('last');
     const link = document.getElementById('continue-link');
-    link.hidden = !last?.id;
-    if (last?.id) link.textContent = '問' + last.id + 'の続き';
+    const number = numbering.numberOf(mergedQuestions?.[last?.id] ?? last?.id);
+    link.hidden = !number;
+    if (number) link.textContent = '問' + number + 'の続き';
   }
   updateContinue();
   profile.onChange(updateContinue);
@@ -52,11 +54,11 @@ async function openHome() {
 }
 openHome().catch(() => { document.getElementById('bank-size').textContent = '読み込みに失敗しました。ページを再読み込みしてください。'; });
 
-function setupSettings(subjects, questions, profile) {
+function setupSettings(subjects, questions, profile, numbering) {
   const el = id => document.getElementById(id);
   const bank = new Map(questions.map(q => [q.id, q]));
   el('past-questions').onclick = () => profile.stats(bank).history.openList(
-    id => bank.get(id)?.title, id => location.assign('practice/?question='+id));
+    id => bank.get(id)?.title, id => location.assign('practice/?question='+numbering.numberOf(id)));
   for (const [group, values] of Object.entries({subjects, priorities: {1:'1 直結', 2:'2 土台', 3:'3 深掘り'}})) {
     for (const [key, text] of Object.entries(values)) {
       const label = document.createElement('label');
