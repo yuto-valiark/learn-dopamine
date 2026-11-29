@@ -441,7 +441,10 @@ function display(index, focus = true, method = 'pushState') {
   el('scope-label').textContent = label;
   el('scope-label').title = label;
   const mode = [round?.skipSolved && '正解済みを除く', round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
-  el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問　·　問' + numbering.numberOf(q.id);
+  const number = numbering.numberOf(q.id);
+  el('position').textContent = !mode && questions.length === bank.questions.length && index + 1 === number
+    ? '問' + number + ' / 全' + questions.length + '問'
+    : '問' + number + '　·　' + (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問';
   el('position').title = '問' + numbering.numberOf(q.id);
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
   const heading = el('question');
@@ -450,7 +453,7 @@ function display(index, focus = true, method = 'pushState') {
   material.replaceChildren();
   const paragraphs = q.prompt.trim().split(/\n\s*\n/);
   const taskIndex = q.subjects.includes('algotap') && paragraphs.length > 1
-    ? paragraphs.findIndex(part => !part.includes('\n') && (part.endsWith('？') || part.includes('正しい実装だけが通るテスト')))
+    ? paragraphs.findIndex(part => !part.includes('\n') && (part.replace(/\*\*$/, '').endsWith('？') || part.includes('正しい実装だけが通るテスト')))
     : -1;
   const destination = taskIndex >= 0 ? material : heading;
   const task = paragraphs[taskIndex];
