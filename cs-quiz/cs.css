@@ -213,12 +213,17 @@
 .cs-page .advance-dock {
   position: absolute; left: 50%; bottom: max(.6rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
   grid-template-columns: 1fr 1fr; width: min(19rem, calc(100% - 2rem)); border-radius: 999px;
-  gap: .32rem; padding: .3rem; touch-action: auto;
-  background: linear-gradient(125deg,#ffffffdf,#f6f6f6bd,#eeeeeed6);
-  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px #0000000e, 0 6px 24px #0002;
+  display: grid; gap: .5rem; padding: 0; touch-action: auto;
+  border: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.cs-page .advance-dock button { border-radius: 999px; font-weight: 600; }
-.cs-page #prev { background: transparent; border-color: transparent; }
+.cs-page .advance-dock button {
+  margin: 0; width: 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem;
+  border: 1px solid #555; border-radius: .75rem; background: white; color: #191919;
+  box-shadow: none; font: inherit; font-weight: 600;
+}
+.cs-page .advance-dock #next { background: #191919; color: white; }
+.cs-page .advance-dock button:disabled { opacity: .45; }
+.cs-page .advance-dock[hidden] { display: none; }
 .cs-page .score-card { text-align: center; padding-block: 2.2rem; }
 .cs-page .score-card h2, .cs-page #score { margin: 0 0 .75rem; }
 .cs-page .question-list-dialog, .cs-page .figure-dialog { border-radius: 1.3rem; box-shadow: var(--glass-edge), 0 25px 80px #0003; }
@@ -296,7 +301,7 @@
   .home-actions a { font-size: .875rem; padding-inline: .75rem; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .practice-bar, .cs-page .advance-dock, .cs-page dialog { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .practice-bar, .cs-page dialog { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .home-actions .settings-link { background: #eee; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (forced-colors: active) {

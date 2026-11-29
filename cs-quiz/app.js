@@ -342,11 +342,8 @@ function renderScene(panel, q, review) {
     return value;
   });
   const diagram = make('div');
-  const notes = make('details');
-  notes.append(make('summary', 'この図を使う理由 · 優先度' + scene.rank), make('p', scene.reason));
   heading.textContent = review ? '動きで答え合わせ' : '操作前';
-  panel.append(heading, diagram, board, notes);
-  notes.append(Object.assign(make('a', '全問の理由と優先度'), {href:'visual-index.html'}));
+  panel.append(heading, diagram, board);
   let previousState;
   drawStudyScene(diagram, q, review, finished => {
     if(previousState === finished) return;
