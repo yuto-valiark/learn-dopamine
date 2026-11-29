@@ -341,40 +341,18 @@ function renderScene(panel, q, review) {
     board.append(card);
     return value;
   });
-  const graphic = make('div');
-  panel.append(heading, graphic, board);
-  function frame(after) {
-    heading.textContent = after ? '操作後' : '操作前';
-    scene[after ? 'after' : 'before'].forEach((text, i) => {
-      cells[i].textContent = text;
-      cells[i].parentElement.classList.toggle('scene-change', after && scene.before[i] !== text);
-    });
-    graphic.replaceChildren();
-    if (q.id >= 639 && q.id <= 641) {
-      graphic.className = 'scene-grid';
-      for (let r = 1; r <= 3; r++) for (let c = 1; c <= 4; c++) {
-        const tile = make('span', q.id === 641 ? '1' : r + ',' + c);
-        const target = r >= 2 && c >= 2;
-        tile.classList.toggle('in-region', target);
-        tile.classList.toggle('grid-step', after && (q.id === 639 || (q.id === 640 ? r === 1 && c === 1 : target)));
-        graphic.append(tile);
-      }
-      graphic.setAttribute('aria-label', '3行4列の格子。枠内は行2〜3・列2〜4');
-    }
-  }
-  frame(review);
-  if (review) {
-    let after = true;
-    const button = make('button', '操作前に戻す');
-    button.type = 'button';
-    button.className = 'help-button';
-    button.onclick = () => {
-      after = !after;
-      frame(after);
-      button.textContent = after ? '操作前に戻す' : '1ステップ進める';
-    };
-    panel.append(button);
-  }
+  const diagram = make('div');
+  const notes = make('details');
+  notes.append(make('summary', 'この図を使う理由 · 優先度' + scene.rank), make('p', scene.reason));
+  heading.textContent = review ? '動きで答え合わせ' : '操作前';
+  panel.append(heading, diagram, board, notes);
+  notes.append(Object.assign(make('a', '全問の理由と優先度'), {href:'visual-index.html'}));
+  let previousState;
+  drawStudyScene(diagram, q, review, finished => {
+    if(previousState === finished) return;
+    previousState = finished;
+    cells.forEach((cell,i) => { cell.textContent = (finished ? scene.after : scene.before)[i]; });
+  });
 }
 
 function renderChoices(q) {

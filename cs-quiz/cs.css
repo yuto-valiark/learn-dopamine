@@ -357,3 +357,9 @@
 .scene-grid { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 16rem; margin-block: .4rem; }
 .scene-grid span { border: 1px solid #777; text-align: center; color: #111; background: white; }
 .scene-grid .in-region { font-weight: bold; outline: 2px solid #111; outline-offset: -2px; }
+.spatial-scene {margin:.45rem 0;background:#112334;border-radius:.7rem;overflow:hidden;color:white}
+.spatial-scene svg {display:block;width:100%;max-height:255px}
+.spatial-scene p {padding:0 .8rem;margin:.2rem 0;font-size:.9rem;min-height:2.8em;color:#fff}
+.scene-controls {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;padding:.65rem}
+.scene-controls button {font:inherit;font-size:.8rem;color:white;background:#20394b;border:1px solid #789aaa;border-radius:.4rem;padding:.43rem .6rem;cursor:pointer}
+.scene-controls input {width:6.5rem;flex:1 1 5rem;accent-color:#81d9db}
