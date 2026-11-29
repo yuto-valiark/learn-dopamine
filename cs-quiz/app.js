@@ -156,9 +156,10 @@ function restoreRound(saved) {
   const byId = new Map(questions.map(q => [q.id, q]));
   const order = [...new Set(saved.order.map(id => bank.mergedQuestions?.[id] ?? id))];
   if (!order.length || new Set(order).size !== order.length || !order.every(id => byId.has(id))) return;
+  const picks = Object.fromEntries(Object.entries(saved.picks || {}).map(([id, value]) => profile.canonical(Number(id), value)));
   // Keep the original review list, including questions corrected during this round.
   questions = order.map(id => byId.get(id));
-  round = {skipSolved: !!saved.skipSolved, key: saved.key || newRunId(), shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, presented: saved.presented || {}, picks: validAnswers(saved.picks, questions)};
+  round = {skipSolved: !!saved.skipSolved, key: saved.key || newRunId(), shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, presented: saved.presented || {}, picks: validAnswers(picks, questions)};
 }
 
 function countAnswered() {
@@ -592,7 +593,7 @@ async function start() {
   if (!response.ok) throw new Error(String(response.status));
   bank = await response.json();
   bankById = new Map(bank.questions.map(q => [q.id, q]));
-  profile = csProgress(await opening);
+  profile = csProgress(await opening, bank.mergedQuestions);
   el('past-questions').onclick = () => profile.stats(bankById).history.openList(
     id => bankById.get(id)?.title, id => location.assign('practice/?question='+id));
   predictFirst = profile.mark('predict') === true;
