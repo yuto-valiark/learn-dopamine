@@ -14,8 +14,10 @@ jobs:
       - run: |
           mkdir -p /tmp/quiz-deep
           python3 -m http.server 8874 --bind 127.0.0.1 >/tmp/serve.log 2>&1 &
-          node check.cjs
+          set -o pipefail
+          node check.cjs 2>&1 | tee /tmp/quiz-deep/run.log
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: rendered
           path: /tmp/quiz-deep/
