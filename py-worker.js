@@ -165,6 +165,6 @@ except Exception as e:
     }
     self.postMessage({ ok: true, why: "ok" });
   } catch (err) {
-    self.postMessage({ ok: false, why: String(err).slice(0, 200) });
+    self.postMessage({ unavailable: true, why: String(err).slice(0, 200) });
   }
 };

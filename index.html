@@ -9,7 +9,7 @@
   <title>AlgoTap</title>
   <link rel="stylesheet" href="algotap.css?v=upright-mono">
 
-  <script defer src="study-account.js?v=guest3"></script>
+  <script defer src="study-account.js?v=history1"></script>
   <script defer src="study-flow.js?v=1"></script>
 </head>
 <body>
@@ -26,6 +26,8 @@
     <div class="pod-banner" id="pod-banner">ポッドキャスト再生中 · 読み上げ後に自動で次へ · 再タップで停止</div>
     <div class="menu-sheet" id="menu-sheet">
       <div class="filters">
+        <button type="button" id="past-questions">学習履歴</button>
+        <label><input type="checkbox" id="menu-skip">正解済みを除く</label>
         <button type="button" data-f="algotap" class="active">AlgoTap</button>
         <button type="button" data-f="all">全部</button>
         <button type="button" data-f="atcoder">AtCoder</button>
@@ -105,6 +107,27 @@
     const menuSheet = document.getElementById("menu-sheet");
 
     let account = null;
+    let tapHistory;
+    let skipSolved = false;
+    function setSkipSolved(value) {
+      skipSolved = value;
+      document.getElementById("menu-skip").checked = value;
+      applyFilter(false,true);
+    }
+    document.getElementById("menu-skip").onchange = e => setSkipSolved(e.target.checked);
+    document.getElementById("past-questions").onclick = () => {
+      if (!tapHistory) return;
+      const bank = new Map(tapProblems.map(p => [p.id,p]));
+      for (const c of cards.filter(c => c.type === 'quiz')) bank.set('quiz:'+c.id,c);
+      tapHistory.openList(id => bank.get(id)?.title, id => {
+        if (id.startsWith('quiz:')) {
+          goFilter('quiz');
+          setSkipSolved(false);
+          const i = filtered.findIndex(c => c === bank.get(id));
+          if (i >= 0) setActiveIndex(i,true);
+        } else { goFilter('algotap'); openTap(id); }
+      });
+    };
     let progress = {learned: {}, saved: {}, algotap: {}};
     function legacyProgress() {
       try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
@@ -112,6 +135,14 @@
     function prog() { return progress; }
     function loadProgress() {
       const legacy = legacyProgress();
+      tapHistory = new QuestionHistory();
+      const baseline = account ? account.entries('tap:baseline:') : Object.entries(legacy.algotap || {});
+      for (const [id,r] of baseline) {
+        if (!r) continue;
+        if (r.events?.length) {
+          for (const e of r.events) tapHistory.add(id,e.ok,e.at,e.unknown || 0);
+        } else tapHistory.add(id,r.ok,r.at,Math.max(0,(r.tries || 1)-1));
+      }
       if (!account) {
         progress = {learned: {}, saved: {}, algotap: {}, ...legacy};
         return;
@@ -123,8 +154,9 @@
       const events = account.entries('tap:try:').sort(([a,x],[b,y]) => x.at - y.at || a.localeCompare(b));
       tapStreak = 0;
       for (const [, {id, ok, at}] of events) {
+        tapHistory.add(id,ok,at);
         progress.algotap[id] = {ok, at, tries: (progress.algotap[id]?.tries || 0) + 1};
-        tapStreak = ok ? tapStreak + 1 : 0;
+        if (!String(id).startsWith('quiz:')) tapStreak = ok ? tapStreak + 1 : 0;
       }
     }
     function toggleItem(group, id) {
@@ -136,8 +168,14 @@
     }
     function recordTap(id, ok) {
       const at = Date.now();
+      const previous = progress.algotap[id];
+      const events = !account ? [...(previous?.events || (previous ? [{ok:previous.ok,at:previous.at,unknown:Math.max(0,previous.tries-1)}] : [])), {ok,at}] : null;
+      tapHistory.add(id,ok,at);
       progress.algotap[id] = {ok, at, tries: (progress.algotap[id]?.tries || 0) + 1};
-      tapStreak = ok ? tapStreak + 1 : 0;
+      if (events) progress.algotap[id].events = events;
+      const view = document.getElementById('tap-history');
+      if (view) tapHistory.show(view,id,true);
+      if (!String(id).startsWith('quiz:')) tapStreak = ok ? tapStreak + 1 : 0;
       if (account) account.markAt('tap:try:' + crypto.randomUUID(), {id, ok, at});
       else localStorage.setItem(KEY, JSON.stringify(progress));
     }
@@ -148,6 +186,7 @@
       account.onChange(() => {
         loadProgress();
         updateStats();
+        if (tapCurrent && document.getElementById('tap-history')) tapHistory.show(document.getElementById('tap-history'),tapCurrent.id);
         if (filter === 'algotap' && !tapCurrent && tapProblems.length) renderTapList();
       });
       const legacy = legacyProgress();
@@ -174,7 +213,7 @@
     }
 
     function tapProgress() {
-      const tapOk = Object.values(prog().algotap || {}).filter(x => x && x.ok).length;
+      const tapOk = tapProblems.filter(p => tapHistory?.solved(p.id)).length;
       const tapN = tapProblems.length;
       return { tapOk, tapN };
     }
@@ -228,6 +267,7 @@
         main = `
           <div class="block"><div class="label">問題</div><div class="body">${esc(c.quiz.question)}</div></div>
           ${preview ? `<div class="block"><div class="label">コード</div><pre class="code">${esc(preview)}</pre></div>` : ""}
+          <div class="quiz-history"></div>
           <div class="choices" data-qi="${i}">
             ${c.quiz.choices.map((ch, j) => `<button type="button" data-j="${j}">${esc(ch)}</button>`).join("")}
           </div>
@@ -313,6 +353,8 @@
       };
 
       if (c.type === "quiz" && c.quiz) {
+        const historyId = "quiz:"+c.id;
+        tapHistory.show(el.querySelector(".quiz-history"),historyId);
         let answered = false;
         el.querySelectorAll(".choices button").forEach(btn => {
           btn.onclick = () => {
@@ -320,6 +362,8 @@
             answered = true;
             const j = Number(btn.dataset.j);
             const ok = j === c.quiz.answer;
+            recordTap(historyId,ok);
+            tapHistory.show(el.querySelector(".quiz-history"),historyId,true);
             el.querySelectorAll(".choices button").forEach((b, k) => {
               b.disabled = true;
               if (k === c.quiz.answer) b.classList.add("correct");
@@ -483,7 +527,7 @@
     }
 
     function tapFilteredRows() {
-      let rows = tapProblems.slice();
+      let rows = tapProblems.filter(p => !skipSolved || !tapHistory.solved(p.id));
       const needle = (tapQ || "").trim().toLowerCase();
       if (tapFilter === "A" || tapFilter === "B" || tapFilter === "C" || tapFilter === "E" || tapFilter === "L") {
         rows = rows.filter(p => p.level === tapFilter);
@@ -522,17 +566,19 @@
         <div class="tap-help span-all">行を並べてプログラムにする。答え合わせでは、裏で Python を走らせて入力例と同じ出力になるかを見る。</div>
         <input class="gloss-search span-all" id="tap-q" type="search" placeholder="番号・型（例: A12 / LC1 / Two Sum）。Enterで絞る" enterkeyhint="search" value="${esc(tapQ)}" />
         <div class="tap-chips span-all">
+          <label><input id="tap-skip" type="checkbox" ${skipSolved ? "checked" : ""}>正解済みを除く</label>
           ${chips.map(k => `<button type="button" data-tf="${k}" class="${tapFilter === k ? "on" : ""}">${labels[k]}</button>`).join("")}
         </div>
         ${rows.map(p => {
           const st = tapStatus(p.id);
-          const label = st === "ok" ? "できた" : st === "ng" ? "やり直し" : "まだ";
+
           return `<button type="button" class="tap-item" data-pid="${esc(p.id)}">
             <div class="row"><span class="ttl">${esc(p.title)}</span><span class="tap-lv">${esc(p.level)}</span></div>
-            <div class="st ${st}">${label} · ${esc(p.pattern || "")}</div>
+            <div class="st ${st}">${tapHistory.label(p.id)} · ${esc(p.pattern || "")}</div>
           </button>`;
         }).join("") || '<div class="empty span-all">この条件の問題はない</div>'}
       `;
+      document.getElementById("tap-skip").onchange = e => { setSkipSolved(e.target.checked); };
       const qEl = document.getElementById("tap-q");
       if (qEl) {
         qEl.oninput = () => { tapQ = qEl.value; };
@@ -597,7 +643,7 @@
         <div class="tap-desk-q">
           <button type="button" class="tap-back" id="tap-back">← 一覧</button>
           <div class="tagrow"><span class="tap-lv">${esc(p.level)}</span><span class="tag">${esc(p.pattern || "")}</span></div>
-          <h2 class="title">${esc(p.title)}</h2>
+          <h2 class="title">${esc(p.title)}</h2><div id="tap-history" class="tap-help"></div>
           <div class="tap-prob">${esc(p.problem)}</div>
           ${tapIoHTML(p)}
           ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener">公式問題</a></div>` : ""}
@@ -624,6 +670,7 @@
         drawTapSolve();
       };
       document.getElementById("tap-check").onclick = () => checkTap();
+      tapHistory.show(document.getElementById("tap-history"),p.id);
       tapSolve.querySelectorAll(".tap-line").forEach(el => wireTapLine(el));
     }
 
@@ -827,23 +874,23 @@
           resolve(r);
         };
         try {
-          if (!tapWorker) tapWorker = new Worker("py-worker.js");
+          if (!tapWorker) tapWorker = new Worker("py-worker.js?v=history1");
         } catch (e) {
-          finish({ ok: false, why: String(e) });
+          finish({ unavailable: true, why: String(e) });
           return;
         }
         const t = setTimeout(() => {
           try { tapWorker.terminate(); } catch (_) {}
           tapWorker = null;
-          finish({ ok: false, why: "timeout" });
+          finish({ unavailable: true, why: "timeout" });
         }, 8000);
         tapWorker.onmessage = (ev) => {
           clearTimeout(t);
-          finish(ev.data || { ok: false, why: "no result" });
+          finish(ev.data || { unavailable: true, why: "no result" });
         };
         tapWorker.onerror = (ev) => {
           clearTimeout(t);
-          finish({ ok: false, why: ev.message || "worker" });
+          finish({ unavailable: true, why: ev.message || "worker" });
         };
         tapWorker.postMessage(payload);
       });
@@ -928,6 +975,11 @@
       sheet.textContent = tapWorker ? "走らせている…" : "判定の準備（初回だけ少し待つ）…";
       const ran = await tapExec(p, tapBuilt);
       if (!sheet.isConnected || tapSolve.hidden || !tapView.classList.contains("on")) return;
+      if (ran.unavailable) {
+        check.disabled = false;
+        sheet.textContent = "採点できませんでした。履歴には記録していません。もう一度試してください。";
+        return;
+      }
       const ok = !!ran.ok;
       check.disabled = ok;
       recordTap(p.id, ok);
@@ -955,6 +1007,7 @@
     }
 
     function nextTap(id) {
+      if (skipSolved) return tapFilteredRows().find(p => p.id !== id) || null;
       const i = tapProblems.findIndex(p => p.id === id);
       for (let k = 1; k < tapProblems.length; k++) {
         const p = tapProblems[(i + k) % tapProblems.length];
@@ -979,7 +1032,7 @@
       filtered = cards.filter(c => {
         if (filter === "saved") return c.type !== "quiz" && !!p.saved[c.id];
         if (filter === "unlearned") return c.type !== "quiz" && !p.learned[c.id];
-        if (filter === "quiz") return c.type === "quiz";
+        if (filter === "quiz") return c.type === "quiz" && (!skipSolved || !tapHistory.solved("quiz:"+c.id));
         if (filter === "code") return c.type === "code";
         if (filter === "all") return c.type !== "quiz";
         if (filter === "atcoder" || filter === "security") {

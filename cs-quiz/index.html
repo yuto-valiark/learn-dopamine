@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
   <link rel="stylesheet" href="cs.css?v=guest-header">
-  <script defer src="../study-account.js?v=guest3"></script>
-  <script defer src="profile.js?v=guest3"></script>
-  <script src="home.js?v=guest3" defer></script>
+  <script defer src="../study-account.js?v=history1"></script>
+  <script defer src="profile.js?v=history1"></script>
+  <script src="home.js?v=history1" defer></script>
 </head>
 <body class="cs-page cs-home">
   <main>
@@ -23,7 +23,7 @@
       <div class="hero-content">
         <h1>CS基礎<span>図で解く4択</span></h1>
         <p id="bank-size">問題数を読み込み中…</p>
-        <div class="home-actions">
+        <div class="home-actions"><button type="button" id="past-questions">学習履歴</button>
           <a class="start-link" href="practice/" id="continue-link" hidden>前回の続き</a>
 
         </div>
@@ -42,6 +42,7 @@
       <div class="question-list-scroll">
         <fieldset class="shuffle-phases" id="practice-mode"><legend>解き方</legend>
           <label><input type="checkbox" id="shuffle">シャッフル</label>
+          <label><input type="checkbox" id="skip-solved">正解済みを除く</label>
           <label><input type="checkbox" id="wrong-only">間違えた問題だけ</label>
           <label><input type="checkbox" id="predict-first">最初は選択肢を隠す</label>
         </fieldset>

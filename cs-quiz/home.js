@@ -55,6 +55,8 @@ openHome().catch(() => { document.getElementById('bank-size').textContent = '読
 function setupSettings(subjects, questions, profile) {
   const el = id => document.getElementById(id);
   const bank = new Map(questions.map(q => [q.id, q]));
+  el('past-questions').onclick = () => profile.stats(bank).history.openList(
+    id => bank.get(id)?.title, id => location.assign('practice/?question='+id));
   for (const [group, values] of Object.entries({subjects, priorities: {1:'1 直結', 2:'2 土台', 3:'3 深掘り'}})) {
     for (const [key, text] of Object.entries(values)) {
       const label = document.createElement('label');
@@ -72,19 +74,20 @@ function setupSettings(subjects, questions, profile) {
     for (const key of selected('priorities')) p.append('priority', key);
     if (el('exam-source').checked) p.set('source','exam');
     if (el('shuffle').checked) p.set('shuffle','1');
+    if (el('skip-solved').checked) p.set('skipSolved','1');
     if (el('wrong-only').checked) p.set('wrong','1');
     if (el('predict-first').checked) p.set('predict','1');
     return p;
   }
   function count() {
     const p = query(), fields = p.getAll('subject'), bands = p.getAll('priority');
-    const answers = profile?.stats(bank).answers || {};
+    const {answers, history} = profile.stats(bank);
     const n = questions.filter(q =>
       (!fields.length || q.subjects.some(s => fields.includes(s))) &&
       (!bands.length || bands.includes(String(q.priority))) &&
-      (!p.has('source') || q.examPractice) &&
+      (!p.has('source') || q.examPractice) && (!p.has('skipSolved') || !history.solved(q.id)) &&
       (p.has('wrong') ? Object.hasOwn(answers,q.id) && answers[q.id] !== q.answer :
-       !p.has('shuffle') || !profile?.seen(q.id))).length;
+       p.has('skipSolved') || !p.has('shuffle') || !profile?.seen(q.id))).length;
     el('apply').disabled = !n;
     el('apply').textContent = n ? n+'問で解く' : '該当する問題は0問';
     el('match-status').textContent = '該当 '+n+' 問';
@@ -96,6 +99,7 @@ function setupSettings(subjects, questions, profile) {
       for (const box of el(group).querySelectorAll('input')) box.checked = !!last.scope?.[group]?.includes(box.value);
     }
     el('exam-source').checked = !!last.scope?.exam;
+    el('skip-solved').checked = !!round?.skipSolved;
     el('wrong-only').checked = !!round?.wrongOnly;
     el('shuffle').checked = !!round?.shuffled;
     el('predict-first').checked = profile?.mark('predict') === true;

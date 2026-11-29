@@ -6,7 +6,38 @@ const letters = "ABCD";
 const workbookVersion = document.currentScript?.dataset.workbook;
 const progressVersion = document.currentScript?.dataset.progress || workbookVersion || "";
 const figureVersion = document.currentScript?.dataset.figures;
-let account;
+let account, historyStore, questionHistory;
+function historyId(number, index) { return number + '/' + index; }
+function currentHistoryId(index = position) {
+  return shuffle ? historyId(...shuffle.order[index]) : historyId(phase,index);
+}
+function eventPrefix() { return cloudKey(progressVersion + ':history:'); }
+function loadHistory() {
+  questionHistory = new QuestionHistory();
+  for (const [,event] of historyStore.entries(eventPrefix())) {
+    questionHistory.add(event.id,event.ok,event.at);
+  }
+}
+function saveEvent(id, ok, key = crypto.randomUUID(), at = Date.now()) {
+  historyStore.markAt(eventPrefix() + key, {id,ok,at});
+  questionHistory.add(id,ok,at);
+}
+function legacyEvents(records, order, run) {
+  for (const [key, state] of records || []) {
+    if (state.logged || (state.selected === undefined && !state.checked)) continue;
+    const pair = order ? order[Number(key)] : key.split('/').map(Number);
+    if (!pair) continue;
+    const q = subject.phases[pair[0]-1]?.questions[pair[1]];
+    if (!q) continue;
+    const id = historyId(...pair), eventKey = 'legacy:'+run+':'+key;
+    if (!historyStore.mark(eventPrefix()+eventKey))
+      saveEvent(id,state.selected === undefined ? null : state.selected === correctOption(q),eventKey,0);
+  }
+}
+function showHistory() {
+  const state = attempts.get(key());
+  questionHistory.show($("question-history"), currentHistoryId(), state?.selected !== undefined || state?.checked);
+}
 let attempts = new Map();
 const writtenAttempts = new Map();
 const phaseProgress = new Map();
@@ -90,6 +121,11 @@ function offerQuestImport() {
   const oldShuffle = localStorage.getItem(storageKey() + ':shuffle');
   if (!old && !oldShuffle) return;
   StudyAccount.offerImport(storageKey(), () => {
+    const eventRoot = storageKey()+':event:';
+    for (const storage of Object.keys(localStorage).filter(k => k.startsWith(eventRoot))) {
+      const dest = storage.slice(eventRoot.length);
+      if (!account.mark(dest)) account.markAt(dest,JSON.parse(localStorage.getItem(storage)));
+    }
     if (old && !account.mark(cloudKey('import'))) account.markAt(cloudKey('import'), JSON.parse(old));
     if (oldShuffle && !account.mark(cloudKey('shuffle-import'))) account.markAt(cloudKey('shuffle-import'), JSON.parse(oldShuffle));
   });
@@ -150,9 +186,12 @@ function saveProgress(summary = false) {
   }
 }
 
+function eligibleOrder(phases) {
+  return phases.flatMap(number =>
+    subject.phases[number - 1].questions.map((_, index) => [number, index])).filter(pair => !$("skip-solved").checked || !questionHistory.solved(historyId(...pair)));
+}
 function shuffleOrder(phases) {
-  const order = phases.flatMap(number =>
-    subject.phases[number - 1].questions.map((_, index) => [number, index]));
+  const order = eligibleOrder(phases);
   for (let index = order.length - 1; index > 0; index--) {
     const swap = Math.floor(Math.random() * (index + 1));
     [order[index], order[swap]] = [order[swap], order[index]];
@@ -427,6 +466,7 @@ function render(focus = false) {
   cancelSlide();
   const set = phaseSet();
   current = set.questions[position];
+  showHistory();
   const manualCheck = correctOption(current) === undefined && current.selfCheck;
   const state = attempts.get(key()) || {};
   $("summary").hidden = true;
@@ -474,7 +514,9 @@ function render(focus = false) {
         return;
       }
       if (attempts.get(key())?.selected !== undefined) return;
-      attempts.set(key(), { selected: index });
+      attempts.set(key(), { selected: index, logged: true });
+      saveEvent(currentHistoryId(),index === correctOption(current));
+      showHistory();
       showChoice(index, true);
       saveProgress();
     });
@@ -513,7 +555,9 @@ function render(focus = false) {
 $("model").addEventListener("toggle", () => {
   if (!current?.selfCheck || correctOption(current) !== undefined || !$("model").open || $("quiz").hidden) return;
   if (attempts.get(key())?.checked) return;
-  attempts.set(key(), { ...attempts.get(key()), checked: true });
+  attempts.set(key(), { ...attempts.get(key()), checked: true, logged: true });
+  saveEvent(currentHistoryId(),null);
+  showHistory();
   saveProgress();
 });
 
@@ -839,7 +883,9 @@ $("back").addEventListener("click", event => {
 $("retry").addEventListener("click", () => {
   if (shuffle) {
     if (attempts.size && !window.confirm("このシャッフルの解答を消して、もう一度始める？")) return;
-    startShuffle({ phases: shuffle.phases, order: shuffleOrder(shuffle.phases) });
+    const order = shuffleOrder(shuffle.phases);
+    if (!order.length) { leaveShuffle(); return; }
+    startShuffle({ phases: shuffle.phases, order });
     return;
   }
   if (phaseSet().questions.some((_, i) => attempts.has(key(i))) &&
@@ -872,7 +918,7 @@ $("open-question-list").addEventListener("click", () => {
     const active = index === position;
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = String(index + 1);
+    button.textContent = String(index + 1) + (questionHistory.solved(currentHistoryId(index)) ? " ○" : "");
     button.title = ["フェーズ " + sourcePhase(index), question.id, question.group].filter(Boolean).join("　");
     button.setAttribute("aria-label", [
       "第" + (index + 1) + "問", shuffle && "フェーズ " + sourcePhase(index),
@@ -906,13 +952,13 @@ const shuffleDialog = $("shuffle-dialog");
 const shuffleForm = $("shuffle-form");
 
 function selectedPhases() {
-  return Array.from(shuffleForm.querySelectorAll("input:checked"), input => Number(input.value));
+  return Array.from(shuffleForm.querySelectorAll("#shuffle-phases input:checked"), input => Number(input.value));
 }
 
 function updateShuffleCount() {
-  const count = selectedPhases().reduce((total, number) => total + subject.phases[number - 1].questions.length, 0);
+  const count = eligibleOrder(selectedPhases()).length;
   $("start-shuffle").disabled = !count;
-  $("start-shuffle").textContent = count ? "始める（" + count + "問）" : "フェーズを選ぶ";
+  $("start-shuffle").textContent = count ? "始める（" + count + "問）" : "該当する問題は0問";
 }
 
 $("open-shuffle").addEventListener("click", () => {
@@ -989,6 +1035,30 @@ async function load() {
   offerQuestImport();
   const saved = restoreProgress();
   savedShuffle = readShuffle();
+  const guestPrefix = storageKey()+':event:';
+  const localEvents = {
+    entries(prefix) { return Object.keys(localStorage).filter(k => k.startsWith(guestPrefix+prefix)).map(k => [k.slice((guestPrefix+prefix).length), JSON.parse(localStorage.getItem(k))]); },
+    mark(key) { return JSON.parse(localStorage.getItem(guestPrefix+key)); },
+    markAt(key,value) { localStorage.setItem(guestPrefix+key,JSON.stringify(value)); }
+  };
+  historyStore = account || localEvents;
+  $("past-questions").onclick = () => questionHistory.openList(id => {
+    const [n,i] = id.split('/').map(Number);
+    const q = subject.phases[n-1]?.questions[i];
+    return q && ('フェーズ '+n+'・問'+(i+1)+'　'+(q.id || q.group || ''));
+  }, id => {
+    if (shuffle) leaveShuffle();
+    const [n,i] = id.split('/').map(Number);
+    start(n,i+1,true);
+  });
+  loadHistory();
+  legacyEvents(attempts,null,'normal');
+  if (savedShuffle) legacyEvents(savedShuffle.attempts,savedShuffle.order,savedShuffle.id || 'shuffle');
+  account?.onChange(() => {
+    loadHistory();
+    if (current) showHistory();
+    if (shuffleDialog.open) updateShuffleCount();
+  });
   const validPhase = number => Number.isInteger(number) && number >= 1 && number <= subject.phases.length;
   const requested = Number(params.get("phase"));
   const initialPhase = validPhase(requested) ? requested : validPhase(saved) ? saved : 1;

@@ -6,20 +6,26 @@ function csProgress(profile) {
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   function stats(bank) {
     const answers = {}, wrong = {}, runPicks = {}, lastStreak = {};
+    const history = new QuestionHistory();
     let streak = 0;
-    for (const [key, pick] of Object.entries(state.baseline)) answers[Number(key.slice(1))]=pick;
+    for (const [key, pick] of Object.entries(state.baseline)) {
+      const id = Number(key.slice(1));
+      answers[id] = pick;
+      if (bank.has(id)) history.add(id, pick === bank.get(id).answer);
+    }
     const attempts=Object.entries(state.attempts).sort(([a,x],[b,y]) => x.at-y.at || a.localeCompare(b));
     for (const [, event] of attempts) {
       const {q,pick,run}=event;
       if (!bank.has(q)) continue;
       const correct = pick===bank.get(q).answer;
+      history.add(q, correct, event.at);
       streak=correct ? streak+1 : 0;
       wrong[q]=correct ? 0 : (wrong[q]||0)+1;
       answers[q]=pick;
       lastStreak[q]=streak;
       if (run) (runPicks[run] ||= {})[q]=pick;
     }
-    return {answers, wrong, streak, runPicks, lastStreak};
+    return {history, answers, wrong, streak, runPicks, lastStreak};
   }
   let latestLocalTime=0;
   const api = {

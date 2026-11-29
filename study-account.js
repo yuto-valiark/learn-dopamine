@@ -6,7 +6,7 @@ const StudyAccount = (() => {
   const site = new URL('.', document.currentScript.src);
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('study-account.css?v=3', site).href;
+  stylesheet.href = new URL('study-account.css?v=history1', site).href;
   document.head.append(stylesheet);
   const endpoint = 'https://learn-dopamine-yuto-default-rtdb.asia-southeast1.firebasedatabase.app/v1/';
   // Keep the existing CS session, cache and cloud paths for returning learners.
@@ -314,6 +314,9 @@ const StudyAccount = (() => {
         state[group][id] = value;
         persist();
       },
+      entries(prefix) {
+        return Object.entries(state.marks).filter(([key]) => key.startsWith(prefix)).map(([key,value]) => [key.slice(prefix.length),value]);
+      },
       mark(key) { return state.marks[key] ?? null; },
       markAt(key, value) { state.marks[key] = value; persist(); },
       onChange() {}, // One document owns the guest state until navigation.
@@ -333,3 +336,74 @@ const StudyAccount = (() => {
   ready();
   return {ready, practiceProfile, requireProfile: practiceProfile, offerImport};
 })();
+
+// Event sources keep their original IDs so retries, imports and sync do not
+// manufacture extra attempts. A null outcome is a self-check or an unknown.
+class QuestionHistory {
+  constructor() { this.questions = new Map(); }
+  add(id, result, at = 0, unknown = 0) {
+    let row = this.questions.get(id);
+    if (!row) {
+      row = { events: [], correct: 0, graded: 0, unknown: 0 };
+      this.questions.set(id, row);
+    }
+    row.events.push({result, at});
+    row.unknown += unknown;
+    if (typeof result === 'boolean') {
+      row.graded++;
+      if (result) row.correct++;
+    }
+  }
+  solved(id) { return Boolean(this.questions.get(id)?.correct); }
+  label(id, answered = false) {
+    const row = this.questions.get(id);
+    if (!row) return '初挑戦';
+    const total = row.events.length + row.unknown;
+    const rate = row.graded ? '正答率 ' + Math.round(100 * row.correct / row.graded) + '%（' + row.correct + '/' + row.graded + '）' : '採点なし';
+    return [row.correct ? '✓ 正解済み' : '', answered ? total + '回解答' : '次は' + (total + 1) + '回目', rate, row.unknown ? '旧履歴' + row.unknown + '回は正誤不明' : ''].filter(Boolean).join(' · ');
+  }
+  openList(titleFor, openQuestion) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'study-history-dialog';
+    dialog.setAttribute('aria-label','学習履歴');
+    const close = document.createElement('button');
+    close.textContent = '閉じる';
+    close.onclick = () => dialog.close();
+    const heading = document.createElement('h2');
+    heading.textContent = '学習履歴';
+    dialog.append(close, heading);
+    const latest = row => row.events.reduce((max,e) => Math.max(max,e.at),0);
+    const rows = [...this.questions].filter(([id]) => titleFor(id)).sort(([,a],[,b]) => latest(b)-latest(a));
+    if (!rows.length) dialog.append('まだ解いた問題はありません。');
+    for (const [id] of rows) {
+      const section = document.createElement('section');
+      const button = document.createElement('button');
+      button.textContent = titleFor(id);
+      button.onclick = () => { dialog.close(); openQuestion(id); };
+      const detail = document.createElement('div');
+      this.show(detail,id,true);
+      section.append(button,detail);
+      dialog.append(section);
+    }
+    document.body.append(dialog);
+    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    dialog.showModal();
+  }
+  show(node, id, answered = false) {
+    const row = this.questions.get(id);
+    const label = this.label(id, answered);
+    if (!row) { node.textContent = label; return; }
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = label + '　履歴';
+    const list = document.createElement('ol');
+    for (const event of [...row.events].sort((a,b) => b.at - a.at)) {
+      const li = document.createElement('li');
+      const when = event.at ? new Date(event.at).toLocaleString('ja-JP') : '以前の記録';
+      li.textContent = when + '　' + (event.result === null ? '自己確認' : event.result ? '正解' : '不正解');
+      list.append(li);
+    }
+    details.append(summary,list);
+    node.replaceChildren(details);
+  }
+}

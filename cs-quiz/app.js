@@ -136,7 +136,7 @@ function misses(pool, picks) {
   return pool.filter(q => Object.hasOwn(picks, q.id) && picks[q.id] !== q.answer);
 }
 
-function beginRound(pool, shuffled, wrongOnly) {
+function beginRound(pool, shuffled, wrongOnly, skipSolved = false) {
   questions = pool.slice();
   if (shuffled) {
     // Fisher–Yates, the same question-order shuffle as Study Quest.
@@ -145,20 +145,20 @@ function beginRound(pool, shuffled, wrongOnly) {
       [questions[i], questions[j]] = [questions[j], questions[i]];
     }
   }
-  round = shuffled || wrongOnly
-    ? {key: newRunId(), shuffled, wrongOnly, order: questions.map(q => q.id), presented: {}, picks: Object.create(null)}
+  round = shuffled || wrongOnly || skipSolved
+    ? {key: newRunId(), skipSolved, shuffled, wrongOnly, order: questions.map(q => q.id), presented: {}, picks: Object.create(null)}
     : null;
   retryingId = null;
 }
 
 function restoreRound(saved) {
-  if (!saved || (!saved.shuffled && !saved.wrongOnly) || !Array.isArray(saved.order)) return;
+  if (!saved || (!saved.shuffled && !saved.wrongOnly && !saved.skipSolved) || !Array.isArray(saved.order)) return;
   const byId = new Map(questions.map(q => [q.id, q]));
   const order = saved.order;
   if (!order.length || new Set(order).size !== order.length || !order.every(id => byId.has(id))) return;
   // Keep the original review list, including questions corrected during this round.
   questions = order.map(id => byId.get(id));
-  round = {key: saved.key || newRunId(), shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, presented: saved.presented || {}, picks: validAnswers(saved.picks, questions)};
+  round = {skipSolved: !!saved.skipSolved, key: saved.key || newRunId(), shuffled: !!saved.shuffled, wrongOnly: !!saved.wrongOnly, order, presented: saved.presented || {}, picks: validAnswers(saved.picks, questions)};
 }
 
 function countAnswered() {
@@ -330,6 +330,7 @@ function renderChoices(q) {
   const picks = attempts();
   const answered = Object.hasOwn(picks, q.id);
   const picked = picks[q.id];
+  metrics.history.show(el('question-history'), q.id, answered);
   const nodes = q.choices.map((choice, i) => {
     const button = make('button');
     button.type = 'button';
@@ -414,7 +415,7 @@ function display(index, focus = true, method = 'pushState') {
   current = index;
   const q = questions[index];
   el('shuffle-round').disabled = false;
-  if (round?.shuffled && !round.wrongOnly) round.presented[q.id] = true;
+  if (round?.shuffled && !round.wrongOnly && !round.skipSolved) round.presented[q.id] = true;
   profile.visit(q.id);
   writeRoute(method);
   document.title = '問' + q.id + ' ' + q.title + ' | CS基礎 4択';
@@ -423,7 +424,7 @@ function display(index, focus = true, method = 'pushState') {
   const label = [scope.set && bank.sets[scope.set].label, subjectNames.join('・') || '全科目', bands.join('・') || '全優先度', scope.exam && '過去問・授業演習・模試'].filter(Boolean).join(' ／ ');
   el('scope-label').textContent = label;
   el('scope-label').title = label;
-  const mode = [round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
+  const mode = [round?.skipSolved && '正解済みを除く', round?.wrongOnly && '間違い復習', round?.shuffled && 'シャッフル'].filter(Boolean).join('・');
   el('position').textContent = (mode ? mode + '　' : '') + (index + 1) + ' / ' + questions.length + ' 問　 ·　問' + q.id;
   el('priority').textContent = '就活 ' + priorities[q.priority];
   el('topic').textContent = q.subjects.map(tag => bank.subjects[tag]).join('・') + '　／　' + q.title;
@@ -461,7 +462,7 @@ function openList() {
     const item = make('li');
     const button = make('a', String(q.id));
     button.href = questionUrl(q.id).href;
-    const mark = !Object.hasOwn(picks, q.id) ? '' : (picks[q.id] === q.answer ? '○' : '×');
+    const mark = !Object.hasOwn(picks, q.id) ? (metrics.history.solved(q.id) ? '✓' : '') : (picks[q.id] === q.answer ? '○' : '×');
     if (mark) button.append(make('span', mark));
     button.setAttribute('aria-label', '問' + q.id + ' ' + q.title + (mark ? ' ' + mark : ' 未回答'));
     if (index === current) button.setAttribute('aria-current', 'true');
@@ -475,7 +476,7 @@ function openList() {
     return item;
   });
   el('items').replaceChildren(...items);
-  el('list-count').textContent = questions.length + '問　○ 正解　× 不正解';
+  el('list-count').textContent = questions.length + '問　✓ 過去に正解　○ 正解　× 不正解';
   el('list').showModal();
   el('items').querySelector('[aria-current]')?.scrollIntoView({block: 'nearest'});
 }
@@ -528,8 +529,9 @@ function restoreLocation() {
     profile.markAt('predict', predictFirst);
     const wrong = params.has('wrong');
     const shuffle = params.has('shuffle');
-    const pool = matches(scope);
-    beginRound(wrong ? misses(pool, answers) : shuffle ? pool.filter(q => !profile.seen(q.id)) : pool, shuffle, wrong);
+    const skipSolved = params.has('skipSolved');
+    const pool = matches(scope).filter(q => !skipSolved || !metrics.history.solved(q.id));
+    beginRound(wrong ? misses(pool, answers) : shuffle && !skipSolved ? pool.filter(q => !profile.seen(q.id)) : pool, shuffle, wrong, skipSolved);
     checkpoint = {};
   }
   el('status').hidden = Boolean(questions.length);
@@ -548,7 +550,7 @@ function restoreLocation() {
 }
 
 function nextQuestion() {
-  if (round?.shuffled && !round.wrongOnly) {
+  if (round?.shuffled && !round.wrongOnly && !round.skipSolved) {
     // Another round may have shown a pending question since this order was drawn.
     questions = questions.filter((q, i) => i <= current || round.presented[q.id] || !profile.seen(q.id));
     round.order = questions.map(q => q.id);
@@ -575,13 +577,14 @@ async function start() {
   el('shuffle-round').onclick = () => {
     refreshAnswers();
     const wrong = !!round?.wrongOnly;
-    const pool = wrong ? misses(matches(scope), answers) : matches(scope).filter(q => !profile.seen(q.id));
+    const eligible = matches(scope).filter(q => !round?.skipSolved || !metrics.history.solved(q.id));
+    const pool = wrong ? misses(eligible, answers) : eligible.filter(q => round?.skipSolved || !profile.seen(q.id));
     if (!pool.length) {
       el('status').hidden = false;
       el('status').textContent = wrong ? 'この範囲の復習は完了しました。' : 'この範囲の未出題の問題は0問です。';
       return;
     }
-    beginRound(pool, true, wrong);
+    beginRound(pool, true, wrong, !!round?.skipSolved);
     el('status').hidden = true;
     display(0);
   };
