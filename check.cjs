@@ -5,12 +5,19 @@ const p=await b.newPage({reducedMotion:'reduce'});await p.goto('http://127.0.0.1
 for(const w of [390,1280]){
 await p.setViewportSize({width:w,height:w===390?844:800});const rows=await p.evaluate(async w=>{const rows=[];let pictures=[];const order=questions.map((q,i)=>i).sort((a,b)=>((a*709)%1889)-((b*709)%1889));
 for(const i of order){const q=questions[i];display(i,false,'replaceState');const box=e=>e.getBoundingClientRect(), panel=el('quiz').querySelector('.question-panel');const img=el('figure');if(q.figure&&box(img).width)await img.decode();const choice=el('options');const stem=el('question');const material=el('problem-material');
-rows.push({n:numbering.numberOf(q.id),id:q.id,title:q.title,stem:stem.innerText,material:material.innerText,heights:[stem,material,panel,choice].map(e=>Math.round(box(e).height)),width:document.documentElement.scrollWidth,optionTop:Math.round(box(choice).top),over:[...panel.querySelectorAll('pre,table,h2'),...choice.children].filter(e=>box(e).width&&e.scrollWidth>e.clientWidth+2).map(e=>e.tagName),details:[...material.querySelectorAll('details')].map(e=>e.querySelector('summary').textContent),choices:[...choice.children].map(e=>e.innerText),fig:!!q.figure});
+rows.push({n:numbering.numberOf(q.id),id:q.id,title:q.title,stem:stem.innerText,material:material.innerText,heights:[stem,material,panel,choice].map(e=>Math.round(box(e).height)),width:document.documentElement.scrollWidth,optionTop:Math.round(box(choice).top),over:[...panel.querySelectorAll('pre,table,h2'),...choice.children].filter(e=>box(e).width&&e.scrollWidth>e.clientWidth+2).map(e=>e.tagName),details:[...material.querySelectorAll('details')].map(e=>e.querySelector('summary').textContent),choices:[...choice.children].map(e=>e.innerText),visibleFigure:!!box(img).width,evidence:el("mobile-evidence").innerText,visibleEvidence:!!box(el("mobile-evidence")).width,fig:!!q.figure});
 if(w===390&&q.scene){let modes=[];for(const review of [false,true]){const host=el(review?'scene-review':'scene-start');if(review)renderScene(host,q,true);const slider=host.querySelector('input'),frames=[];if(!slider){modes.push([]);continue;}for(let t=0;t<=+slider.max;t+=.5){slider.value=t;slider.dispatchEvent(new Event('input'));frames.push({t,svg:host.querySelector('svg').outerHTML,cap:host.querySelector('p').textContent});}modes.push(frames);}pictures.push({n:numbering.numberOf(q.id),modes});}
 }return {rows,pictures}},w);
 fs.writeFileSync('/tmp/quiz-deep/cards'+w+'.json',JSON.stringify(rows.rows));if(w===390)fs.writeFileSync('/tmp/quiz-deep/scenes.json',JSON.stringify(rows.pictures));console.log(w,rows.rows.length,rows.pictures.length);
 }
 const scenes=JSON.parse(fs.readFileSync('/tmp/quiz-deep/scenes.json')).sort((a,b)=>a.n-b.n);
+for(const w of [390,1280]){
+await p.setViewportSize({width:w,height:w===390?844:800});
+for(const n of [197,638,640,1341]){
+await p.goto('http://127.0.0.1:8874/cs-quiz/practice/?question='+n);await p.locator('#options button').first().waitFor();
+await p.screenshot({path:'/tmp/quiz-deep/q'+n+'-'+w+'.png'});
+if(n===1341){const d=p.locator('#problem-material details');await d.locator('summary').click();if(!(await d.locator('pre').innerText()).includes('import heapq'))throw Error('missing full source');}
+}}
 const playback=await p.evaluate(()=>{
  const result=[];let time=0, key=0;const queue=new Map();
  const original=[window.requestAnimationFrame,window.cancelAnimationFrame];
