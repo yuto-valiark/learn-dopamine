@@ -330,8 +330,10 @@ function renderChatHelp(q, picked) {
 
 function renderScene(panel, q, review) {
   panel.replaceChildren();
-  panel.hidden = !q.scene;
-  if (!q.scene) return;
+  // These calculation cards already give every operand in one short sentence.
+  const reviewOnly = [616, 633, 634, 675, 676, 677, 678, 679, 680];
+  panel.hidden = !q.scene || (!review && reviewOnly.includes(q.id));
+  if (panel.hidden) return;
   const heading = make('strong', review ? '動きで答え合わせ' : '問題の場面');
   const diagram = make('div');
   panel.append(heading, diagram);
@@ -427,6 +429,21 @@ function mobileEvidence(q) {
   }
 }
 
+function codeMaterial(code, prompt) {
+  const lines = code.trimEnd().split('\n');
+  const full = make('pre', code.trimEnd());
+  if (lines.length < 15) return full;
+  const mutation = prompt.match(/次のコードの `([^`]+)` を/);
+  const target = lines.findIndex(line => line.includes('【空欄】') || (mutation && line.trim() === mutation[1]));
+  if (target < 0) return full;
+  const section = make('div');
+  section.append(make('pre', lines.slice(Math.max(0, target - 4), target + 5).join('\n')));
+  const details = make('details');
+  details.append(make('summary', 'コード全体（' + lines.length + '行）'), full);
+  section.append(details);
+  return section;
+}
+
 function display(index, focus = true, method = 'pushState') {
   current = index;
   const q = questions[index];
@@ -460,7 +477,8 @@ function display(index, focus = true, method = 'pushState') {
   if (taskIndex >= 0) heading.append(rich(task));
   const prompt = taskIndex >= 0 ? q.prompt.replace(task, '').trim() : q.prompt;
   for (const [i, part] of prompt.split(/^```[^\n]*\n?/m).entries()) {
-    if (i % 2) destination.append(make('pre', part.trimEnd()));
+    if (i % 2) destination.append(taskIndex >= 0 ? codeMaterial(part, q.prompt) : make('pre', part.trimEnd()));
+    else if (taskIndex >= 0) paragraphs(destination, part.trim());
     else destination.append(rich(part));
   }
   material.hidden = taskIndex < 0;

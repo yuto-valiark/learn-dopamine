@@ -80,7 +80,7 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
   }
   function fpga(frame,f){
     const first=id===636?-80:0, last=id===637?160:80, X=t=>65+(t-first)/(last-first)*420;
-    const stops=id===636?[-80,0,80,80]:id===637?[0,40,80,160]:[0,5,80,80];
+    const stops=id===636?[-80,0,0,80]:id===637?[0,40,80,160]:[0,5,40,80];
     const now=frame===0?stops[0]:stops[frame-1]+(stops[frame]-stops[frame-1])*f;
     const ticks=id===636?[-80,0,80]:id===637?[0,40,80,160]:[0,5,80];
     text(275,24,'受信側のクロック数',15);
@@ -89,14 +89,14 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
       text(60,60,'送信線',13,cyan);text(47,82,'1',13);text(47,124,'0',13);
       line(X(0),80,X(Math.min(5,now)),80,cyan,4);
       if(now>=5){line(X(5),80,X(5),120,cyan,4);line(X(5),120,X(now),120,cyan,4);}
-      if(frame===3){line(X(5),80,X(80),80,gold,2,'6 4');dot(X(40),80,gold);text(263,168,'破線：1を80クロック保持した場合',13,gold);}
+      if(frame===3){line(X(5),80,X(now),80,gold,2,'6 4');dot(X(40),80,gold);text(303,168,'破線：1を80クロック保持した場合',13,gold);}
     }else{
       const intervals=id===636?[[-80,0,'START'],[0,80,'第1ビット']]:[[0,80,'第1ビット'],[80,160,'第2ビット']];
       for(const [a,b,label] of intervals){rect(X(a),92,X(b)-X(a)-2,48,panel);text((X(a)+X(b))/2,122,label,16);}
       rect(X(first),145,Math.max(0,X(now)-X(first)),5,cyan);
       if(id===637&&frame>=1){dot(X(40),116);text(X(40),78,'1回目の読取',13,cyan);}
     }
-    if(frame===3){const t=id===637?120:40;line(X(t),40,X(t),186,gold,3);dot(X(t),id===638?120:111,cyan);text(X(t),229,'読取 t='+t,15,gold);}
+    if(frame===3 && (id===638 || now >= (id===637?120:40))){const t=id===637?120:40;line(X(t),40,X(t),186,gold,3);dot(X(t),id===638?120:111,cyan);text(X(t),229,'読取 t='+t,15,gold);}
     else dot(X(now),id===638?(now<5?80:120):148);
   }
   function wave(frame,f){
@@ -144,8 +144,11 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
       for(let k=0;k<=240;k++)points.push([X(k/240),Y(Math.cos(2*Math.PI*hz*k/240))]);
       path(points,color,hz===1?3:1.5);
     }
-    const limit=frame===0?1:frame===1?Math.max(1,Math.ceil(rate*f)):rate;
+    const limit=frame===0?(id===662?8:1):frame===1?Math.max(1,Math.ceil(rate*f)):rate;
     for(let k=0;k<limit;k++){const x=X(k/rate),y=Y(Math.cos(2*Math.PI*k/rate));line(x,173,x,y,muted,1,'2 4');dot(x,y,'#fff',3.5);text(x,192,k,11);}
+    if(id===660 && frame===2){
+      line(X(0),48,X(1/8),48,gold,3);text(X(1/16),39,'1/8秒',14,gold);
+    }
     text(264,218,'標本番号（左端が0秒、右端が1秒）',13,muted);
     text(260,32,id===661?(frame===2?'水色 1Hz ／ 橙 7Hz':'水色 1Hz　同じ標本時刻で比較'):'1秒間の波と標本点',15);
   }
@@ -230,6 +233,36 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
     text(260,222,frame===0?'ユーザーIDで行を対応させる':frame===1?'Aの結果　(A,①)　(A,②)':id===664?'Bも残す　(B,NULL) を追加':'Bは相手がなく、結果に追加しない',15);
   }
 
+  function temperature(frame){
+    const measured=id===678?19:id===679?(frame===0?19:21):20;
+    const x=t=>88+(t-18)*74;
+    for(let t=18;t<=23;t++){line(x(t),105,x(t),116);text(x(t),139,t+'℃',14,muted);}
+    line(x(18),105,x(23),105,muted);
+    line(x(22),62,x(22),107,cyan,3);text(x(22),50,id===680?'目標・室温':'目標',15,cyan);
+    if(id===679||frame>0){
+      line(x(measured),83,x(22),83,gold,3);dot(x(measured),105,gold);
+      text(x(measured),162,'測定',14,gold);
+      if(frame===2)text(260,206,id===678?'偏差　22 − 19 ＝ 3℃':id===679?'出力　6 → 2':'出力　2 × (22 − 20) ＝ 4',18);
+    }
+  }
+  function servers(frame){
+    if(id===609){
+      for(const [i,name] of ['旧A','旧B','新C'].entries()){
+        const x=100+i*160, ready=i<2;
+        if(frame===2&&ready)line(260,64,x,136,cyan,3);
+        rect(x-50,138,100,57,ready?'#28615d':panel);text(x,162,name,17);
+        text(x,184,frame===0?(ready?'稼働中':'起動中'):ready?'Ready':'未Ready',14);
+      }
+      rect(192,30,136,36,panel);text(260,54,'負荷分散器',16);
+    }else{
+      const count=[3,3,2,1,0][frame];
+      rect(145,75,235,94,panel);text(262,99,'サーバー A',16);
+      if(!frame)line(46,122,140,122,cyan,3);
+      else {line(125,104,125,140,red,4);text(75,90,'受付停止',14,red);}
+      for(let j=0;j<count;j++)dot(202+j*61,136,gold,12);
+      text(260,201,count?'処理中の要求　'+count+'件':'全件完了',16);
+    }
+  }
   function quantities(frame,f){
     if(id===595){const t=frame===0?0:frame===1?20*f:20+40*f; const x=60+t*6.5;
       text(260,46,'キャッシュの有効期間',17);rect(60,97,390,30,panel);rect(x,97,Math.max(0,450-x),30,'#337a77');dot(x,112);
@@ -346,10 +379,10 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
     const layouts={594:[[260,46],[142,109],[380,109],[95,191],[425,191]],
       599:[[76,67],[76,179],[255,120],[434,120]],643:[[65,125],[247,65],[247,175],[443,125]],
       644:[[85,123],[402,76],[252,175]],649:[[260,58],[145,165],[375,165]],
-      653:[[252,55],[90,148],[252,148]],681:[[65,120],[222,120],[411,65],[411,177]]};
+      653:[[252,55],[90,148],[252,148]],665:[[260,56],[130,155],[385,155]],681:[[65,120],[222,120],[411,65],[411,177]]};
     const pts=layouts[id]||templates[n];const ops=scene.steps;
     const active=frame?ops[frame-1].paths:[];
-    const links={591:['01','12','13','24'],592:['01','12'],594:['01','02','13','24'],599:['02','12','23'],643:['01','02','13','23'],644:['01','02','21'],649:['01','02'],681:['01','12','13'],682:['01','12']};
+    const links={591:['01','12','13','24'],592:['01','12'],594:['01','02','13','24'],599:['02','12','23'],643:['01','02','13','23'],644:['01','02','21'],649:['01','02'],665:['01','02','12'],681:['01','12','13'],682:['01','12']};
     // Wait dependencies, protocol messages and tree edges appear only when they exist.
     const done=ops.slice(0,frame).flatMap(s=>s.paths);
     const edges=new Set([...(links[id]||[]),...done].filter(p=>p[0]!==p[1]).map(p=>p.split('').sort().join('')));
@@ -371,11 +404,12 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
     for(const pair of active){const [a,b]=pair.split('').map(Number);
       const [ax,ay]=pts[a],[bx,by]=pts[b];
       if(a===b){mark('circle',{cx:ax,cy:ay,r:25+3*f,fill:'none',stroke:gold,'stroke-width':2});continue;}
-      const x=ax+(bx-ax)*f,y=ay+(by-ay)*f-12*Math.sin(f*Math.PI);
+      const travel=f*(1-Math.min(.38,39/Math.hypot(bx-ax,by-ay)));
+      const x=ax+(bx-ax)*travel,y=ay+(by-ay)*travel-12*Math.sin(f*Math.PI);
       const angle=Math.atan2(by-ay,bx-ax);
       if(id>=603&&id<=605){const methods={603:['GET','topic_id=7','SELECT'],604:['POST','redirect'],605:['POST','303','GET','GET']};
         text(x,Math.max(22,y-17),methods[id][frame-1],13,gold);}
-      if(id===614||id===643||id===644||id===649||id===653||id===665){
+      if([615,617,657,658,659].includes(id)||id===614||id===643||id===644||id===649||id===653||id===665){
         line(ax,ay,x,y,gold,3);mark('polygon',{points:[[0,0],[-9,-4],[-9,4]].map(([u,v])=>[x+u*Math.cos(angle)-v*Math.sin(angle),y+u*Math.sin(angle)+v*Math.cos(angle)].join(',')).join(' '),fill:gold});
       }else{rect(x-9,y-7,18,14,gold,2);path([[x-8,y-6],[x,y],[x+8,y-6]],'#664722',1.5);}
     }
@@ -389,6 +423,8 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
         text((x+u)/2,(y+v)/2-7,w,13,cyan);
       }}
     }
+    if((id===657||id===658)&&frame>=2)text(260,212,id===657?'通過不可（x なし）':'通過可（x あり）　一覧取得不可（r なし）',15,id===657?red:cyan);
+    if(id===659&&frame===2)text(260,212,'ログイン中の A ≠ 注文の所有者 B',16,red);
     if(id===614&&frame>=2){
       for(const [idx,offset,label] of [[2,-34,'Yを待つ →'],[3,37,'← Xを待つ']]){
         if(frame<idx)continue;
@@ -431,6 +467,8 @@ window.drawStudyScene = function drawStudyScene(host, q, review, selectedId = q.
     else if(id>=618&&id<=620)cache(frame);
     else if(id===651||id===652)dp(frame);
     else if(id===663||id===664)join(frame);
+    else if(id===609||id===610)servers(frame);
+    else if(id>=678&&id<=680)temperature(frame);
     else if(snapshot)history(frame,frac);
     else if(id>=636&&id<=638)fpga(frame,frac);
     else if(id>=639&&id<=641)grid(frame,frac);

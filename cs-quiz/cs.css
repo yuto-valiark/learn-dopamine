@@ -371,3 +371,6 @@
 .scene-controls input {width:6.5rem;flex:1 1 5rem;accent-color:#81d9db}
 
 .scene-controls button[aria-pressed="true"] { background: #275a57; border-color: #80ddd5; }
+
+#problem-material p { margin: .45rem 0; }
+#problem-material details { margin: .35rem 0 .75rem; }
