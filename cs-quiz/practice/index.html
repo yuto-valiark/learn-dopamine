@@ -8,13 +8,13 @@
   <base href="../">
   <link rel="stylesheet" href="../study-quest/english/style.css">
   <link rel="stylesheet" href="../study-quest/quest.css">
-  <link rel="stylesheet" href="cs.css?v=review4">
+  <link rel="stylesheet" href="cs.css?v=premises1">
   <script defer src="../study-account.js?v=history-header2"></script>
   <script defer src="../study-flow.js?v=1"></script>
   <script defer src="profile.js?v=numbering1"></script>
   <script defer src="scene-models.js?v=review4"></script>
   <script defer src="scene-player.js?v=review4"></script>
-  <script src="app.js?v=review4" defer></script>
+  <script src="app.js?v=premises1" defer></script>
 </head>
 <body class="practice-page cs-page">
   <main>
@@ -43,10 +43,10 @@
           <div id="problem-material" hidden></div>
           <div id="scene-start" hidden></div>
           <div id="mobile-evidence" hidden></div>
-          <button id="figure-open" class="figure-preview" type="button" aria-label="問題の図を拡大" aria-haspopup="dialog">
+          <button id="figure-open" class="figure-preview" type="button" aria-label="問題の図を拡大" aria-describedby="figure-description" aria-haspopup="dialog">
             <img id="figure" class="problem-image" alt="">
           </button>
-          <details id="text-figure"><summary>図を文字で読む</summary><pre id="evidence"></pre></details>
+          <span hidden id="figure-description"></span>
         </div>
         <div class="response-panel">
           <h3 class="choices-heading" id="choices-heading" tabindex="-1">選択肢</h3>
