@@ -206,7 +206,6 @@ const StudyAccount = (() => {
     button.title = current ? 'アカウントを開く' : '';
     signIn.hidden = Boolean(current);
     signOut.hidden = !current;
-    dialog.querySelector('#manage-names').hidden = current?.name !== 'yuto';
     identity.textContent = current?.name || 'ログイン';
     button.disabled = restoring;
   }
@@ -257,13 +256,6 @@ const StudyAccount = (() => {
         <input id="profile-name" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="go">
         <button type="submit">ログイン</button></form>
       <button type="button" id="account-import" hidden>この端末の履歴を引き継ぐ</button>
-      <details id="manage-names" hidden><summary>ログイン名の管理</summary>
-        <form id="manage-name-form">
-          <label>管理キー<input type="password" name="adminKey" required autocomplete="off"></label>
-          <label>対象の名前<input name="member" required maxlength="40" autocapitalize="none" spellcheck="false"></label>
-          <button type="submit" value="add">追加</button>
-          <button type="submit" value="remove">ログイン許可を削除</button>
-        </form></details>
       <button type="button" id="account-signout" hidden>ログアウト</button>
       <p id="profile-error" role="status"></p>`;
     document.body.append(dialog);
@@ -285,36 +277,7 @@ const StudyAccount = (() => {
       button.setAttribute('aria-expanded', 'false');
       button.focus({preventScroll:true});
     });
-    const manager = dialog.querySelector('#manage-name-form');
-    const secret = manager.elements.adminKey;
-    if (pageName === 'yuto') secret.value = sessionStorage.getItem('study.admin.key') || '';
-    manager.onsubmit = async event => {
-      event.preventDefault();
-      if (current?.name !== 'yuto' || manager.dataset.busy) return;
-      const member = manager.elements.member.value.trim().toLowerCase();
-      if (!member || member === 'yuto') {
-        error.textContent = '対象にする別の名前を入力してください。';
-        return;
-      }
-      const grant = event.submitter?.value === 'add';
-      if (!grant && !confirm(member + ' のログイン許可を削除しますか？ 学習履歴は残ります。')) return;
-      manager.dataset.busy = '1';
-      try {
-        const slot = secret.value.trim();
-        if (!/^[a-f0-9]{64}$/.test(slot)) throw Error('key');
-        const url = new URL('../loginNames/' + slot + '/' + await idFor(member) + '.json', endpoint);
-        const response = await fetch(url, {method:'PUT', body:JSON.stringify(grant), signal:AbortSignal.timeout(10000)});
-        if ([401,403].includes(response.status)) throw Error('key');
-        if (!response.ok) throw Error('network');
-        sessionStorage.setItem('study.admin.key', slot);
-        error.textContent = member + (grant ? ' のログインを許可しました。' : ' のログイン許可を削除しました。');
-        manager.elements.member.value = '';
-      } catch (err) {
-        error.textContent = err.message === 'key' ? '管理キーを確認してください。' : '変更できませんでした。接続を確認してください。';
-      } finally { delete manager.dataset.busy; }
-    };
     signOut.onclick = () => {
-      sessionStorage.removeItem('study.admin.key');
       localStorage.removeItem(sessionKey);
       location.replace(appHome());
     };
