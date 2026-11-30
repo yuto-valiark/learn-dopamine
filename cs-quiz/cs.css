@@ -124,7 +124,7 @@
 .cs-page .practice-title { display: block; }
 .cs-page .practice-title::before { content: none; }
 .cs-page .practice-title h1 { font-size: 1.08rem; letter-spacing: -.045em; }
-#scope-label, #progress-label, #topic, #text-figure { color: var(--muted); font-size: .87rem; }
+#scope-label, #progress-label, #topic { color: var(--muted); font-size: .87rem; }
 #scope-label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-page .quiz-back, .cs-page button, #items a { border-radius: .7rem; box-shadow: none; }
 .cs-page .quiz-back { padding: 0 .7rem; background: #ffffffb3; font-weight: 580; }
@@ -152,8 +152,6 @@
 .cs-page .figure-preview { border: 1px solid #ddd; border-radius: .65rem; margin: .85rem auto .25rem; }
 .neutral-figure { filter: grayscale(1); }
 .cs-page .zoom-label { background: #ffffffed; color: #333; border-top: 1px solid #e3e3e3; font-size: .8rem; }
-.cs-page #text-figure > summary { min-height: 44px; padding-block: .65rem; }
-#evidence { margin: 0; padding: .75rem; background: #f2f2f2; border-radius: .55rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .choices-heading { margin: 0 0 .85rem; font-size: 1rem; letter-spacing: -.025em; }
 .cs-page .answers { gap: .5rem; }
 .cs-page .answers button { border-radius: .6rem; padding: .7rem .85rem; min-height: 3.25rem; border: 1px solid #d8d8d8; box-shadow: none; line-height: 1.55; font-size: 1rem; }
@@ -261,7 +259,6 @@
 #mobile-evidence p { margin-block: .5rem; }
 #mobile-evidence .transmission :is(strong,span) { display: block; }
 #mobile-evidence .transmission strong { font-size: .87rem; }
-#mobile-evidence:not([hidden]) ~ #text-figure { display: none; }
 .cs-page #mobile-evidence:not([hidden]) + .figure-preview { display: none; }
 #mobile-evidence:not([hidden]) + .figure-preview img { display: none; }
 #mobile-evidence:not([hidden]) + .figure-preview .zoom-label { border: 0; }

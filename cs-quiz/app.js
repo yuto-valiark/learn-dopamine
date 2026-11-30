@@ -485,14 +485,12 @@ function display(index, focus = true, method = 'pushState') {
   heading.style.whiteSpace = q.subjects.includes('algotap') ? 'pre-wrap' : '';
   renderScene(el('scene-start'), q, false);
   el('figure-open').hidden = !q.figure;
-  el('text-figure').hidden = !q.figure;
   mobileEvidence(q);
   el('figure').classList.toggle('neutral-figure', ['table', 'record', 'terminal', 'exchange', 'sequence'].includes(q.figureKind));
   if (q.figure) el('figure').src = q.figure;
   else el('figure').removeAttribute('src');
   el('figure').alt = q.alt;
-  el('evidence').textContent = q.evidence;
-  el('text-figure').open = false;
+  el('figure-description').textContent = q.figure ? (q.evidence || q.alt) : '';
   el('stage').scrollTop = 0;
   el('summary').hidden = true;
   el('quiz').hidden = el('navigation').hidden = false;
