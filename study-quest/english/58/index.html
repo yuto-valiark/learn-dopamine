@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第58章 透明マントの学校説明会｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="58" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>30語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/58.mp3?v=bf9ff1ee2837">
@@ -61,6 +66,62 @@
 <li lang="en">left</li>
 <li lang="en">given</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../57/">前の章</a><a rel="next" href="../59/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../57/">前の章</a><a rel="next" href="../59/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">go by</dt><dd>通りがかる、通りすぎる</dd></div>
+<div><dt lang="en">invisible</dt><dd>見えない</dd></div>
+<div><dt lang="en">cloak</dt><dd>マント</dd></div>
+<div><dt lang="en">magician</dt><dd>手品師</dd></div>
+<div><dt lang="en">reception</dt><dd>受付</dd></div>
+<div><dt lang="en">enlarge</dt><dd>拡大する</dd></div>
+<div><dt lang="en">connected</dt><dd>つないだ、つながった</dd></div>
+<div><dt lang="en">families ← family</dt><dd>家族、家庭</dd></div>
+<div><dt lang="en">helpful</dt><dd>助けになる、役に立つ</dd></div>
+<div><dt lang="en">attach</dt><dd>を、つける、取りつける、はりつける</dd></div>
+<div><dt lang="en">recently</dt><dd>近ごろ、最近、このごろ</dd></div>
+<div><dt lang="en">ah</dt><dd>ああ</dd></div>
+<div><dt lang="en">tablet</dt><dd>タブレット端末</dd></div>
+<div><dt lang="en">translate</dt><dd>を他の言葉で説明する、…を言い換える</dd></div>
+<div><dt lang="en">translator</dt><dd>翻訳者、翻訳家</dd></div>
+<div><dt lang="en">tone</dt><dd>言い方、書き方、口調、語調</dd></div>
+<div><dt lang="en">complex</dt><dd>複雑な</dd></div>
+<div><dt lang="en">pretend</dt><dd>〜のふりをする</dd></div>
+<div><dt lang="en">knowledge</dt><dd>知っていること</dd></div>
+<div><dt lang="en">sightseeing</dt><dd>観光</dd></div>
+<div><dt lang="en">restroom</dt><dd>手洗所</dd></div>
+<div><dt lang="en">successful</dt><dd>成功した、好結果の、上首尾の</dd></div>
+<div><dt lang="en">bit</dt><dd>少し、小さなかけら</dd></div>
+<div><dt lang="en">magic</dt><dd>手品、奇術</dd></div>
+<div><dt lang="en">unnoticed</dt><dd>人目につかない、注目されない、顧みられない</dd></div>
+<div><dt lang="en">awesome</dt><dd>すごい、すばらしい</dd></div>
+<div><dt lang="en">praise</dt><dd>ほめること、賞賛</dd></div>
+<div><dt lang="en">impression</dt><dd>印象、感銘</dd></div>
+<div><dt lang="en">manage</dt><dd>なんとか、する、うまくする、愚かにもする</dd></div>
+<div><dt lang="en">face-to-face</dt><dd>顔を合わせて、直接</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"go by","options":["助けになる、役に立つ","を他の言葉で説明する、…を言い換える","拡大する","通りがかる、通りすぎる"],"correct":3},{"word":"invisible","options":["たいてい、ふだんは","見えない","人目につかない、注目されない、顧みられない","すごい、すばらしい"],"correct":1},{"word":"cloak","options":["ああ","少し、小さなかけら","手品師","マント"],"correct":3},{"word":"magician","options":["ああ","タブレット端末","ほめること、賞賛","手品師"],"correct":3},{"word":"reception","options":["印象、感銘","受付","顔を合わせて、直接","成功した、好結果の、上首尾の"],"correct":1},{"word":"enlarge","options":["を他の言葉で説明する、…を言い換える","通りがかる、通りすぎる","〜のふりをする","拡大する"],"correct":3},{"word":"connected","options":["ああ","つないだ、つながった","知っていること","複雑な"],"correct":1},{"word":"families ← family","options":["を、つける、取りつける、はりつける","翻訳者、翻訳家","つないだ、つながった","家族、家庭"],"correct":3},{"word":"helpful","options":["助けになる、役に立つ","通りがかる、通りすぎる","〜のふりをする","を他の言葉で説明する、…を言い換える"],"correct":0},{"word":"attach","options":["を、つける、取りつける、はりつける","手品、奇術","翻訳者、翻訳家","ほめること、賞賛"],"correct":0},{"word":"recently","options":["観光","近ごろ、最近、このごろ","複雑な","成功した、好結果の、上首尾の"],"correct":1},{"word":"ah","options":["顔を合わせて、直接","ああ","言い方、書き方、口調、語調","ほめること、賞賛"],"correct":1},{"word":"tablet","options":["タブレット端末","なんとか、する、うまくする、愚かにもする","ああ","近ごろ、最近、このごろ"],"correct":0},{"word":"translate","options":["〜のふりをする","を他の言葉で説明する、…を言い換える","拡大する","助けになる、役に立つ"],"correct":1},{"word":"translator","options":["ほめること、賞賛","ああ","少し、小さなかけら","翻訳者、翻訳家"],"correct":3},{"word":"tone","options":["翻訳者、翻訳家","観光","言い方、書き方、口調、語調","家族、家庭"],"correct":2},{"word":"complex","options":["顔を合わせて、直接","複雑な","を、つける、取りつける、はりつける","ほめること、賞賛"],"correct":1},{"word":"pretend","options":["〜のふりをする","拡大する","通りがかる、通りすぎる","を他の言葉で説明する、…を言い換える"],"correct":0},{"word":"knowledge","options":["タブレット端末","マント","を、つける、取りつける、はりつける","知っていること"],"correct":3},{"word":"sightseeing","options":["手品師","マント","翻訳者、翻訳家","観光"],"correct":3},{"word":"restroom","options":["手洗所","手品師","つないだ、つながった","成功した、好結果の、上首尾の"],"correct":0},{"word":"successful","options":["顔を合わせて、直接","つないだ、つながった","マント","成功した、好結果の、上首尾の"],"correct":3},{"word":"bit","options":["少し、小さなかけら","ああ","受付","観光"],"correct":0},{"word":"magic","options":["手品、奇術","タブレット端末","知っていること","受付"],"correct":0},{"word":"unnoticed","options":["人目につかない、注目されない、顧みられない","すごい、すばらしい","もっと遅い","見えない"],"correct":0},{"word":"awesome","options":["見えない","人目につかない、注目されない、顧みられない","劇的な、感動的な、印象的な","すごい、すばらしい"],"correct":3},{"word":"praise","options":["マント","ほめること、賞賛","複雑な","なんとか、する、うまくする、愚かにもする"],"correct":1},{"word":"impression","options":["印象、感銘","を、つける、取りつける、はりつける","言い方、書き方、口調、語調","複雑な"],"correct":0},{"word":"manage","options":["手洗所","家族、家庭","なんとか、する、うまくする、愚かにもする","翻訳者、翻訳家"],"correct":2},{"word":"face-to-face","options":["複雑な","観光","手品師","顔を合わせて、直接"],"correct":3}]</script></main>
 </body>
 </html>

@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第5章 ドアの前のねこ｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="5" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>21語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/05.mp3?v=634de74fb7af">
@@ -58,6 +63,53 @@
 <li lang="en">Can</li>
 <li lang="en">can&#x27;t</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../04/">前の章</a><a rel="next" href="../06/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../04/">前の章</a><a rel="next" href="../06/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">outside</dt><dd>外に</dd></div>
+<div><dt lang="en">jump</dt><dd>跳ぶ</dd></div>
+<div><dt lang="en">move</dt><dd>動く</dd></div>
+<div><dt lang="en">sit</dt><dd>座る</dd></div>
+<div><dt lang="en">come in</dt><dd>中に入る</dd></div>
+<div><dt lang="en">cat</dt><dd>ねこ</dd></div>
+<div><dt lang="en">but</dt><dd>でも</dd></div>
+<div><dt lang="en">wind</dt><dd>風</dd></div>
+<div><dt lang="en">loud</dt><dd>大きな音の</dd></div>
+<div><dt lang="en">hide</dt><dd>かくす、かくれる</dd></div>
+<div><dt lang="en">face</dt><dd>顔</dd></div>
+<div><dt lang="en">hold</dt><dd>持つ、押さえる</dd></div>
+<div><dt lang="en">handle</dt><dd>取っ手</dd></div>
+<div><dt lang="en">down</dt><dd>下へ</dd></div>
+<div><dt lang="en">again</dt><dd>もう一度</dd></div>
+<div><dt lang="en">here</dt><dd>ここに</dd></div>
+<div><dt lang="en">not</dt><dd>〜ない</dd></div>
+<div><dt lang="en">paw</dt><dd>動物の足、前足</dd></div>
+<div><dt lang="en">can&#x27;t</dt><dd>cannot の短い形。〜できない</dd></div>
+<div><dt lang="en">sit down</dt><dd>座る</dd></div>
+<div><dt lang="en">hold ... still</dt><dd>〜を動かないように押さえる</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"outside","options":["もう一度","外に","動物の足、前足","でも"],"correct":1},{"word":"jump","options":["座る","跳ぶ","〜を動かないように押さえる","動く"],"correct":1},{"word":"move","options":["持つ、押さえる","かくす、かくれる","動く","座る"],"correct":2},{"word":"sit","options":["かくす、かくれる","座る","中に入る","持つ、押さえる"],"correct":1},{"word":"come in","options":["座る","中に入る","跳ぶ","〜を動かないように押さえる"],"correct":1},{"word":"cat","options":["大きな音の","動物の足、前足","ねこ","風"],"correct":2},{"word":"but","options":["取っ手","ここに","外に","でも"],"correct":3},{"word":"wind","options":["ねこ","風","顔","下へ"],"correct":1},{"word":"loud","options":["動物の足、前足","大きな音の","ここに","外に"],"correct":1},{"word":"hide","options":["かくす、かくれる","座る","動く","持つ、押さえる"],"correct":0},{"word":"face","options":["動物の足、前足","風","顔","取っ手"],"correct":2},{"word":"hold","options":["持つ、押さえる","中に入る","動く","座る"],"correct":0},{"word":"handle","options":["取っ手","ここに","大きな音の","ねこ"],"correct":0},{"word":"down","options":["下へ","ここに","もう一度","大きな音の"],"correct":0},{"word":"again","options":["もう一度","ねこ","外に","取っ手"],"correct":0},{"word":"here","options":["外に","もう一度","風","ここに"],"correct":3},{"word":"not","options":["〜を横切って、〜の向こうに","〜するころには","〜の上に／〜に","〜ない"],"correct":3},{"word":"paw","options":["外に","大きな音の","動物の足、前足","もう一度"],"correct":2},{"word":"can't","options":["暗い、濃い","cannot の短い形。〜できない","とても大きい","明るい、鮮やかな"],"correct":1},{"word":"sit down","options":["座る","かくす、かくれる","跳ぶ","持つ、押さえる"],"correct":0},{"word":"hold ... still","options":["〜を動かないように押さえる","中に入る","動く","座る"],"correct":0}]</script></main>
 </body>
 </html>

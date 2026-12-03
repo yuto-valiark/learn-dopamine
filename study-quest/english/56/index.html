@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第56章 ユウトの影、面接を受ける｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="56" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>26語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/56.mp3?v=f694194b1fce">
@@ -60,6 +65,58 @@
 <li lang="en">can&#x27;t</li>
 <li lang="en">waiting</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../55/">前の章</a><a rel="next" href="../57/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../55/">前の章</a><a rel="next" href="../57/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">assistant</dt><dd>助手</dd></div>
+<div><dt lang="en">candidate</dt><dd>候補者</dd></div>
+<div><dt lang="en">support</dt><dd>支える</dd></div>
+<div><dt lang="en">visible</dt><dd>見える</dd></div>
+<div><dt lang="en">lamp</dt><dd>ランプ</dd></div>
+<div><dt lang="en">directly</dt><dd>直接に、まっすぐ</dd></div>
+<div><dt lang="en">serious</dt><dd>まじめな、厳粛な</dd></div>
+<div><dt lang="en">style</dt><dd>様式、型、文体、口調</dd></div>
+<div><dt lang="en">formal</dt><dd>形式ばった、改まった</dd></div>
+<div><dt lang="en">speech</dt><dd>話すこと、言葉、演説、スピーチ、話し方、セリフ、話法</dd></div>
+<div><dt lang="en">honesty</dt><dd>正直、実直、誠実</dd></div>
+<div><dt lang="en">haunted</dt><dd>幽霊のよく出る</dd></div>
+<div><dt lang="en">human</dt><dd>人間の、人の</dd></div>
+<div><dt lang="en">performance</dt><dd>公演、上演、演奏</dd></div>
+<div><dt lang="en">stretch</dt><dd>を、いっぱいに伸ばす</dd></div>
+<div><dt lang="en">strange</dt><dd>見たことのない、未知の</dd></div>
+<div><dt lang="en">combination</dt><dd>結合、組み合わせ、組み合わされたもの、結合体</dd></div>
+<div><dt lang="en">movement</dt><dd>運動、動き、移動</dd></div>
+<div><dt lang="en">flap</dt><dd>はためく</dd></div>
+<div><dt lang="en">cried ← cry</dt><dd>泣く／叫ぶ</dd></div>
+<div><dt lang="en">delight</dt><dd>大喜び、歓喜</dd></div>
+<div><dt lang="en">double</dt><dd>二重の、二倍の／代役</dd></div>
+<div><dt lang="en">surely</dt><dd>確かに、疑いもなく</dd></div>
+<div><dt lang="en">temporary</dt><dd>一時の、はかない、仮の</dd></div>
+<div><dt lang="en">rejoin</dt><dd>を再び結合させる</dd></div>
+<div><dt lang="en">in delight</dt><dd>喜んで</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"assistant","options":["公演、上演、演奏","喜んで","まじめな、厳粛な","助手"],"correct":3},{"word":"candidate","options":["二重の、二倍の／代役","候補者","一時の、はかない、仮の","確かに、疑いもなく"],"correct":1},{"word":"support","options":["はためく","泣く／叫ぶ","支える","幽霊のよく出る"],"correct":2},{"word":"visible","options":["支える","はためく","を再び結合させる","見える"],"correct":3},{"word":"lamp","options":["人間の、人の","まじめな、厳粛な","ランプ","形式ばった、改まった"],"correct":2},{"word":"directly","options":["直接に、まっすぐ","喜んで","形式ばった、改まった","話すこと、言葉、演説、スピーチ、話し方、セリフ、話法"],"correct":0},{"word":"serious","options":["二重の、二倍の／代役","様式、型、文体、口調","一時の、はかない、仮の","まじめな、厳粛な"],"correct":3},{"word":"style","options":["形式ばった、改まった","まじめな、厳粛な","様式、型、文体、口調","運動、動き、移動"],"correct":2},{"word":"formal","options":["様式、型、文体、口調","公演、上演、演奏","結合、組み合わせ、組み合わされたもの、結合体","形式ばった、改まった"],"correct":3},{"word":"speech","options":["二重の、二倍の／代役","話すこと、言葉、演説、スピーチ、話し方、セリフ、話法","結合、組み合わせ、組み合わされたもの、結合体","候補者"],"correct":1},{"word":"honesty","options":["公演、上演、演奏","正直、実直、誠実","を、いっぱいに伸ばす","大喜び、歓喜"],"correct":1},{"word":"haunted","options":["支える","泣く／叫ぶ","幽霊のよく出る","を再び結合させる"],"correct":2},{"word":"human","options":["確かに、疑いもなく","人間の、人の","二重の、二倍の／代役","正直、実直、誠実"],"correct":1},{"word":"performance","options":["正直、実直、誠実","公演、上演、演奏","直接に、まっすぐ","様式、型、文体、口調"],"correct":1},{"word":"stretch","options":["助手","喜んで","を、いっぱいに伸ばす","候補者"],"correct":2},{"word":"strange","options":["狭い","見たことのない、未知の","典型的な、代表的な","問題ない"],"correct":1},{"word":"combination","options":["結合、組み合わせ、組み合わされたもの、結合体","正直、実直、誠実","喜んで","直接に、まっすぐ"],"correct":0},{"word":"movement","options":["まじめな、厳粛な","結合、組み合わせ、組み合わされたもの、結合体","ランプ","運動、動き、移動"],"correct":3},{"word":"flap","options":["幽霊のよく出る","見える","はためく","支える"],"correct":2},{"word":"cried ← cry","options":["泣く／叫ぶ","見える","幽霊のよく出る","はためく"],"correct":0},{"word":"delight","options":["大喜び、歓喜","公演、上演、演奏","様式、型、文体、口調","助手"],"correct":0},{"word":"double","options":["公演、上演、演奏","大喜び、歓喜","喜んで","二重の、二倍の／代役"],"correct":3},{"word":"surely","options":["様式、型、文体、口調","確かに、疑いもなく","まじめな、厳粛な","大喜び、歓喜"],"correct":1},{"word":"temporary","options":["一時の、はかない、仮の","運動、動き、移動","様式、型、文体、口調","形式ばった、改まった"],"correct":0},{"word":"rejoin","options":["泣く／叫ぶ","はためく","を再び結合させる","見える"],"correct":2},{"word":"in delight","options":["喜んで","運動、動き、移動","人間の、人の","直接に、まっすぐ"],"correct":0}]</script></main>
 </body>
 </html>

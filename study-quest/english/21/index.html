@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第21章 遠足バスには誰が乗る？｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="21" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>29語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/21.mp3?v=b3cf8a1e8965">
@@ -62,6 +67,61 @@
 <li lang="en">by</li>
 <li lang="en">have</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../20/">前の章</a><a rel="next" href="../22/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../20/">前の章</a><a rel="next" href="../22/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">entrance</dt><dd>入り口</dd></div>
+<div><dt lang="en">seat</dt><dd>座席</dd></div>
+<div><dt lang="en">pack</dt><dd>詰める</dd></div>
+<div><dt lang="en">ticket</dt><dd>切符</dd></div>
+<div><dt lang="en">enough</dt><dd>十分な</dd></div>
+<div><dt lang="en">reserve</dt><dd>予約する</dd></div>
+<div><dt lang="en">announcement</dt><dd>お知らせ</dd></div>
+<div><dt lang="en">eight</dt><dd>八つ、八</dd></div>
+<div><dt lang="en">adult</dt><dd>大人</dd></div>
+<div><dt lang="en">online</dt><dd>インターネットで</dd></div>
+<div><dt lang="en">shelves ← shelf</dt><dd>たな</dd></div>
+<div><dt lang="en">either</dt><dd>どちらか／否定文の後ろで「〜もまた」</dd></div>
+<div><dt lang="en">check</dt><dd>確認する</dd></div>
+<div><dt lang="en">message</dt><dd>伝書、通信、メッセージ</dd></div>
+<div><dt lang="en">bus</dt><dd>バス</dd></div>
+<div><dt lang="en">quarter</dt><dd>四分の一／時刻では十五分</dd></div>
+<div><dt lang="en">number</dt><dd>数字、番号</dd></div>
+<div><dt lang="en">relieve</dt><dd>安心させる、楽にする</dd></div>
+<div><dt lang="en">until</dt><dd>までは、…になって初めて</dd></div>
+<div><dt lang="en">otherwise</dt><dd>そうしないと</dd></div>
+<div><dt lang="en">miss</dt><dd>逃す、乗り遅れる</dd></div>
+<div><dt lang="en">room</dt><dd>部屋／余地、空き</dd></div>
+<div><dt lang="en">own</dt><dd>自分自身の、それ自身の、特有の</dd></div>
+<div><dt lang="en">principal</dt><dd>校長、学長、学寮長</dd></div>
+<div><dt lang="en">drink</dt><dd>飲み物／飲む</dd></div>
+<div><dt lang="en">ride</dt><dd>乗る／乗せてもらうこと、迎え</dd></div>
+<div><dt lang="en">share</dt><dd>を、共にする、共に使う、…を分け合う</dd></div>
+<div><dt lang="en">a quarter past eight</dt><dd>八時十五分</dd></div>
+<div><dt lang="en">out loud</dt><dd>声に出して</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"entrance","options":["声に出して","入り口","自分自身の、それ自身の、特有の","座席"],"correct":1},{"word":"seat","options":["お知らせ","座席","飲み物／飲む","伝書、通信、メッセージ"],"correct":1},{"word":"pack","options":["安心させる、楽にする","八つ、八","詰める","乗る／乗せてもらうこと、迎え"],"correct":2},{"word":"ticket","options":["切符","入り口","を、共にする、共に使う、…を分け合う","座席"],"correct":0},{"word":"enough","options":["声に出して","飲み物／飲む","数字、番号","十分な"],"correct":3},{"word":"reserve","options":["確認する","安心させる、楽にする","乗る／乗せてもらうこと、迎え","予約する"],"correct":3},{"word":"announcement","options":["十分な","お知らせ","座席","どちらか／否定文の後ろで「〜もまた」"],"correct":1},{"word":"eight","options":["確認する","逃す、乗り遅れる","詰める","八つ、八"],"correct":3},{"word":"adult","options":["声に出して","大人","十分な","飲み物／飲む"],"correct":1},{"word":"online","options":["お知らせ","大人","伝書、通信、メッセージ","インターネットで"],"correct":3},{"word":"shelves ← shelf","options":["座席","四分の一／時刻では十五分","たな","そうしないと"],"correct":2},{"word":"either","options":["までは、…になって初めて","どちらか／否定文の後ろで「〜もまた」","十分な","自分自身の、それ自身の、特有の"],"correct":1},{"word":"check","options":["確認する","逃す、乗り遅れる","予約する","乗る／乗せてもらうこと、迎え"],"correct":0},{"word":"message","options":["伝書、通信、メッセージ","を、共にする、共に使う、…を分け合う","お知らせ","バス"],"correct":0},{"word":"bus","options":["バス","インターネットで","伝書、通信、メッセージ","四分の一／時刻では十五分"],"correct":0},{"word":"quarter","options":["そうしないと","八時十五分","までは、…になって初めて","四分の一／時刻では十五分"],"correct":3},{"word":"number","options":["数字、番号","座席","校長、学長、学寮長","そうしないと"],"correct":0},{"word":"relieve","options":["詰める","逃す、乗り遅れる","安心させる、楽にする","乗る／乗せてもらうこと、迎え"],"correct":2},{"word":"until","options":["大人","お知らせ","までは、…になって初めて","そうしないと"],"correct":2},{"word":"otherwise","options":["四分の一／時刻では十五分","声に出して","そうしないと","切符"],"correct":2},{"word":"miss","options":["八つ、八","逃す、乗り遅れる","予約する","詰める"],"correct":1},{"word":"room","options":["インターネットで","自分自身の、それ自身の、特有の","部屋／余地、空き","そうしないと"],"correct":2},{"word":"own","options":["を、共にする、共に使う、…を分け合う","自分自身の、それ自身の、特有の","数字、番号","声に出して"],"correct":1},{"word":"principal","options":["校長、学長、学寮長","飲み物／飲む","までは、…になって初めて","を、共にする、共に使う、…を分け合う"],"correct":0},{"word":"drink","options":["バス","飲み物／飲む","部屋／余地、空き","八時十五分"],"correct":1},{"word":"ride","options":["詰める","確認する","八つ、八","乗る／乗せてもらうこと、迎え"],"correct":3},{"word":"share","options":["大人","を、共にする、共に使う、…を分け合う","八時十五分","四分の一／時刻では十五分"],"correct":1},{"word":"a quarter past eight","options":["部屋／余地、空き","切符","インターネットで","八時十五分"],"correct":3},{"word":"out loud","options":["八時十五分","声に出して","インターネットで","十分な"],"correct":1}]</script></main>
 </body>
 </html>

@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第6章 消えたプリン｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="6" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>29語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/06.mp3?v=3b78781a005f">
@@ -58,6 +63,61 @@
 <li lang="en">opened</li>
 <li lang="en">moved</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../05/">前の章</a><a rel="next" href="../07/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../05/">前の章</a><a rel="next" href="../07/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">yesterday</dt><dd>昨日</dd></div>
+<div><dt lang="en">be gone</dt><dd>なくなっている</dd></div>
+<div><dt lang="en">bottle</dt><dd>びん</dd></div>
+<div><dt lang="en">spoon</dt><dd>スプーン</dd></div>
+<div><dt lang="en">freezer</dt><dd>冷凍庫</dd></div>
+<div><dt lang="en">rock</dt><dd>岩</dd></div>
+<div><dt lang="en">morning</dt><dd>朝</dd></div>
+<div><dt lang="en">gone ← go</dt><dd>行く</dd></div>
+<div><dt lang="en">said ← say</dt><dd>言う</dd></div>
+<div><dt lang="en">behind</dt><dd>〜の後ろに</dd></div>
+<div><dt lang="en">big</dt><dd>大きい</dd></div>
+<div><dt lang="en">smell</dt><dd>においがする、においをかぐ</dd></div>
+<div><dt lang="en">mix</dt><dd>混ぜる</dd></div>
+<div><dt lang="en">sugar</dt><dd>砂糖</dd></div>
+<div><dt lang="en">lemon</dt><dd>レモン</dd></div>
+<div><dt lang="en">that</dt><dd>あれ・その／〜ということ</dd></div>
+<div><dt lang="en">bake</dt><dd>オーブンで焼く</dd></div>
+<div><dt lang="en">cupcake</dt><dd>カップケーキ</dd></div>
+<div><dt lang="en">tasty</dt><dd>おいしい</dd></div>
+<div><dt lang="en">cheesecake</dt><dd>チーズケーキ</dd></div>
+<div><dt lang="en">tried ← try</dt><dd>試す、やってみる</dd></div>
+<div><dt lang="en">nearly</dt><dd>もう少しで、ほぼ</dd></div>
+<div><dt lang="en">broke ← break</dt><dd>壊れる、折れる</dd></div>
+<div><dt lang="en">reach</dt><dd>手を伸ばす／着く</dd></div>
+<div><dt lang="en">knife</dt><dd>ナイフ</dd></div>
+<div><dt lang="en">great</dt><dd>すごい、よかった</dd></div>
+<div><dt lang="en">didn&#x27;t</dt><dd>did not の短い形。〜しなかった</dd></div>
+<div><dt lang="en">reach for</dt><dd>〜に手を伸ばす</dd></div>
+<div><dt lang="en">smell like</dt><dd>〜のようなにおいがする</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"yesterday","options":["スプーン","チーズケーキ","昨日","砂糖"],"correct":2},{"word":"be gone","options":["言う","なくなっている","手を伸ばす／着く","オーブンで焼く"],"correct":1},{"word":"bottle","options":["カップケーキ","びん","あれ・その／〜ということ","チーズケーキ"],"correct":1},{"word":"spoon","options":["びん","もう少しで、ほぼ","ナイフ","スプーン"],"correct":3},{"word":"freezer","options":["スプーン","昨日","冷凍庫","レモン"],"correct":2},{"word":"rock","options":["びん","レモン","昨日","岩"],"correct":3},{"word":"morning","options":["朝","昨日","スプーン","did not の短い形。〜しなかった"],"correct":0},{"word":"gone ← go","options":["行く","壊れる、折れる","オーブンで焼く","言う"],"correct":0},{"word":"said ← say","options":["言う","なくなっている","行く","オーブンで焼く"],"correct":0},{"word":"behind","options":["〜から、〜以来／〜なので","〜の前、〜する前に","〜の後ろに","〜するつもりだ、〜だろう"],"correct":2},{"word":"big","options":["大きい","おいしい","すごい、よかった","長い、長く続く"],"correct":0},{"word":"smell","options":["混ぜる","壊れる、折れる","においがする、においをかぐ","〜に手を伸ばす"],"correct":2},{"word":"mix","options":["〜に手を伸ばす","混ぜる","言う","オーブンで焼く"],"correct":1},{"word":"sugar","options":["スプーン","レモン","チーズケーキ","砂糖"],"correct":3},{"word":"lemon","options":["レモン","スプーン","カップケーキ","もう少しで、ほぼ"],"correct":0},{"word":"that","options":["岩","あれ・その／〜ということ","砂糖","冷凍庫"],"correct":1},{"word":"bake","options":["行く","混ぜる","試す、やってみる","オーブンで焼く"],"correct":3},{"word":"cupcake","options":["チーズケーキ","カップケーキ","昨日","びん"],"correct":1},{"word":"tasty","options":["すごい、よかった","気持ちのよい、楽しい","大きい","おいしい"],"correct":3},{"word":"cheesecake","options":["びん","砂糖","チーズケーキ","もう少しで、ほぼ"],"correct":2},{"word":"tried ← try","options":["試す、やってみる","オーブンで焼く","手を伸ばす／着く","言う"],"correct":0},{"word":"nearly","options":["昨日","もう少しで、ほぼ","カップケーキ","チーズケーキ"],"correct":1},{"word":"broke ← break","options":["〜に手を伸ばす","オーブンで焼く","〜のようなにおいがする","壊れる、折れる"],"correct":3},{"word":"reach","options":["〜のようなにおいがする","行く","壊れる、折れる","手を伸ばす／着く"],"correct":3},{"word":"knife","options":["びん","砂糖","ナイフ","昨日"],"correct":2},{"word":"great","options":["おいしい","大きい","すごい、よかった","美しい、ほれぼれするような、かわいらしい"],"correct":2},{"word":"didn't","options":["もう少しで、ほぼ","砂糖","スプーン","did not の短い形。〜しなかった"],"correct":3},{"word":"reach for","options":["行く","〜に手を伸ばす","なくなっている","においがする、においをかぐ"],"correct":1},{"word":"smell like","options":["言う","〜のようなにおいがする","試す、やってみる","オーブンで焼く"],"correct":1}]</script></main>
 </body>
 </html>

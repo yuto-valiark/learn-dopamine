@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第19章 もし冷蔵庫だったら｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="19" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>28語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/19.mp3?v=006eba6e9b27">
@@ -62,6 +67,60 @@
 <li lang="en">knew</li>
 <li lang="en">would</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../18/">前の章</a><a rel="next" href="../20/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../18/">前の章</a><a rel="next" href="../20/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">wheel</dt><dd>車輪</dd></div>
+<div><dt lang="en">think about</dt><dd>〜について考える</dd></div>
+<div><dt lang="en">ice</dt><dd>氷</dd></div>
+<div><dt lang="en">shop</dt><dd>店／買い物をする</dd></div>
+<div><dt lang="en">phone</dt><dd>電話、電話機、受話器</dd></div>
+<div><dt lang="en">seasonal</dt><dd>季節の、季節的、季節ごとの</dd></div>
+<div><dt lang="en">flavor</dt><dd>味、風味</dd></div>
+<div><dt lang="en">sale</dt><dd>販売、セール</dd></div>
+<div><dt lang="en">interested</dt><dd>興味、のある、関心を示す</dd></div>
+<div><dt lang="en">offer</dt><dd>を、申し出る、すすめる、提供する</dd></div>
+<div><dt lang="en">choose</dt><dd>を、選択する、選ぶ</dd></div>
+<div><dt lang="en">berry</dt><dd>ベリー、イチゴ</dd></div>
+<div><dt lang="en">angle</dt><dd>角、角度</dd></div>
+<div><dt lang="en">pretty</dt><dd>きれいな、かわいらしい、きれいな、こぎれいな</dd></div>
+<div><dt lang="en">backlight</dt><dd>逆光、後ろからの照明</dd></div>
+<div><dt lang="en">buy</dt><dd>買う</dd></div>
+<div><dt lang="en">contact</dt><dd>連絡する／連絡、接触</dd></div>
+<div><dt lang="en">manager</dt><dd>責任者、店長</dd></div>
+<div><dt lang="en">might</dt><dd>〜かもしれない</dd></div>
+<div><dt lang="en">privacy</dt><dd>他人から干渉されない状態、プライバシー</dd></div>
+<div><dt lang="en">respect</dt><dd>尊重する</dd></div>
+<div><dt lang="en">keep</dt><dd>持ち続ける、保つ</dd></div>
+<div><dt lang="en">closed</dt><dd>閉まっている、閉じた</dd></div>
+<div><dt lang="en">whole</dt><dd>全体の、全部の、全</dd></div>
+<div><dt lang="en">hoping ← hope</dt><dd>を、望む、期待する</dd></div>
+<div><dt lang="en">on sale</dt><dd>セール中で、安く売っていて</dd></div>
+<div><dt lang="en">be interested in</dt><dd>〜に興味がある</dd></div>
+<div><dt lang="en">after all</dt><dd>結局、やっぱり</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"wheel","options":["逆光、後ろからの照明","きれいな、かわいらしい、きれいな、こぎれいな","車輪","興味、のある、関心を示す"],"correct":2},{"word":"think about","options":["持ち続ける、保つ","閉まっている、閉じた","連絡する／連絡、接触","〜について考える"],"correct":3},{"word":"ice","options":["他人から干渉されない状態、プライバシー","を、望む、期待する","氷","車輪"],"correct":2},{"word":"shop","options":["ベリー、イチゴ","季節の、季節的、季節ごとの","を、選択する、選ぶ","店／買い物をする"],"correct":3},{"word":"phone","options":["販売、セール","味、風味","を、申し出る、すすめる、提供する","電話、電話機、受話器"],"correct":3},{"word":"seasonal","options":["きれいな、かわいらしい、きれいな、こぎれいな","角、角度","全体の、全部の、全","季節の、季節的、季節ごとの"],"correct":3},{"word":"flavor","options":["味、風味","全体の、全部の、全","きれいな、かわいらしい、きれいな、こぎれいな","販売、セール"],"correct":0},{"word":"sale","options":["販売、セール","味、風味","を、申し出る、すすめる、提供する","角、角度"],"correct":0},{"word":"interested","options":["興味、のある、関心を示す","逆光、後ろからの照明","電話、電話機、受話器","を、選択する、選ぶ"],"correct":0},{"word":"offer","options":["ベリー、イチゴ","責任者、店長","セール中で、安く売っていて","を、申し出る、すすめる、提供する"],"correct":3},{"word":"choose","options":["角、角度","を、選択する、選ぶ","他人から干渉されない状態、プライバシー","販売、セール"],"correct":1},{"word":"berry","options":["ベリー、イチゴ","店／買い物をする","きれいな、かわいらしい、きれいな、こぎれいな","味、風味"],"correct":0},{"word":"angle","options":["を、望む、期待する","角、角度","店／買い物をする","セール中で、安く売っていて"],"correct":1},{"word":"pretty","options":["きれいな、かわいらしい、きれいな、こぎれいな","販売、セール","角、角度","季節の、季節的、季節ごとの"],"correct":0},{"word":"backlight","options":["を、申し出る、すすめる、提供する","ベリー、イチゴ","責任者、店長","逆光、後ろからの照明"],"correct":3},{"word":"buy","options":["買う","閉まっている、閉じた","連絡する／連絡、接触","〜に興味がある"],"correct":0},{"word":"contact","options":["尊重する","閉まっている、閉じた","持ち続ける、保つ","連絡する／連絡、接触"],"correct":3},{"word":"manager","options":["責任者、店長","味、風味","きれいな、かわいらしい、きれいな、こぎれいな","販売、セール"],"correct":0},{"word":"might","options":["〜かもしれない","〜できた／〜できるかも","〜の中に","〜の上に／〜に"],"correct":0},{"word":"privacy","options":["興味、のある、関心を示す","他人から干渉されない状態、プライバシー","を、選択する、選ぶ","全体の、全部の、全"],"correct":1},{"word":"respect","options":["閉まっている、閉じた","買う","持ち続ける、保つ","尊重する"],"correct":3},{"word":"keep","options":["〜に興味がある","持ち続ける、保つ","連絡する／連絡、接触","〜について考える"],"correct":1},{"word":"closed","options":["閉まっている、閉じた","買う","〜について考える","尊重する"],"correct":0},{"word":"whole","options":["全体の、全部の、全","氷","逆光、後ろからの照明","味、風味"],"correct":0},{"word":"hoping ← hope","options":["を、望む、期待する","車輪","興味、のある、関心を示す","ベリー、イチゴ"],"correct":0},{"word":"on sale","options":["逆光、後ろからの照明","きれいな、かわいらしい、きれいな、こぎれいな","セール中で、安く売っていて","角、角度"],"correct":2},{"word":"be interested in","options":["〜に興味がある","閉まっている、閉じた","連絡する／連絡、接触","持ち続ける、保つ"],"correct":0},{"word":"after all","options":["結局、やっぱり","季節の、季節的、季節ごとの","興味、のある、関心を示す","販売、セール"],"correct":0}]</script></main>
 </body>
 </html>

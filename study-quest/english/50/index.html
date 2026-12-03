@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第50章 皿を数えるおばけの引っこし｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="50" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>25語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/50.mp3?v=bf9ea242021d">
@@ -64,6 +69,57 @@
 <li lang="en">been</li>
 <li lang="en">written</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../49/">前の章</a><a rel="next" href="../51/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../49/">前の章</a><a rel="next" href="../51/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">ghost</dt><dd>幽霊</dd></div>
+<div><dt lang="en">inventory</dt><dd>在庫表</dd></div>
+<div><dt lang="en">identical</dt><dd>まったく同じ</dd></div>
+<div><dt lang="en">sticker</dt><dd>ステッカー、のり付きラベル</dd></div>
+<div><dt lang="en">temporarily</dt><dd>一時的に、仮に</dd></div>
+<div><dt lang="en">truck</dt><dd>トラック、貨物自動車</dd></div>
+<div><dt lang="en">counting</dt><dd>数えること</dd></div>
+<div><dt lang="en">softly</dt><dd>柔らかに</dd></div>
+<div><dt lang="en">nine</dt><dd>9、9の記号</dd></div>
+<div><dt lang="en">workshop</dt><dd>仕事場、工作場</dd></div>
+<div><dt lang="en">twist</dt><dd>ひねる、ねじ曲げる／意外な展開</dd></div>
+<div><dt lang="en">hidden ← hide</dt><dd>かくす、かくれる</dd></div>
+<div><dt lang="en">director</dt><dd>監督、演出家、ディレクター</dd></div>
+<div><dt lang="en">item</dt><dd>項目、種目、品目、箇条</dd></div>
+<div><dt lang="en">assume</dt><dd>を、当然のことと思う、仮定する、推測する</dd></div>
+<div><dt lang="en">thrown ← throw</dt><dd>を、投げつける、を発射する</dd></div>
+<div><dt lang="en">doorway</dt><dd>戸口、出入り口</dd></div>
+<div><dt lang="en">mop</dt><dd>モップ</dd></div>
+<div><dt lang="en">rush</dt><dd>突進する、速く動く</dd></div>
+<div><dt lang="en">clipped ← clip</dt><dd>短い動画／留め具、留める</dd></div>
+<div><dt lang="en">coaster</dt><dd>コップの下に敷くもの</dd></div>
+<div><dt lang="en">curtain</dt><dd>カーテン、窓掛け</dd></div>
+<div><dt lang="en">pole</dt><dd>細長い棒</dd></div>
+<div><dt lang="en">cookie</dt><dd>クッキー</dd></div>
+<div><dt lang="en">hang up</dt><dd>つるす、掛ける</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"ghost","options":["を、当然のことと思う、仮定する、推測する","カーテン、窓掛け","仕事場、工作場","幽霊"],"correct":3},{"word":"inventory","options":["モップ","項目、種目、品目、箇条","カーテン、窓掛け","在庫表"],"correct":3},{"word":"identical","options":["監督、演出家、ディレクター","まったく同じ","項目、種目、品目、箇条","細長い棒"],"correct":1},{"word":"sticker","options":["カーテン、窓掛け","まったく同じ","ステッカー、のり付きラベル","項目、種目、品目、箇条"],"correct":2},{"word":"temporarily","options":["数えること","短い動画／留め具、留める","を、当然のことと思う、仮定する、推測する","一時的に、仮に"],"correct":3},{"word":"truck","options":["を、投げつける、を発射する","監督、演出家、ディレクター","トラック、貨物自動車","クッキー"],"correct":2},{"word":"counting","options":["カーテン、窓掛け","仕事場、工作場","ステッカー、のり付きラベル","数えること"],"correct":3},{"word":"softly","options":["トラック、貨物自動車","数えること","まったく同じ","柔らかに"],"correct":3},{"word":"nine","options":["まったく同じ","モップ","戸口、出入り口","9、9の記号"],"correct":3},{"word":"workshop","options":["柔らかに","細長い棒","仕事場、工作場","一時的に、仮に"],"correct":2},{"word":"twist","options":["突進する、速く動く","かくす、かくれる","つるす、掛ける","ひねる、ねじ曲げる／意外な展開"],"correct":3},{"word":"hidden ← hide","options":["つるす、掛ける","突進する、速く動く","ひねる、ねじ曲げる／意外な展開","かくす、かくれる"],"correct":3},{"word":"director","options":["監督、演出家、ディレクター","カーテン、窓掛け","一時的に、仮に","まったく同じ"],"correct":0},{"word":"item","options":["戸口、出入り口","カーテン、窓掛け","在庫表","項目、種目、品目、箇条"],"correct":3},{"word":"assume","options":["数えること","項目、種目、品目、箇条","戸口、出入り口","を、当然のことと思う、仮定する、推測する"],"correct":3},{"word":"thrown ← throw","options":["を、投げつける、を発射する","幽霊","項目、種目、品目、箇条","まったく同じ"],"correct":0},{"word":"doorway","options":["戸口、出入り口","細長い棒","仕事場、工作場","数えること"],"correct":0},{"word":"mop","options":["モップ","カーテン、窓掛け","9、9の記号","クッキー"],"correct":0},{"word":"rush","options":["ひねる、ねじ曲げる／意外な展開","突進する、速く動く","かくす、かくれる","つるす、掛ける"],"correct":1},{"word":"clipped ← clip","options":["モップ","を、当然のことと思う、仮定する、推測する","短い動画／留め具、留める","数えること"],"correct":2},{"word":"coaster","options":["を、投げつける、を発射する","モップ","コップの下に敷くもの","数えること"],"correct":2},{"word":"curtain","options":["コップの下に敷くもの","数えること","カーテン、窓掛け","一時的に、仮に"],"correct":2},{"word":"pole","options":["仕事場、工作場","細長い棒","まったく同じ","戸口、出入り口"],"correct":1},{"word":"cookie","options":["9、9の記号","クッキー","数えること","トラック、貨物自動車"],"correct":1},{"word":"hang up","options":["つるす、掛ける","ひねる、ねじ曲げる／意外な展開","かくす、かくれる","突進する、速く動く"],"correct":0}]</script></main>
 </body>
 </html>

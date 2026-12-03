@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第8章 明日の遠足が二つある｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="8" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>37語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/08.mp3?v=7a86346ebadb">
@@ -58,6 +63,69 @@
 <li lang="en">walk</li>
 <li lang="en">will</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../07/">前の章</a><a rel="next" href="../09/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../07/">前の章</a><a rel="next" href="../09/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">tomorrow</dt><dd>明日</dd></div>
+<div><dt lang="en">visit</dt><dd>訪ねる、行く</dd></div>
+<div><dt lang="en">zoo</dt><dd>動物園</dd></div>
+<div><dt lang="en">bicycle</dt><dd>自転車</dd></div>
+<div><dt lang="en">call</dt><dd>電話する</dd></div>
+<div><dt lang="en">stay home</dt><dd>家にいる、留守番する</dd></div>
+<div><dt lang="en">Grandma</dt><dd>おばあちゃん</dd></div>
+<div><dt lang="en">only</dt><dd>たった、〜だけ</dd></div>
+<div><dt lang="en">walk</dt><dd>歩く</dd></div>
+<div><dt lang="en">evening</dt><dd>夕方、晩</dd></div>
+<div><dt lang="en">drive</dt><dd>車で連れていく、運転する</dd></div>
+<div><dt lang="en">both</dt><dd>両方、二人とも</dd></div>
+<div><dt lang="en">holiday</dt><dd>休みの日</dd></div>
+<div><dt lang="en">excited</dt><dd>わくわくして、楽しみにして</dd></div>
+<div><dt lang="en">we</dt><dd>私たちは</dd></div>
+<div><dt lang="en">spend</dt><dd>時間を過ごす／お金を使う</dd></div>
+<div><dt lang="en">day</dt><dd>日、一日</dd></div>
+<div><dt lang="en">somewhere</dt><dd>どこかに、どこかで</dd></div>
+<div><dt lang="en">new</dt><dd>新しい、初めての</dd></div>
+<div><dt lang="en">will</dt><dd>〜するつもりだ、〜だろう</dd></div>
+<div><dt lang="en">swimsuit</dt><dd>水着</dd></div>
+<div><dt lang="en">or</dt><dd>または</dd></div>
+<div><dt lang="en">sandal</dt><dd>サンダル</dd></div>
+<div><dt lang="en">laugh</dt><dd>笑う</dd></div>
+<div><dt lang="en">bring</dt><dd>持ってくる</dd></div>
+<div><dt lang="en">sunscreen</dt><dd>日焼け止め</dd></div>
+<div><dt lang="en">elephant</dt><dd>ゾウ</dd></div>
+<div><dt lang="en">all</dt><dd>すべて</dd></div>
+<div><dt lang="en">stay</dt><dd>いる、とどまる</dd></div>
+<div><dt lang="en">home</dt><dd>家、家に</dd></div>
+<div><dt lang="en">It&#x27;s</dt><dd>It is の短い形</dd></div>
+<div><dt lang="en">I&#x27;ll</dt><dd>I will の短い形</dd></div>
+<div><dt lang="en">We&#x27;re</dt><dd>We are の短い形</dd></div>
+<div><dt lang="en">You&#x27;ll</dt><dd>You will の短い形</dd></div>
+<div><dt lang="en">all day</dt><dd>一日中</dd></div>
+<div><dt lang="en">somewhere new</dt><dd>初めての場所</dd></div>
+<div><dt lang="en">even</dt><dd>さらに、〜でさえ</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"tomorrow","options":["夕方、晩","It is の短い形","わくわくして、楽しみにして","明日"],"correct":3},{"word":"visit","options":["訪ねる、行く","電話する","時間を過ごす／お金を使う","車で連れていく、運転する"],"correct":0},{"word":"zoo","options":["水着","サンダル","動物園","家、家に"],"correct":2},{"word":"bicycle","options":["サンダル","休みの日","自転車","初めての場所"],"correct":2},{"word":"call","options":["訪ねる、行く","いる、とどまる","持ってくる","電話する"],"correct":3},{"word":"stay home","options":["笑う","車で連れていく、運転する","家にいる、留守番する","電話する"],"correct":2},{"word":"Grandma","options":["休みの日","一日中","おばあちゃん","すべて"],"correct":2},{"word":"only","options":["わくわくして、楽しみにして","たった、〜だけ","夕方、晩","両方、二人とも"],"correct":1},{"word":"walk","options":["歩く","車で連れていく、運転する","時間を過ごす／お金を使う","家にいる、留守番する"],"correct":0},{"word":"evening","options":["夕方、晩","たった、〜だけ","両方、二人とも","どこかに、どこかで"],"correct":0},{"word":"drive","options":["電話する","持ってくる","車で連れていく、運転する","笑う"],"correct":2},{"word":"both","options":["動物園","明日","両方、二人とも","または"],"correct":2},{"word":"holiday","options":["両方、二人とも","明日","休みの日","I will の短い形"],"correct":2},{"word":"excited","options":["動物園","We are の短い形","どこかに、どこかで","わくわくして、楽しみにして"],"correct":3},{"word":"we","options":["彼の","それ自身、それ自体、そのもの","ぼくは、私は","私たちは"],"correct":3},{"word":"spend","options":["歩く","訪ねる、行く","時間を過ごす／お金を使う","持ってくる"],"correct":2},{"word":"day","options":["日、一日","わくわくして、楽しみにして","動物園","または"],"correct":0},{"word":"somewhere","options":["自転車","You will の短い形","どこかに、どこかで","明日"],"correct":2},{"word":"new","options":["新しい、初めての","文化的な、教養の、文化の","やさしい、すてきな","大きい、ほうの、いっそう重要な"],"correct":0},{"word":"will","options":["〜するつもりだ、〜だろう","〜の中へ","一つの、一つ／前に出た物の代わり","〜のすぐそばに"],"correct":0},{"word":"swimsuit","options":["日焼け止め","水着","日、一日","You will の短い形"],"correct":1},{"word":"or","options":["日焼け止め","サンダル","または","さらに、〜でさえ"],"correct":2},{"word":"sandal","options":["たった、〜だけ","動物園","両方、二人とも","サンダル"],"correct":3},{"word":"laugh","options":["家にいる、留守番する","時間を過ごす／お金を使う","歩く","笑う"],"correct":3},{"word":"bring","options":["電話する","家にいる、留守番する","訪ねる、行く","持ってくる"],"correct":3},{"word":"sunscreen","options":["サンダル","日焼け止め","明日","たった、〜だけ"],"correct":1},{"word":"elephant","options":["I will の短い形","両方、二人とも","We are の短い形","ゾウ"],"correct":3},{"word":"all","options":["すべて","初めての場所","日、一日","自転車"],"correct":0},{"word":"stay","options":["持ってくる","電話する","歩く","いる、とどまる"],"correct":3},{"word":"home","options":["さらに、〜でさえ","家、家に","初めての場所","一日中"],"correct":1},{"word":"It's","options":["一日中","両方、二人とも","さらに、〜でさえ","It is の短い形"],"correct":3},{"word":"I'll","options":["It is の短い形","家、家に","We are の短い形","I will の短い形"],"correct":3},{"word":"We're","options":["I will の短い形","We are の短い形","両方、二人とも","または"],"correct":1},{"word":"You'll","options":["両方、二人とも","You will の短い形","日焼け止め","おばあちゃん"],"correct":1},{"word":"all day","options":["さらに、〜でさえ","We are の短い形","両方、二人とも","一日中"],"correct":3},{"word":"somewhere new","options":["初めての場所","日、一日","休みの日","動物園"],"correct":0},{"word":"even","options":["家、家に","水着","さらに、〜でさえ","自転車"],"correct":2}]</script></main>
 </body>
 </html>

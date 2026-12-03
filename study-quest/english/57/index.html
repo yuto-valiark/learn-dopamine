@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第57章 浦島太郎から百年分のメール｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="57" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>26語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/57.mp3?v=a187c2d2081a">
@@ -60,6 +65,58 @@
 <li lang="en">she knew</li>
 <li lang="en">found</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../56/">前の章</a><a rel="next" href="../58/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../56/">前の章</a><a rel="next" href="../58/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">identify</dt><dd>特定する</dd></div>
+<div><dt lang="en">mailbox</dt><dd>受信箱</dd></div>
+<div><dt lang="en">folder</dt><dd>フォルダー</dd></div>
+<div><dt lang="en">envelope</dt><dd>封筒</dd></div>
+<div><dt lang="en">undersea</dt><dd>海中の</dd></div>
+<div><dt lang="en">password</dt><dd>合い言葉</dd></div>
+<div><dt lang="en">stamp</dt><dd>切手、スタンプ／押す</dd></div>
+<div><dt lang="en">smiling ← smile</dt><dd>ほほえむ</dd></div>
+<div><dt lang="en">octopus</dt><dd>タコ</dd></div>
+<div><dt lang="en">sheet</dt><dd>紙一枚、シート</dd></div>
+<div><dt lang="en">sorry</dt><dd>ごめんなさい、残念な</dd></div>
+<div><dt lang="en">childhood</dt><dd>幼時、子供時代</dd></div>
+<div><dt lang="en">given ← give</dt><dd>渡す、あげる</dd></div>
+<div><dt lang="en">nephew</dt><dd>おい</dd></div>
+<div><dt lang="en">district</dt><dd>地区、区域</dd></div>
+<div><dt lang="en">age</dt><dd>年齢、時代</dd></div>
+<div><dt lang="en">building</dt><dd>建物、ビルディング、建造物</dd></div>
+<div><dt lang="en">bookshop</dt><dd>本屋</dd></div>
+<div><dt lang="en">grandfather</dt><dd>祖父</dd></div>
+<div><dt lang="en">kettle</dt><dd>やかん、湯沸し</dd></div>
+<div><dt lang="en">planned ← plan</dt><dd>を、計画する、の案を立てる</dd></div>
+<div><dt lang="en">war</dt><dd>戦争、戦争状態、交戦期間、戦争</dd></div>
+<div><dt lang="en">peace</dt><dd>平和</dd></div>
+<div><dt lang="en">memorial</dt><dd>記念の、追悼の</dd></div>
+<div><dt lang="en">purpose</dt><dd>目的、目標、意図</dd></div>
+<div><dt lang="en">post</dt><dd>郵便／投稿する、掲示する</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"identify","options":["特定する","渡す、あげる","閉める","ほほえむ"],"correct":0},{"word":"mailbox","options":["切手、スタンプ／押す","記念の、追悼の","紙一枚、シート","受信箱"],"correct":3},{"word":"folder","options":["フォルダー","海中の","を、計画する、の案を立てる","郵便／投稿する、掲示する"],"correct":0},{"word":"envelope","options":["封筒","建物、ビルディング、建造物","紙一枚、シート","海中の"],"correct":0},{"word":"undersea","options":["海中の","建物、ビルディング、建造物","祖父","戦争、戦争状態、交戦期間、戦争"],"correct":0},{"word":"password","options":["合い言葉","戦争、戦争状態、交戦期間、戦争","建物、ビルディング、建造物","タコ"],"correct":0},{"word":"stamp","options":["切手、スタンプ／押す","本屋","合い言葉","記念の、追悼の"],"correct":0},{"word":"smiling ← smile","options":["落とす、落ちる／しずく","ほほえむ","渡す、あげる","特定する"],"correct":1},{"word":"octopus","options":["タコ","記念の、追悼の","を、計画する、の案を立てる","海中の"],"correct":0},{"word":"sheet","options":["建物、ビルディング、建造物","紙一枚、シート","を、計画する、の案を立てる","海中の"],"correct":1},{"word":"sorry","options":["目的、目標、意図","おい","ごめんなさい、残念な","忘れられない、いつまでも記憶に残る"],"correct":2},{"word":"childhood","options":["地区、区域","祖父","フォルダー","幼時、子供時代"],"correct":3},{"word":"given ← give","options":["ほほえむ","電話する","特定する","渡す、あげる"],"correct":3},{"word":"nephew","options":["目的、目標、意図","雲のない","ごめんなさい、残念な","おい"],"correct":3},{"word":"district","options":["海中の","地区、区域","本屋","建物、ビルディング、建造物"],"correct":1},{"word":"age","options":["建物、ビルディング、建造物","年齢、時代","記念の、追悼の","タコ"],"correct":1},{"word":"building","options":["建物、ビルディング、建造物","紙一枚、シート","祖父","を、計画する、の案を立てる"],"correct":0},{"word":"bookshop","options":["やかん、湯沸し","切手、スタンプ／押す","フォルダー","本屋"],"correct":3},{"word":"grandfather","options":["祖父","郵便／投稿する、掲示する","合い言葉","やかん、湯沸し"],"correct":0},{"word":"kettle","options":["記念の、追悼の","祖父","やかん、湯沸し","幼時、子供時代"],"correct":2},{"word":"planned ← plan","options":["を、計画する、の案を立てる","年齢、時代","タコ","平和"],"correct":0},{"word":"war","options":["祖父","平和","戦争、戦争状態、交戦期間、戦争","本屋"],"correct":2},{"word":"peace","options":["封筒","祖父","平和","タコ"],"correct":2},{"word":"memorial","options":["祖父","を、計画する、の案を立てる","記念の、追悼の","幼時、子供時代"],"correct":2},{"word":"purpose","options":["言葉数の少ない、簡潔な","おい","ごめんなさい、残念な","目的、目標、意図"],"correct":3},{"word":"post","options":["受信箱","やかん、湯沸し","郵便／投稿する、掲示する","年齢、時代"],"correct":2}]</script></main>
 </body>
 </html>

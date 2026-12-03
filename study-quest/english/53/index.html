@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第53章 わらしべ長者、その交換は本当に得？｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="53" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>30語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/53.mp3?v=63ad1e667431">
@@ -62,6 +67,62 @@
 <li lang="en">stronger</li>
 <li lang="en">the more</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../52/">前の章</a><a rel="next" href="../54/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../52/">前の章</a><a rel="next" href="../54/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">young</dt><dd>若い、幼い、年の行かない</dd></div>
+<div><dt lang="en">exchange</dt><dd>交換</dd></div>
+<div><dt lang="en">trade</dt><dd>取引する</dd></div>
+<div><dt lang="en">value</dt><dd>価値</dd></div>
+<div><dt lang="en">profit</dt><dd>利益</dd></div>
+<div><dt lang="en">deal</dt><dd>取引</dd></div>
+<div><dt lang="en">goods</dt><dd>品物</dd></div>
+<div><dt lang="en">market</dt><dd>市場</dd></div>
+<div><dt lang="en">parcel</dt><dd>小包、荷物</dd></div>
+<div><dt lang="en">intention</dt><dd>意図、つもり</dd></div>
+<div><dt lang="en">becoming ← become</dt><dd>なる</dd></div>
+<div><dt lang="en">rich</dt><dd>金持ちの、富んだ、豊かな</dd></div>
+<div><dt lang="en">seller</dt><dd>売る人、売り手</dd></div>
+<div><dt lang="en">broken</dt><dd>壊れた、折れた、破れた、裂けた</dd></div>
+<div><dt lang="en">wrapped ← wrap</dt><dd>を、巻きつける、掛ける</dd></div>
+<div><dt lang="en">orange</dt><dd>オレンジ、柑橘類</dd></div>
+<div><dt lang="en">hesitate</dt><dd>ためらう、ちゅうちょする</dd></div>
+<div><dt lang="en">hobby</dt><dd>趣味、道楽</dd></div>
+<div><dt lang="en">clothing</dt><dd>衣類、衣料品</dd></div>
+<div><dt lang="en">scrap</dt><dd>切れはし、残り</dd></div>
+<div><dt lang="en">shoemaker</dt><dd>靴屋、靴直し</dd></div>
+<div><dt lang="en">parking</dt><dd>駐車場、空地</dd></div>
+<div><dt lang="en">newly</dt><dd>最近、近ごろ</dd></div>
+<div><dt lang="en">felt ← feel</dt><dd>感じる</dd></div>
+<div><dt lang="en">spent ← spend</dt><dd>時間を過ごす／お金を使う</dd></div>
+<div><dt lang="en">worth</dt><dd>価値がある、値する</dd></div>
+<div><dt lang="en">lot</dt><dd>たくさん（a lot）／区画</dd></div>
+<div><dt lang="en">worker</dt><dd>仕事をする人、勉強をする人</dd></div>
+<div><dt lang="en">chain</dt><dd>連鎖／鎖</dd></div>
+<div><dt lang="en">be worth</dt><dd>〜の価値がある</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"young","options":["大きい、多い、広い","もっと少ない、いっそう少ない、もっと少ない、さらに劣る、もっと低い","若い、幼い、年の行かない","ほしい"],"correct":2},{"word":"exchange","options":["靴屋、靴直し","交換","切れはし、残り","たくさん（a lot）／区画"],"correct":1},{"word":"trade","options":["感じる","価値がある、値する","取引する","ためらう、ちゅうちょする"],"correct":2},{"word":"value","options":["趣味、道楽","連鎖／鎖","たくさん（a lot）／区画","価値"],"correct":3},{"word":"profit","options":["市場","衣類、衣料品","利益","意図、つもり"],"correct":2},{"word":"deal","options":["趣味、道楽","取引","壊れた、折れた、破れた、裂けた","たくさん（a lot）／区画"],"correct":1},{"word":"goods","options":["趣味、道楽","オレンジ、柑橘類","品物","衣類、衣料品"],"correct":2},{"word":"market","options":["金持ちの、富んだ、豊かな","たくさん（a lot）／区画","市場","駐車場、空地"],"correct":2},{"word":"parcel","options":["靴屋、靴直し","小包、荷物","趣味、道楽","市場"],"correct":1},{"word":"intention","options":["オレンジ、柑橘類","交換","意図、つもり","品物"],"correct":2},{"word":"becoming ← become","options":["価値がある、値する","時間を過ごす／お金を使う","取引する","なる"],"correct":3},{"word":"rich","options":["意図、つもり","売る人、売り手","仕事をする人、勉強をする人","金持ちの、富んだ、豊かな"],"correct":3},{"word":"seller","options":["駐車場、空地","小包、荷物","売る人、売り手","壊れた、折れた、破れた、裂けた"],"correct":2},{"word":"broken","options":["連鎖／鎖","壊れた、折れた、破れた、裂けた","利益","たくさん（a lot）／区画"],"correct":1},{"word":"wrapped ← wrap","options":["連鎖／鎖","を、巻きつける、掛ける","交換","最近、近ごろ"],"correct":1},{"word":"orange","options":["オレンジ、柑橘類","金持ちの、富んだ、豊かな","市場","連鎖／鎖"],"correct":0},{"word":"hesitate","options":["取引する","ためらう、ちゅうちょする","なる","感じる"],"correct":1},{"word":"hobby","options":["靴屋、靴直し","趣味、道楽","衣類、衣料品","小包、荷物"],"correct":1},{"word":"clothing","options":["衣類、衣料品","利益","を、巻きつける、掛ける","売る人、売り手"],"correct":0},{"word":"scrap","options":["金持ちの、富んだ、豊かな","を、巻きつける、掛ける","たくさん（a lot）／区画","切れはし、残り"],"correct":3},{"word":"shoemaker","options":["衣類、衣料品","意図、つもり","靴屋、靴直し","利益"],"correct":2},{"word":"parking","options":["利益","品物","駐車場、空地","オレンジ、柑橘類"],"correct":2},{"word":"newly","options":["最近、近ごろ","趣味、道楽","オレンジ、柑橘類","壊れた、折れた、破れた、裂けた"],"correct":0},{"word":"felt ← feel","options":["感じる","時間を過ごす／お金を使う","〜の価値がある","取引する"],"correct":0},{"word":"spent ← spend","options":["〜の価値がある","なる","時間を過ごす／お金を使う","感じる"],"correct":2},{"word":"worth","options":["時間を過ごす／お金を使う","取引する","価値がある、値する","なる"],"correct":2},{"word":"lot","options":["交換","金持ちの、富んだ、豊かな","たくさん（a lot）／区画","連鎖／鎖"],"correct":2},{"word":"worker","options":["市場","仕事をする人、勉強をする人","取引","壊れた、折れた、破れた、裂けた"],"correct":1},{"word":"chain","options":["趣味、道楽","利益","壊れた、折れた、破れた、裂けた","連鎖／鎖"],"correct":3},{"word":"be worth","options":["なる","〜の価値がある","時間を過ごす／お金を使う","取引する"],"correct":1}]</script></main>
 </body>
 </html>

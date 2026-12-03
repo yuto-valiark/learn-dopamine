@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第18章 リモコンはどこ？｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="18" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>26語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/18.mp3?v=c7e8bb59db4e">
@@ -61,6 +66,58 @@
 <li lang="en">it is cold</li>
 <li lang="en">the sofa is</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../17/">前の章</a><a rel="next" href="../19/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../17/">前の章</a><a rel="next" href="../19/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">remote</dt><dd>リモコン</dd></div>
+<div><dt lang="en">remember</dt><dd>覚えている</dd></div>
+<div><dt lang="en">sofa</dt><dd>ソファ</dd></div>
+<div><dt lang="en">cold</dt><dd>冷たい、寒い</dd></div>
+<div><dt lang="en">blanket</dt><dd>毛布</dd></div>
+<div><dt lang="en">program</dt><dd>プログラム、番組表</dd></div>
+<div><dt lang="en">internet</dt><dd>インターネット</dd></div>
+<div><dt lang="en">subtitle</dt><dd>説明字幕</dd></div>
+<div><dt lang="en">screen</dt><dd>画面、スクリーン</dd></div>
+<div><dt lang="en">watch</dt><dd>見る、見守る／腕時計</dd></div>
+<div><dt lang="en">TV</dt><dd>テレビ</dd></div>
+<div><dt lang="en">method</dt><dd>方法、方式</dd></div>
+<div><dt lang="en">select</dt><dd>を、選ぶ、選抜する、選出する</dd></div>
+<div><dt lang="en">device</dt><dd>機器、装置</dd></div>
+<div><dt lang="en">OK</dt><dd>問題ない</dd></div>
+<div><dt lang="en">button</dt><dd>ボタン</dd></div>
+<div><dt lang="en">carton</dt><dd>紙パック、紙の箱</dd></div>
+<div><dt lang="en">milk</dt><dd>(雌の哺乳動物が分泌する)乳、牛乳、ミルク</dd></div>
+<div><dt lang="en">fogged ← fog</dt><dd>霧／くもる</dd></div>
+<div><dt lang="en">think</dt><dd>思う、考える</dd></div>
+<div><dt lang="en">wonder</dt><dd>〜かなと思う、不思議に思う</dd></div>
+<div><dt lang="en">which</dt><dd>どれ、どの／前の物を説明する語</dd></div>
+<div><dt lang="en">control</dt><dd>制御する、操作する</dd></div>
+<div><dt lang="en">fog up</dt><dd>くもる</dd></div>
+<div><dt lang="en">for a while</dt><dd>しばらくの間</dd></div>
+<div><dt lang="en">could use</dt><dd>〜があれば助かる、〜がほしい</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"remote","options":["ソファ","紙パック、紙の箱","インターネット","リモコン"],"correct":3},{"word":"remember","options":["覚えている","くもる","制御する、操作する","思う、考える"],"correct":0},{"word":"sofa","options":["毛布","機器、装置","(雌の哺乳動物が分泌する)乳、牛乳、ミルク","ソファ"],"correct":3},{"word":"cold","options":["表面が平らでない","冷たい、寒い","背が高い、高い","問題ない"],"correct":1},{"word":"blanket","options":["毛布","ボタン","画面、スクリーン","プログラム、番組表"],"correct":0},{"word":"program","options":["を、選ぶ、選抜する、選出する","説明字幕","プログラム、番組表","テレビ"],"correct":2},{"word":"internet","options":["ボタン","しばらくの間","画面、スクリーン","インターネット"],"correct":3},{"word":"subtitle","options":["しばらくの間","霧／くもる","毛布","説明字幕"],"correct":3},{"word":"screen","options":["画面、スクリーン","どれ、どの／前の物を説明する語","(雌の哺乳動物が分泌する)乳、牛乳、ミルク","インターネット"],"correct":0},{"word":"watch","options":["くもる","覚えている","見る、見守る／腕時計","思う、考える"],"correct":2},{"word":"TV","options":["(雌の哺乳動物が分泌する)乳、牛乳、ミルク","方法、方式","テレビ","毛布"],"correct":2},{"word":"method","options":["方法、方式","紙パック、紙の箱","ソファ","画面、スクリーン"],"correct":0},{"word":"select","options":["ボタン","しばらくの間","を、選ぶ、選抜する、選出する","紙パック、紙の箱"],"correct":2},{"word":"device","options":["インターネット","画面、スクリーン","機器、装置","紙パック、紙の箱"],"correct":2},{"word":"OK","options":["ほしい","問題ない","忘れられない、いつまでも記憶に残る","冷たい、寒い"],"correct":1},{"word":"button","options":["(雌の哺乳動物が分泌する)乳、牛乳、ミルク","しばらくの間","ボタン","を、選ぶ、選抜する、選出する"],"correct":2},{"word":"carton","options":["どれ、どの／前の物を説明する語","紙パック、紙の箱","毛布","しばらくの間"],"correct":1},{"word":"milk","options":["どれ、どの／前の物を説明する語","説明字幕","(雌の哺乳動物が分泌する)乳、牛乳、ミルク","しばらくの間"],"correct":2},{"word":"fogged ← fog","options":["ソファ","霧／くもる","インターネット","しばらくの間"],"correct":1},{"word":"think","options":["〜があれば助かる、〜がほしい","見る、見守る／腕時計","制御する、操作する","思う、考える"],"correct":3},{"word":"wonder","options":["〜かなと思う、不思議に思う","制御する、操作する","見る、見守る／腕時計","覚えている"],"correct":0},{"word":"which","options":["紙パック、紙の箱","ボタン","霧／くもる","どれ、どの／前の物を説明する語"],"correct":3},{"word":"control","options":["見る、見守る／腕時計","制御する、操作する","思う、考える","くもる"],"correct":1},{"word":"fog up","options":["見る、見守る／腕時計","くもる","制御する、操作する","〜かなと思う、不思議に思う"],"correct":1},{"word":"for a while","options":["機器、装置","しばらくの間","ソファ","霧／くもる"],"correct":1},{"word":"could use","options":["制御する、操作する","〜があれば助かる、〜がほしい","覚えている","くもる"],"correct":1}]</script></main>
 </body>
 </html>

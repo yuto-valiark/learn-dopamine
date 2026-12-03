@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第1章 しゃべる冷蔵庫｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="1" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>27語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/01.mp3?v=e8546b6f5d7f">
@@ -36,15 +41,15 @@
     <label for="show-translation">日本語訳を表示</label>
     <article class="story" id="chapter-story" aria-label="しゃべる冷蔵庫">
       <div class="story-pair"><p lang="en">Kanato opens the fridge.</p><p class="story-translation">かなとは冷蔵庫を開けます。</p></div>
-<div class="story-pair"><p lang="en">“I want some pudding,” he says.</p><p class="story-translation">「プリンがほしいな」と、かなとは言います。</p></div>
-<div class="story-pair"><p lang="en">“I want to sleep,” says the fridge.</p><p class="story-translation">「ぼくは眠りたいよ」と、冷蔵庫が言います。</p></div>
-<div class="story-pair"><p lang="en">Kanato looks at Nozomi.</p><p class="story-translation">かなとはのぞみを見ます。</p></div>
-<div class="story-pair"><p lang="en">“Can you hear it, too?”</p><p class="story-translation">「のぞみにも聞こえる？」</p></div>
-<div class="story-pair"><p lang="en">“Yes,” says Nozomi.</p><p class="story-translation">「うん」と、のぞみは答えます。</p></div>
-<div class="story-pair"><p lang="en">“Close the door, please.”</p><p class="story-translation">「ドアを閉めてね。」</p></div>
-<div class="story-pair"><p lang="en">Kanato closes the door.</p><p class="story-translation">かなとはドアを閉めます。</p></div>
-<div class="story-pair"><p lang="en">Then he hears a voice from the fridge.</p><p class="story-translation">すると、冷蔵庫から声が聞こえます。</p></div>
-<div class="story-pair"><p lang="en">“Wait! I want some pudding, too.”</p><p class="story-translation">「待って！ ぼくもプリンがほしい！」</p></div>
+      <div class="story-pair"><p lang="en">“I want some pudding,” he says.</p><p class="story-translation">「プリンがほしいな」と、かなとは言います。</p></div>
+      <div class="story-pair"><p lang="en">“I want to sleep,” says the fridge.</p><p class="story-translation">「ぼくは眠りたいよ」と、冷蔵庫が言います。</p></div>
+      <div class="story-pair"><p lang="en">Kanato looks at Nozomi.</p><p class="story-translation">かなとはのぞみを見ます。</p></div>
+      <div class="story-pair"><p lang="en">“Can you hear it, too?”</p><p class="story-translation">「のぞみにも聞こえる？」</p></div>
+      <div class="story-pair"><p lang="en">“Yes,” says Nozomi.</p><p class="story-translation">「うん」と、のぞみは答えます。</p></div>
+      <div class="story-pair"><p lang="en">“Close the door, please.”</p><p class="story-translation">「ドアを閉めてね。」</p></div>
+      <div class="story-pair"><p lang="en">Kanato closes the door.</p><p class="story-translation">かなとはドアを閉めます。</p></div>
+      <div class="story-pair"><p lang="en">Then he hears a voice from the fridge.</p><p class="story-translation">すると、冷蔵庫から声が聞こえます。</p></div>
+      <div class="story-pair"><p lang="en">“Wait! I want some pudding, too.”</p><p class="story-translation">「待って！ ぼくもプリンがほしい！」</p></div>
     </article>
   </div>
   <details class="workbook-answers">
@@ -62,6 +67,59 @@
 <li lang="en">want</li>
 <li lang="en">want to</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="next" href="../02/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="next" href="../02/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">fridge</dt><dd>冷蔵庫</dd></div>
+<div><dt lang="en">pudding</dt><dd>プリン</dd></div>
+<div><dt lang="en">sleep</dt><dd>眠る</dd></div>
+<div><dt lang="en">look at</dt><dd>〜を見る</dd></div>
+<div><dt lang="en">hear</dt><dd>聞こえる</dd></div>
+<div><dt lang="en">close</dt><dd>閉める</dd></div>
+<div><dt lang="en">voice</dt><dd>声</dd></div>
+<div><dt lang="en">wait</dt><dd>待つ</dd></div>
+<div><dt lang="en">too</dt><dd>〜も</dd></div>
+<div><dt lang="en">open</dt><dd>開ける</dd></div>
+<div><dt lang="en">the</dt><dd>その、例の（何か分かるもの）</dd></div>
+<div><dt lang="en">I</dt><dd>ぼくは、私は</dd></div>
+<div><dt lang="en">want</dt><dd>ほしい</dd></div>
+<div><dt lang="en">some</dt><dd>少しの、いくつかの</dd></div>
+<div><dt lang="en">he</dt><dd>彼は</dd></div>
+<div><dt lang="en">say</dt><dd>言う</dd></div>
+<div><dt lang="en">to</dt><dd>〜へ／to＋動詞で「〜する」</dd></div>
+<div><dt lang="en">at</dt><dd>〜で、〜に</dd></div>
+<div><dt lang="en">can</dt><dd>〜できる</dd></div>
+<div><dt lang="en">you</dt><dd>あなたは、あなたを</dd></div>
+<div><dt lang="en">it</dt><dd>それは、それを</dd></div>
+<div><dt lang="en">yes</dt><dd>はい、うん</dd></div>
+<div><dt lang="en">door</dt><dd>ドア、戸</dd></div>
+<div><dt lang="en">please</dt><dd>お願いします、どうぞ</dd></div>
+<div><dt lang="en">then</dt><dd>それから、そのとき</dd></div>
+<div><dt lang="en">a</dt><dd>一つの、ある（初めて話すもの）</dd></div>
+<div><dt lang="en">from</dt><dd>〜から</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"fridge","options":["プリン","ドア、戸","冷蔵庫","声"],"correct":2},{"word":"pudding","options":["声","ドア、戸","プリン","冷蔵庫"],"correct":2},{"word":"sleep","options":["開ける","〜を見る","聞こえる","眠る"],"correct":3},{"word":"look at","options":["言う","〜を見る","聞こえる","閉める"],"correct":1},{"word":"hear","options":["聞こえる","待つ","〜を見る","眠る"],"correct":0},{"word":"close","options":["〜を見る","開ける","聞こえる","閉める"],"correct":3},{"word":"voice","options":["声","ドア、戸","プリン","冷蔵庫"],"correct":0},{"word":"wait","options":["開ける","待つ","〜できる","聞こえる"],"correct":1},{"word":"too","options":["〜も","その、例の（何か分かるもの）","〜へ／to＋動詞で「〜する」","一つの、ある（初めて話すもの）"],"correct":0},{"word":"open","options":["〜を見る","聞こえる","開ける","待つ"],"correct":2},{"word":"the","options":["その、例の（何か分かるもの）","〜へ／to＋動詞で「〜する」","〜から","少しの、いくつかの"],"correct":0},{"word":"I","options":["それは、それを","ぼくは、私は","彼は","あなたは、あなたを"],"correct":1},{"word":"want","options":["間違い／間違える","ほしい","合わない、適しない、害を与える","雲のない"],"correct":1},{"word":"some","options":["少しの、いくつかの","はい、うん","〜へ／to＋動詞で「〜する」","〜から"],"correct":0},{"word":"he","options":["あなたは、あなたを","それから、そのとき","彼は","それは、それを"],"correct":2},{"word":"say","options":["待つ","〜を見る","開ける","言う"],"correct":3},{"word":"to","options":["少しの、いくつかの","〜へ／to＋動詞で「〜する」","〜から","一つの、ある（初めて話すもの）"],"correct":1},{"word":"at","options":["〜から","その、例の（何か分かるもの）","〜で、〜に","一つの、ある（初めて話すもの）"],"correct":2},{"word":"can","options":["〜できる","開ける","眠る","閉める"],"correct":0},{"word":"you","options":["それから、そのとき","それは、それを","あなたは、あなたを","彼は"],"correct":2},{"word":"it","options":["それから、そのとき","彼は","それは、それを","ぼくは、私は"],"correct":2},{"word":"yes","options":["一つの、ある（初めて話すもの）","少しの、いくつかの","その、例の（何か分かるもの）","はい、うん"],"correct":3},{"word":"door","options":["冷蔵庫","ドア、戸","プリン","声"],"correct":1},{"word":"please","options":["聞こえる","閉める","〜を見る","お願いします、どうぞ"],"correct":3},{"word":"then","options":["彼は","あなたは、あなたを","それから、そのとき","ぼくは、私は"],"correct":2},{"word":"a","options":["一つの、ある（初めて話すもの）","その、例の（何か分かるもの）","〜で、〜に","〜から"],"correct":0},{"word":"from","options":["〜から","〜で、〜に","一つの、ある（初めて話すもの）","〜へ／to＋動詞で「〜する」"],"correct":0}]</script></main>
 </body>
 </html>

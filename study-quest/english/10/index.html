@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第10章 いちばん遅い競走｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="10" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>39語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/10.mp3?v=348fdb084e09">
@@ -58,6 +63,71 @@
 <li lang="en">faster</li>
 <li lang="en">shorter</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../09/">前の章</a><a rel="next" href="../11/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../09/">前の章</a><a rel="next" href="../11/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">race</dt><dd>競走</dd></div>
+<div><dt lang="en">win</dt><dd>勝つ</dd></div>
+<div><dt lang="en">turtle</dt><dd>カメ</dd></div>
+<div><dt lang="en">finish line</dt><dd>ゴールの線</dd></div>
+<div><dt lang="en">fast</dt><dd>速い</dd></div>
+<div><dt lang="en">than</dt><dd>〜より</dd></div>
+<div><dt lang="en">today</dt><dd>今日</dd></div>
+<div><dt lang="en">slow</dt><dd>遅い</dd></div>
+<div><dt lang="en">person</dt><dd>人</dd></div>
+<div><dt lang="en">roll</dt><dd>転がる、車輪で進む</dd></div>
+<div><dt lang="en">up</dt><dd>上へ／動詞と組になり意味を足す</dd></div>
+<div><dt lang="en">finish</dt><dd>終える、終わる</dd></div>
+<div><dt lang="en">line</dt><dd>線、列</dd></div>
+<div><dt lang="en">skateboard</dt><dd>スケートボード</dd></div>
+<div><dt lang="en">take</dt><dd>取る、持っていく／一歩進む</dd></div>
+<div><dt lang="en">out</dt><dd>外へ／動詞と組になり意味を足す</dd></div>
+<div><dt lang="en">stopwatch</dt><dd>ストップウォッチ</dd></div>
+<div><dt lang="en">rule</dt><dd>きまり、ルール</dd></div>
+<div><dt lang="en">simple</dt><dd>簡単な</dd></div>
+<div><dt lang="en">forward</dt><dd>前へ</dd></div>
+<div><dt lang="en">feet ← foot</dt><dd>足、足先</dd></div>
+<div><dt lang="en">past</dt><dd>〜の前を通り過ぎて</dd></div>
+<div><dt lang="en">us</dt><dd>私たちを、私たちに</dd></div>
+<div><dt lang="en">last</dt><dd>最後の</dd></div>
+<div><dt lang="en">just</dt><dd>ちょうど、たった今</dd></div>
+<div><dt lang="en">before</dt><dd>〜の前、〜する前に</dd></div>
+<div><dt lang="en">timer</dt><dd>タイマー</dd></div>
+<div><dt lang="en">hand</dt><dd>手／手渡す</dd></div>
+<div><dt lang="en">award</dt><dd>賞</dd></div>
+<div><dt lang="en">afraid</dt><dd>こわがって／心配して</dd></div>
+<div><dt lang="en">two</dt><dd>二つの、二つ</dd></div>
+<div><dt lang="en">smile</dt><dd>ほほえむ</dd></div>
+<div><dt lang="en">quick</dt><dd>すばやい</dd></div>
+<div><dt lang="en">back</dt><dd>後ろへ、戻って</dd></div>
+<div><dt lang="en">He&#x27;s</dt><dd>He is の短い形</dd></div>
+<div><dt lang="en">roll up</dt><dd>車輪で転がってやって来る</dd></div>
+<div><dt lang="en">take out</dt><dd>取り出す</dd></div>
+<div><dt lang="en">walk past</dt><dd>歩いてそばを通りすぎる</dd></div>
+<div><dt lang="en">two-day race</dt><dd>二日かかる競走。two-day が race を説明する</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"race","options":["競走","上へ／動詞と組になり意味を足す","前へ","今日"],"correct":0},{"word":"win","options":["取る、持っていく／一歩進む","ほほえむ","勝つ","転がる、車輪で進む"],"correct":2},{"word":"turtle","options":["足、足先","カメ","ストップウォッチ","賞"],"correct":1},{"word":"finish line","options":["ゴールの線","前へ","二つの、二つ","競走"],"correct":0},{"word":"fast","options":["すばやい","速い","厚い、太い","遅い"],"correct":1},{"word":"than","options":["〜より","〜しなければならない／きっと〜だ","〜の前を通り過ぎて","〜するつもりだ、〜だろう"],"correct":0},{"word":"today","options":["線、列","こわがって／心配して","今日","きまり、ルール"],"correct":2},{"word":"slow","options":["遅い","決して〜しない、一度も〜ない","速い","すばやい"],"correct":0},{"word":"person","options":["手／手渡す","簡単な","人","線、列"],"correct":2},{"word":"roll","options":["取る、持っていく／一歩進む","車輪で転がってやって来る","勝つ","転がる、車輪で進む"],"correct":3},{"word":"up","options":["こわがって／心配して","ストップウォッチ","前へ","上へ／動詞と組になり意味を足す"],"correct":3},{"word":"finish","options":["ほほえむ","取る、持っていく／一歩進む","車輪で転がってやって来る","終える、終わる"],"correct":3},{"word":"line","options":["ちょうど、たった今","きまり、ルール","外へ／動詞と組になり意味を足す","線、列"],"correct":3},{"word":"skateboard","options":["今日","スケートボード","ストップウォッチ","線、列"],"correct":1},{"word":"take","options":["取る、持っていく／一歩進む","取り出す","車輪で転がってやって来る","終える、終わる"],"correct":0},{"word":"out","options":["He is の短い形","手／手渡す","外へ／動詞と組になり意味を足す","こわがって／心配して"],"correct":2},{"word":"stopwatch","options":["最後の","足、足先","人","ストップウォッチ"],"correct":3},{"word":"rule","options":["外へ／動詞と組になり意味を足す","きまり、ルール","二つの、二つ","賞"],"correct":1},{"word":"simple","options":["He is の短い形","賞","最後の","簡単な"],"correct":3},{"word":"forward","options":["今日","足、足先","前へ","カメ"],"correct":2},{"word":"feet ← foot","options":["手／手渡す","きまり、ルール","タイマー","足、足先"],"correct":3},{"word":"past","options":["〜で、〜に","〜なので","〜より","〜の前を通り過ぎて"],"correct":3},{"word":"us","options":["私たちの","私たちを、私たちに","私のもの","あなたは、あなたを"],"correct":1},{"word":"last","options":["賞","最後の","He is の短い形","簡単な"],"correct":1},{"word":"just","options":["人","ちょうど、たった今","競走","He is の短い形"],"correct":1},{"word":"before","options":["〜として／〜のように","〜より","〜の前、〜する前に","〜するころには"],"correct":2},{"word":"timer","options":["前へ","タイマー","二つの、二つ","ちょうど、たった今"],"correct":1},{"word":"hand","options":["手／手渡す","タイマー","賞","ちょうど、たった今"],"correct":0},{"word":"award","options":["今日","賞","後ろへ、戻って","足、足先"],"correct":1},{"word":"afraid","options":["こわがって／心配して","人","最後の","後ろへ、戻って"],"correct":0},{"word":"two","options":["He is の短い形","二つの、二つ","後ろへ、戻って","ストップウォッチ"],"correct":1},{"word":"smile","options":["取る、持っていく／一歩進む","二日かかる競走。two-day が race を説明する","車輪で転がってやって来る","ほほえむ"],"correct":3},{"word":"quick","options":["手厳しい、容赦のない","遅い","すばやい","速い"],"correct":2},{"word":"back","options":["上へ／動詞と組になり意味を足す","線、列","He is の短い形","後ろへ、戻って"],"correct":3},{"word":"He's","options":["最後の","カメ","He is の短い形","スケートボード"],"correct":2},{"word":"roll up","options":["転がる、車輪で進む","車輪で転がってやって来る","歩いてそばを通りすぎる","取る、持っていく／一歩進む"],"correct":1},{"word":"take out","options":["取る、持っていく／一歩進む","勝つ","取り出す","歩いてそばを通りすぎる"],"correct":2},{"word":"walk past","options":["勝つ","取る、持っていく／一歩進む","ほほえむ","歩いてそばを通りすぎる"],"correct":3},{"word":"two-day race","options":["終える、終わる","二日かかる競走。two-day が race を説明する","ほほえむ","歩いてそばを通りすぎる"],"correct":1}]</script></main>
 </body>
 </html>

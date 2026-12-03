@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第3章 桃太郎とおやつチーム｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="3" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>29語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/03.mp3?v=6626a9563295">
@@ -58,6 +63,61 @@
 <li lang="en">looks</li>
 <li lang="en">eat</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../02/">前の章</a><a rel="next" href="../04/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../02/">前の章</a><a rel="next" href="../04/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">rice dumpling</dt><dd>きびだんご</dd></div>
+<div><dt lang="en">river</dt><dd>川</dd></div>
+<div><dt lang="en">come along</dt><dd>やって来る</dd></div>
+<div><dt lang="en">each</dt><dd>それぞれに</dd></div>
+<div><dt lang="en">leader</dt><dd>リーダー</dd></div>
+<div><dt lang="en">snack</dt><dd>おやつ</dd></div>
+<div><dt lang="en">has ← have</dt><dd>持っている／完了形を作る</dd></div>
+<div><dt lang="en">three</dt><dd>三つの、三つ</dd></div>
+<div><dt lang="en">meet</dt><dd>会う</dd></div>
+<div><dt lang="en">by</dt><dd>〜のそばに／〜までに／〜によって</dd></div>
+<div><dt lang="en">like</dt><dd>好きだ／〜のような</dd></div>
+<div><dt lang="en">dog</dt><dd>犬</dd></div>
+<div><dt lang="en">come</dt><dd>来る</dd></div>
+<div><dt lang="en">along</dt><dd>〜に沿って／come along で「やって来る」</dd></div>
+<div><dt lang="en">their</dt><dd>彼らの、それらの</dd></div>
+<div><dt lang="en">ship</dt><dd>船</dd></div>
+<div><dt lang="en">still</dt><dd>まだ／じっと</dd></div>
+<div><dt lang="en">there</dt><dd>そこに／there is で「〜がある」</dd></div>
+<div><dt lang="en">they</dt><dd>彼らは、それらは</dd></div>
+<div><dt lang="en">time</dt><dd>時間</dd></div>
+<div><dt lang="en">for</dt><dd>〜のために／〜の間</dd></div>
+<div><dt lang="en">of</dt><dd>〜の</dd></div>
+<div><dt lang="en">them</dt><dd>彼らを、それらを</dd></div>
+<div><dt lang="en">one</dt><dd>一つの、一つ／前に出た物の代わり</dd></div>
+<div><dt lang="en">eat</dt><dd>食べる</dd></div>
+<div><dt lang="en">its</dt><dd>それの</dd></div>
+<div><dt lang="en">now</dt><dd>今</dd></div>
+<div><dt lang="en">our</dt><dd>私たちの</dd></div>
+<div><dt lang="en">lunch</dt><dd>昼ごはん</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"rice dumpling","options":["まだ／じっと","きびだんご","川","今"],"correct":1},{"word":"river","options":["船","川","きびだんご","リーダー"],"correct":1},{"word":"come along","options":["おやつ","会う","やって来る","持っている／完了形を作る"],"correct":2},{"word":"each","options":["それぞれに","彼らの、それらの","彼らは、それらは","私たちの"],"correct":0},{"word":"leader","options":["リーダー","そこに／there is で「〜がある」","今","好きだ／〜のような"],"correct":0},{"word":"snack","options":["やって来る","おやつ","会う","食べる"],"correct":1},{"word":"has ← have","options":["やって来る","食べる","会う","持っている／完了形を作る"],"correct":3},{"word":"three","options":["リーダー","そこに／there is で「〜がある」","三つの、三つ","まだ／じっと"],"correct":2},{"word":"meet","options":["やって来る","食べる","おやつ","会う"],"correct":3},{"word":"by","options":["〜の","〜のために／〜の間","〜に沿って／come along で「やって来る」","〜のそばに／〜までに／〜によって"],"correct":3},{"word":"like","options":["好きだ／〜のような","まだ／じっと","船","犬"],"correct":0},{"word":"dog","options":["三つの、三つ","犬","川","昼ごはん"],"correct":1},{"word":"come","options":["会う","おやつ","来る","食べる"],"correct":2},{"word":"along","options":["〜のそばに／〜までに／〜によって","〜のために／〜の間","〜に沿って／come along で「やって来る」","〜の"],"correct":2},{"word":"their","options":["それぞれに","私たちの","彼らの、それらの","それの"],"correct":2},{"word":"ship","options":["船","川","昼ごはん","三つの、三つ"],"correct":0},{"word":"still","options":["三つの、三つ","リーダー","まだ／じっと","犬"],"correct":2},{"word":"there","options":["きびだんご","三つの、三つ","時間","そこに／there is で「〜がある」"],"correct":3},{"word":"they","options":["彼らの、それらの","それぞれに","私たちの","彼らは、それらは"],"correct":3},{"word":"time","options":["時間","そこに／there is で「〜がある」","川","三つの、三つ"],"correct":0},{"word":"for","options":["〜のために／〜の間","一つの、一つ／前に出た物の代わり","〜のそばに／〜までに／〜によって","〜に沿って／come along で「やって来る」"],"correct":0},{"word":"of","options":["一つの、一つ／前に出た物の代わり","〜のために／〜の間","〜に沿って／come along で「やって来る」","〜の"],"correct":3},{"word":"them","options":["彼らを、それらを","私たちの","それぞれに","彼らは、それらは"],"correct":0},{"word":"one","options":["〜の","〜のために／〜の間","〜のそばに／〜までに／〜によって","一つの、一つ／前に出た物の代わり"],"correct":3},{"word":"eat","options":["会う","おやつ","持っている／完了形を作る","食べる"],"correct":3},{"word":"its","options":["私たちの","彼らを、それらを","それの","それぞれに"],"correct":2},{"word":"now","options":["三つの、三つ","時間","昼ごはん","今"],"correct":3},{"word":"our","options":["それの","それぞれに","彼らを、それらを","私たちの"],"correct":3},{"word":"lunch","options":["川","犬","まだ／じっと","昼ごはん"],"correct":3}]</script></main>
 </body>
 </html>

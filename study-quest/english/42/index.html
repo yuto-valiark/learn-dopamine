@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第42章 ラプンツェルがエレベーターを直す日｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="42" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>27語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/42.mp3?v=a583603a663e">
@@ -61,6 +66,59 @@
 <li lang="en">she could reach</li>
 <li lang="en">I ordered</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../41/">前の章</a><a rel="next" href="../43/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../41/">前の章</a><a rel="next" href="../43/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">tower</dt><dd>塔</dd></div>
+<div><dt lang="en">rope</dt><dd>ロープ</dd></div>
+<div><dt lang="en">wheelchair</dt><dd>車いす</dd></div>
+<div><dt lang="en">assistance</dt><dd>助け</dd></div>
+<div><dt lang="en">tired</dt><dd>疲れた／うんざりした</dd></div>
+<div><dt lang="en">hair</dt><dd>髪、毛</dd></div>
+<div><dt lang="en">whenever</dt><dd>するときはいつでも、…たびに</dd></div>
+<div><dt lang="en">built ← build</dt><dd>を、組み立てる、造る、建造する、建築する</dd></div>
+<div><dt lang="en">willing</dt><dd>喜んでする</dd></div>
+<div><dt lang="en">halfway</dt><dd>中途で、中途まで</dd></div>
+<div><dt lang="en">riding ← ride</dt><dd>乗る／乗せてもらうこと、迎え</dd></div>
+<div><dt lang="en">climb</dt><dd>を、よじ登る、登る</dd></div>
+<div><dt lang="en">tug</dt><dd>ぐいと引く、強く引っ張る</dd></div>
+<div><dt lang="en">weight</dt><dd>重さ、おもり</dd></div>
+<div><dt lang="en">suppose</dt><dd>と、仮定する、考えてみる、…であるとする</dd></div>
+<div><dt lang="en">baker</dt><dd>パン屋、パン焼き職人</dd></div>
+<div><dt lang="en">thick</dt><dd>厚い、太い</dd></div>
+<div><dt lang="en">thinner</dt><dd>より薄い、より細い</dd></div>
+<div><dt lang="en">cart</dt><dd>二輪車、荷馬車、荷車</dd></div>
+<div><dt lang="en">upset</dt><dd>動揺する、がっかりする</dd></div>
+<div><dt lang="en">visual</dt><dd>視覚の</dd></div>
+<div><dt lang="en">depend</dt><dd>頼る、依存する、当てにする</dd></div>
+<div><dt lang="en">height</dt><dd>高さ</dd></div>
+<div><dt lang="en">lower</dt><dd>低くする／より低い</dd></div>
+<div><dt lang="en">passenger</dt><dd>乗客、旅客、船客</dd></div>
+<div><dt lang="en">rose ← rise</dt><dd>上がる、のぼる</dd></div>
+<div><dt lang="en">depend on</dt><dd>〜に頼る、〜しだいである</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"tower","options":["するときはいつでも、…たびに","塔","重さ、おもり","中途で、中途まで"],"correct":1},{"word":"rope","options":["助け","二輪車、荷馬車、荷車","ロープ","するときはいつでも、…たびに"],"correct":2},{"word":"wheelchair","options":["低くする／より低い","頼る、依存する、当てにする","上がる、のぼる","車いす"],"correct":3},{"word":"assistance","options":["中途で、中途まで","二輪車、荷馬車、荷車","助け","と、仮定する、考えてみる、…であるとする"],"correct":2},{"word":"tired","options":["疲れた／うんざりした","高さ","パン屋、パン焼き職人","乗客、旅客、船客"],"correct":0},{"word":"hair","options":["髪、毛","中途で、中途まで","ロープ","重さ、おもり"],"correct":0},{"word":"whenever","options":["二輪車、荷馬車、荷車","するときはいつでも、…たびに","塔","疲れた／うんざりした"],"correct":1},{"word":"built ← build","options":["するときはいつでも、…たびに","を、組み立てる、造る、建造する、建築する","高さ","と、仮定する、考えてみる、…であるとする"],"correct":1},{"word":"willing","options":["上がる、のぼる","喜んでする","〜に頼る、〜しだいである","ぐいと引く、強く引っ張る"],"correct":1},{"word":"halfway","options":["重さ、おもり","するときはいつでも、…たびに","中途で、中途まで","塔"],"correct":2},{"word":"riding ← ride","options":["上がる、のぼる","〜に頼る、〜しだいである","ぐいと引く、強く引っ張る","乗る／乗せてもらうこと、迎え"],"correct":3},{"word":"climb","options":["を、よじ登る、登る","塔","視覚の","重さ、おもり"],"correct":0},{"word":"tug","options":["動揺する、がっかりする","上がる、のぼる","ぐいと引く、強く引っ張る","低くする／より低い"],"correct":2},{"word":"weight","options":["重さ、おもり","を、組み立てる、造る、建造する、建築する","助け","二輪車、荷馬車、荷車"],"correct":0},{"word":"suppose","options":["助け","疲れた／うんざりした","と、仮定する、考えてみる、…であるとする","視覚の"],"correct":2},{"word":"baker","options":["と、仮定する、考えてみる、…であるとする","重さ、おもり","視覚の","パン屋、パン焼き職人"],"correct":3},{"word":"thick","options":["笑い、笑い声","厚い、太い","より薄い、より細い","深い"],"correct":1},{"word":"thinner","options":["厚い、太い","よい、上手な","ごめんなさい、残念な","より薄い、より細い"],"correct":3},{"word":"cart","options":["高さ","を、よじ登る、登る","二輪車、荷馬車、荷車","塔"],"correct":2},{"word":"upset","options":["頼る、依存する、当てにする","動揺する、がっかりする","喜んでする","車いす"],"correct":1},{"word":"visual","options":["助け","塔","を、組み立てる、造る、建造する、建築する","視覚の"],"correct":3},{"word":"depend","options":["低くする／より低い","上がる、のぼる","車いす","頼る、依存する、当てにする"],"correct":3},{"word":"height","options":["高さ","するときはいつでも、…たびに","二輪車、荷馬車、荷車","乗客、旅客、船客"],"correct":0},{"word":"lower","options":["低くする／より低い","頼る、依存する、当てにする","乗る／乗せてもらうこと、迎え","動揺する、がっかりする"],"correct":0},{"word":"passenger","options":["するときはいつでも、…たびに","塔","視覚の","乗客、旅客、船客"],"correct":3},{"word":"rose ← rise","options":["頼る、依存する、当てにする","上がる、のぼる","車いす","喜んでする"],"correct":1},{"word":"depend on","options":["〜に頼る、〜しだいである","車いす","上がる、のぼる","動揺する、がっかりする"],"correct":0}]</script></main>
 </body>
 </html>

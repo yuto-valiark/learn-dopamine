@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第40章 未来のユウトから来た展示品｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="40" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>31語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/40.mp3?v=5aa51559960c">
@@ -62,6 +67,63 @@
 <li lang="en">that</li>
 <li lang="en">you used</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../39/">前の章</a><a rel="next" href="../41/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../39/">前の章</a><a rel="next" href="../41/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">exhibit</dt><dd>展示</dd></div>
+<div><dt lang="en">future</dt><dd>未来</dd></div>
+<div><dt lang="en">household</dt><dd>世帯、家庭</dd></div>
+<div><dt lang="en">regularly</dt><dd>ふだん、定期的に</dd></div>
+<div><dt lang="en">purchase</dt><dd>購入</dd></div>
+<div><dt lang="en">century</dt><dd>世紀</dd></div>
+<div><dt lang="en">forty</dt><dd>40、40の記号</dd></div>
+<div><dt lang="en">during</dt><dd>の間に、…中に</dd></div>
+<div><dt lang="en">cupboard</dt><dd>食器だな</dd></div>
+<div><dt lang="en">typical</dt><dd>典型的な、代表的な</dd></div>
+<div><dt lang="en">album</dt><dd>アルバム</dd></div>
+<div><dt lang="en">national</dt><dd>全国的な</dd></div>
+<div><dt lang="en">circle</dt><dd>円、輪／丸をつける</dd></div>
+<div><dt lang="en">background</dt><dd>背景、遠景</dd></div>
+<div><dt lang="en">leftover</dt><dd>残りの、食べ残りの</dd></div>
+<div><dt lang="en">pasta</dt><dd>パスタ</dd></div>
+<div><dt lang="en">wallet</dt><dd>紙入れ、財布</dd></div>
+<div><dt lang="en">shopping</dt><dd>買物、買物の、買物のための</dd></div>
+<div><dt lang="en">thirty</dt><dd>30、30の記号</dd></div>
+<div><dt lang="en">four</dt><dd>4、4の記号</dd></div>
+<div><dt lang="en">argument</dt><dd>論争、口論</dd></div>
+<div><dt lang="en">agreement</dt><dd>一致、調和、同意</dd></div>
+<div><dt lang="en">margin</dt><dd>へり、縁、端</dd></div>
+<div><dt lang="en">cousin</dt><dd>いとこ</dd></div>
+<div><dt lang="en">idea</dt><dd>考え、思考、考えること</dd></div>
+<div><dt lang="en">special</dt><dd>特別な、並はずれた、例外的な</dd></div>
+<div><dt lang="en">ceremony</dt><dd>儀式</dd></div>
+<div><dt lang="en">store</dt><dd>保管する／店</dd></div>
+<div><dt lang="en">importance</dt><dd>重要性、重大さ</dd></div>
+<div><dt lang="en">middle</dt><dd>まん中の</dd></div>
+<div><dt lang="en">come from</dt><dd>〜から来る、〜に由来する</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"exhibit","options":["残りの、食べ残りの","世紀","展示","重要性、重大さ"],"correct":2},{"word":"future","options":["まん中の","考え、思考、考えること","未来","論争、口論"],"correct":2},{"word":"household","options":["論争、口論","世帯、家庭","購入","背景、遠景"],"correct":1},{"word":"regularly","options":["30、30の記号","儀式","ふだん、定期的に","へり、縁、端"],"correct":2},{"word":"purchase","options":["40、40の記号","重要性、重大さ","ふだん、定期的に","購入"],"correct":3},{"word":"century","options":["の間に、…中に","紙入れ、財布","世紀","重要性、重大さ"],"correct":2},{"word":"forty","options":["購入","40、40の記号","まん中の","30、30の記号"],"correct":1},{"word":"during","options":["食器だな","残りの、食べ残りの","購入","の間に、…中に"],"correct":3},{"word":"cupboard","options":["いとこ","特別な、並はずれた、例外的な","食器だな","紙入れ、財布"],"correct":2},{"word":"typical","options":["全国的な","狭い","暗い、濃い","典型的な、代表的な"],"correct":3},{"word":"album","options":["ふだん、定期的に","いとこ","アルバム","未来"],"correct":2},{"word":"national","options":["笑い、笑い声","典型的な、代表的な","難しい","全国的な"],"correct":3},{"word":"circle","options":["円、輪／丸をつける","へり、縁、端","紙入れ、財布","未来"],"correct":0},{"word":"background","options":["背景、遠景","未来","展示","紙入れ、財布"],"correct":0},{"word":"leftover","options":["30、30の記号","考え、思考、考えること","残りの、食べ残りの","購入"],"correct":2},{"word":"pasta","options":["一致、調和、同意","へり、縁、端","残りの、食べ残りの","パスタ"],"correct":3},{"word":"wallet","options":["紙入れ、財布","儀式","重要性、重大さ","考え、思考、考えること"],"correct":0},{"word":"shopping","options":["一致、調和、同意","アルバム","40、40の記号","買物、買物の、買物のための"],"correct":3},{"word":"thirty","options":["背景、遠景","論争、口論","購入","30、30の記号"],"correct":3},{"word":"four","options":["考え、思考、考えること","論争、口論","世帯、家庭","4、4の記号"],"correct":3},{"word":"argument","options":["ふだん、定期的に","いとこ","特別な、並はずれた、例外的な","論争、口論"],"correct":3},{"word":"agreement","options":["重要性、重大さ","ふだん、定期的に","儀式","一致、調和、同意"],"correct":3},{"word":"margin","options":["考え、思考、考えること","へり、縁、端","アルバム","パスタ"],"correct":1},{"word":"cousin","options":["いとこ","未来","考え、思考、考えること","儀式"],"correct":0},{"word":"idea","options":["残りの、食べ残りの","食器だな","紙入れ、財布","考え、思考、考えること"],"correct":3},{"word":"special","options":["世紀","30、30の記号","ふだん、定期的に","特別な、並はずれた、例外的な"],"correct":3},{"word":"ceremony","options":["4、4の記号","考え、思考、考えること","の間に、…中に","儀式"],"correct":3},{"word":"store","options":["〜から来る、〜に由来する","保管する／店","観察する","議論する、論争する、言い争う"],"correct":1},{"word":"importance","options":["背景、遠景","一致、調和、同意","ふだん、定期的に","重要性、重大さ"],"correct":3},{"word":"middle","options":["30、30の記号","まん中の","買物、買物の、買物のための","未来"],"correct":1},{"word":"come from","options":["〜から来る、〜に由来する","を寄贈する、寄付する","保管する／店","気分を一新させる、再び元気になる"],"correct":0}]</script></main>
 </body>
 </html>

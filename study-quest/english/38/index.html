@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第38章 金太郎と山の落としもの屋｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="38" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>38語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/38.mp3?v=18b74e0a9a96">
@@ -64,6 +69,70 @@
 <li lang="en">not</li>
 <li lang="en">better</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../37/">前の章</a><a rel="next" href="../39/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../37/">前の章</a><a rel="next" href="../39/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">trail</dt><dd>山道</dd></div>
+<div><dt lang="en">steep</dt><dd>急な</dd></div>
+<div><dt lang="en">slippery</dt><dd>滑りやすい</dd></div>
+<div><dt lang="en">bear</dt><dd>熊</dd></div>
+<div><dt lang="en">stump</dt><dd>切り株</dd></div>
+<div><dt lang="en">hiker</dt><dd>登山者</dd></div>
+<div><dt lang="en">emergency</dt><dd>緊急事態</dd></div>
+<div><dt lang="en">avoid</dt><dd>避ける</dd></div>
+<div><dt lang="en">valley</dt><dd>谷</dd></div>
+<div><dt lang="en">cap</dt><dd>帽子／ふた</dd></div>
+<div><dt lang="en">string</dt><dd>ひも、糸</dd></div>
+<div><dt lang="en">tree</dt><dd>木</dd></div>
+<div><dt lang="en">larger</dt><dd>より大きい</dd></div>
+<div><dt lang="en">villager</dt><dd>村人</dd></div>
+<div><dt lang="en">code</dt><dd>規約、おきて、慣例</dd></div>
+<div><dt lang="en">insect</dt><dd>昆虫、虫</dd></div>
+<div><dt lang="en">wriggle</dt><dd>体をくねらせる、もじもじする、身をよじらせる</dd></div>
+<div><dt lang="en">pointy</dt><dd>先がとがった</dd></div>
+<div><dt lang="en">contain</dt><dd>を、含む、入れている</dd></div>
+<div><dt lang="en">poison</dt><dd>毒</dd></div>
+<div><dt lang="en">frighten</dt><dd>をひどく驚かせる、おびえさせる</dd></div>
+<div><dt lang="en">drinking</dt><dd>飲むこと</dd></div>
+<div><dt lang="en">dead</dt><dd>生命を持っていない</dd></div>
+<div><dt lang="en">among</dt><dd>〜の間で、〜の中に</dd></div>
+<div><dt lang="en">landscape</dt><dd>風景、地形</dd></div>
+<div><dt lang="en">dependence</dt><dd>頼ること、依存、依頼</dd></div>
+<div><dt lang="en">slope</dt><dd>坂、斜面</dd></div>
+<div><dt lang="en">describe</dt><dd>を、描写する、の特徴を述べる</dd></div>
+<div><dt lang="en">rescue</dt><dd>を、救う、救助する</dd></div>
+<div><dt lang="en">lean</dt><dd>身を傾ける</dd></div>
+<div><dt lang="en">twig</dt><dd>小枝、細枝</dd></div>
+<div><dt lang="en">fur</dt><dd>（動物の）毛</dd></div>
+<div><dt lang="en">neck</dt><dd>首、首の骨</dd></div>
+<div><dt lang="en">object</dt><dd>物、対象</dd></div>
+<div><dt lang="en">alone</dt><dd>ひとりで、一つで、単独で、ただ…だけで</dd></div>
+<div><dt lang="en">belong</dt><dd>〜の持ち物だ、属する</dd></div>
+<div><dt lang="en">now that</dt><dd>今は〜なので</dd></div>
+<div><dt lang="en">away from</dt><dd>〜から離れて</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"trail","options":["ひも、糸","昆虫、虫","山道","を、救う、救助する"],"correct":2},{"word":"steep","options":["急な","今は〜なので","木","首、首の骨"],"correct":0},{"word":"slippery","options":["生命を持っていない","女の魔法使い、魔女、女妖術使い","滑りやすい","より大きい"],"correct":2},{"word":"bear","options":["木","熊","帽子／ふた","山道"],"correct":1},{"word":"stump","options":["谷","切り株","緊急事態","坂、斜面"],"correct":1},{"word":"hiker","options":["山道","規約、おきて、慣例","物、対象","登山者"],"correct":3},{"word":"emergency","options":["緊急事態","を、描写する、の特徴を述べる","先がとがった","村人"],"correct":0},{"word":"avoid","options":["身を傾ける","をひどく驚かせる、おびえさせる","体をくねらせる、もじもじする、身をよじらせる","避ける"],"correct":3},{"word":"valley","options":["頼ること、依存、依頼","登山者","帽子／ふた","谷"],"correct":3},{"word":"cap","options":["緊急事態","帽子／ふた","を、描写する、の特徴を述べる","首、首の骨"],"correct":1},{"word":"string","options":["飲むこと","熊","登山者","ひも、糸"],"correct":3},{"word":"tree","options":["木","ひとりで、一つで、単独で、ただ…だけで","規約、おきて、慣例","坂、斜面"],"correct":0},{"word":"larger","options":["より大きい","生命を持っていない","滑りやすい","短い"],"correct":0},{"word":"villager","options":["村人","山道","を、含む、入れている","小枝、細枝"],"correct":0},{"word":"code","options":["風景、地形","規約、おきて、慣例","村人","昆虫、虫"],"correct":1},{"word":"insect","options":["昆虫、虫","帽子／ふた","を、描写する、の特徴を述べる","ひも、糸"],"correct":0},{"word":"wriggle","options":["体をくねらせる、もじもじする、身をよじらせる","をひどく驚かせる、おびえさせる","避ける","身を傾ける"],"correct":0},{"word":"pointy","options":["登山者","今は〜なので","風景、地形","先がとがった"],"correct":3},{"word":"contain","options":["毒","飲むこと","を、含む、入れている","首、首の骨"],"correct":2},{"word":"poison","options":["を、含む、入れている","（動物の）毛","切り株","毒"],"correct":3},{"word":"frighten","options":["身を傾ける","をひどく驚かせる、おびえさせる","体をくねらせる、もじもじする、身をよじらせる","避ける"],"correct":1},{"word":"drinking","options":["ひも、糸","飲むこと","村人","木"],"correct":1},{"word":"dead","options":["滑りやすい","より大きい","生命を持っていない","丸い／〜の周りを"],"correct":2},{"word":"among","options":["〜の間で、〜の中に","〜の","〜から離れて","〜の持ち物だ、属する"],"correct":0},{"word":"landscape","options":["を、救う、救助する","規約、おきて、慣例","風景、地形","（動物の）毛"],"correct":2},{"word":"dependence","options":["先がとがった","坂、斜面","頼ること、依存、依頼","規約、おきて、慣例"],"correct":2},{"word":"slope","options":["昆虫、虫","首、首の骨","木","坂、斜面"],"correct":3},{"word":"describe","options":["を、描写する、の特徴を述べる","熊","小枝、細枝","風景、地形"],"correct":0},{"word":"rescue","options":["急な","昆虫、虫","規約、おきて、慣例","を、救う、救助する"],"correct":3},{"word":"lean","options":["身を傾ける","避ける","をひどく驚かせる、おびえさせる","体をくねらせる、もじもじする、身をよじらせる"],"correct":0},{"word":"twig","options":["急な","小枝、細枝","風景、地形","を、含む、入れている"],"correct":1},{"word":"fur","options":["（動物の）毛","先がとがった","頼ること、依存、依頼","ひとりで、一つで、単独で、ただ…だけで"],"correct":0},{"word":"neck","options":["を、救う、救助する","首、首の骨","規約、おきて、慣例","頼ること、依存、依頼"],"correct":1},{"word":"object","options":["ひとりで、一つで、単独で、ただ…だけで","飲むこと","物、対象","規約、おきて、慣例"],"correct":2},{"word":"alone","options":["坂、斜面","ひとりで、一つで、単独で、ただ…だけで","登山者","毒"],"correct":1},{"word":"belong","options":["〜から離れて","〜の間で、〜の中に","〜のそばに／〜までに／〜によって","〜の持ち物だ、属する"],"correct":3},{"word":"now that","options":["今は〜なので","山道","を、描写する、の特徴を述べる","谷"],"correct":0},{"word":"away from","options":["〜の前を通り過ぎて","〜の間で、〜の中に","〜から離れて","〜の持ち物だ、属する"],"correct":2}]</script></main>
 </body>
 </html>

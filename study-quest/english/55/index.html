@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>第55章 ヘンゼルとグレーテル、道しるべをつくる｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <link rel="stylesheet" href="../style.css?v=98b39c3844">
+  <script defer src="../vocabulary.js?v=799e7de33c"></script>
+  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -25,6 +26,10 @@
     <img src="../../quest-art/english.webp" width="320" height="320" alt="">
     <progress class="chapter-progress" value="55" max="60" aria-label="全60章の中の位置"></progress>
   </header>
+  <nav class="vocab-actions" aria-label="単語の練習">
+    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>9語</small></button>
+    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+  </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
     <audio aria-labelledby="sample" controls preload="metadata" src="../audio/55.mp3?v=727ba659ffab">
@@ -63,6 +68,41 @@
 <li lang="en">sure</li>
 <li lang="en">it wants</li></ol>
   </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../54/">前の章</a><a rel="next" href="../56/">次の章</a></nav></main>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../54/">前の章</a><a rel="next" href="../56/">次の章</a></nav>
+
+  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+    <header class="vocab-header">
+      <h2 id="vocab-title">単語帳</h2>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </header>
+    <div class="vocab-content" id="vocab-book">
+      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+      <dl class="vocab-words"><div><dt lang="en">branch</dt><dd>枝</dd></div>
+<div><dt lang="en">edible</dt><dd>食べられる</dd></div>
+<div><dt lang="en">fork</dt><dd>分岐点、別れ道、分流、分枝</dd></div>
+<div><dt lang="en">impossible</dt><dd>不可能な、できない</dd></div>
+<div><dt lang="en">sure</dt><dd>確固とした、確実な</dd></div>
+<div><dt lang="en">peck</dt><dd>を、くちばしでつつく</dd></div>
+<div><dt lang="en">hopped ← hop</dt><dd>ぴょんと跳ぶ</dd></div>
+<div><dt lang="en">chirp</dt><dd>チュッチュッ、と鳴く</dd></div>
+<div><dt lang="en">back of the line</dt><dd>列の一番うしろ</dd></div></dl>
+    </div>
+    <div class="vocab-content" id="vocab-quiz" hidden>
+      <section id="vocab-question">
+        <p id="vocab-progress" class="vocab-meta"></p>
+        <p class="vocab-meta">本文での意味を選ぼう</p>
+        <h3 id="vocab-word" lang="en" tabindex="-1"></h3>
+        <div id="vocab-options" class="vocab-options" role="group" aria-label="意味の選択肢"></div>
+        <p id="vocab-feedback" class="vocab-feedback" role="status"></p>
+        <button id="vocab-next" type="button" class="vocab-primary" hidden>次の単語</button>
+      </section>
+      <section id="vocab-summary" hidden>
+        <h3 id="vocab-score" tabindex="-1"></h3>
+        <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
+      </section>
+      <button type="button" data-vocab-mode="book">単語帳を見る</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="vocab-data">[{"word":"branch","options":["列の一番うしろ","を、くちばしでつつく","枝","確固とした、確実な"],"correct":2},{"word":"edible","options":["食べられる","家にいる、留守番する","思う、考える","ぴょんと跳ぶ"],"correct":0},{"word":"fork","options":["チュッチュッ、と鳴く","確固とした、確実な","分岐点、別れ道、分流、分枝","枝"],"correct":2},{"word":"impossible","options":["不可能な、できない","分岐点、別れ道、分流、分枝","確固とした、確実な","列の一番うしろ"],"correct":0},{"word":"sure","options":["確固とした、確実な","分岐点、別れ道、分流、分枝","枝","チュッチュッ、と鳴く"],"correct":0},{"word":"peck","options":["枝","チュッチュッ、と鳴く","分岐点、別れ道、分流、分枝","を、くちばしでつつく"],"correct":3},{"word":"hopped ← hop","options":["くしゃみをする","食べられる","ぴょんと跳ぶ","凍る"],"correct":2},{"word":"chirp","options":["チュッチュッ、と鳴く","不可能な、できない","列の一番うしろ","確固とした、確実な"],"correct":0},{"word":"back of the line","options":["を、くちばしでつつく","枝","チュッチュッ、と鳴く","列の一番うしろ"],"correct":3}]</script></main>
 </body>
 </html>
