@@ -9,8 +9,8 @@
   <title>練習問題｜勉強クエスト</title>
   <script defer src="../../study-account.js?v=english-history1"></script>
   <link rel="stylesheet" href="../english/style.css?v=f85034bb26">
-  <link rel="stylesheet" href="../quest.css?v=2147f6337c">
-  <script src="practice.js?v=c68c02f753" data-workbook="a0e8a0477c" data-progress="e1fe53b55f" data-figures="3ec567ce1a" defer></script>
+  <link rel="stylesheet" href="../quest.css?v=f971a176c7">
+  <script src="practice.js?v=f14aa143fa" data-workbook="a0e8a0477c" data-progress="e1fe53b55f" data-figures="3ec567ce1a" defer></script>
 </head>
 <body class="practice-page">
   <main>
@@ -105,20 +105,18 @@
           </div>
           <form method="dialog"><button type="submit">閉じる</button></form>
         </header>
-        <div class="question-list-scroll">
-          <form id="shuffle-form">
+        <form id="shuffle-form">
+          <div class="question-list-scroll">
             <fieldset id="shuffle-phases" class="shuffle-phases" aria-label="出題するフェーズ"></fieldset>
-            <div id="chapter-range" class="chapter-filter" hidden>
-              <label>最初の章<select id="range-first"></select></label>
-              <label>最後の章<select id="range-last"></select></label>
-            </div>
+          </div>
+          <div class="shuffle-footer">
             <label><input id="skip-solved" type="checkbox">正解済みを除く</label>
             <div class="shuffle-actions">
               <button id="resume-shuffle" type="button" hidden>続きから</button>
               <button id="start-shuffle" type="submit" class="primary"></button>
             </div>
-          </form>
-        </div>
+          </div>
+        </form>
       </dialog>
       <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-title">
         <header>

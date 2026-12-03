@@ -958,11 +958,6 @@ const shuffleDialog = $("shuffle-dialog");
 const shuffleForm = $("shuffle-form");
 
 function selectedPhases() {
-  if (vocabularyMode) {
-    const first = Number($("range-first").value);
-    const last = Number($("range-last").value);
-    return Array.from({ length: last - first + 1 }, (_, index) => first + index);
-  }
   return Array.from(shuffleForm.querySelectorAll("#shuffle-phases input:checked"), input => Number(input.value));
 }
 
@@ -975,33 +970,26 @@ function updateShuffleCount() {
 $("open-shuffle").addEventListener("click", () => {
   $("menu").open = false;
   const selected = shuffle?.phases || savedShuffle?.phases || [phase];
-  if (vocabularyMode) {
-    $("range-first").value = Math.min(...selected);
-    $("range-last").value = Math.max(...selected);
-  } else {
-    $("shuffle-phases").replaceChildren(...subject.phases.map((set, index) => {
-      const number = index + 1;
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.value = String(number);
-      input.checked = selected.includes(number);
-      const label = document.createElement("label");
-      label.append(input, scopeLabel(number));
-      label.title = set.title;
-      return label;
-    }));
-  }
+  $("shuffle-phases").replaceChildren(...subject.phases.map((set, index) => {
+    const number = index + 1;
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = String(number);
+    input.checked = selected.includes(number);
+    const label = document.createElement("label");
+    if (vocabularyMode) {
+      input.className = "visually-hidden";
+      input.setAttribute("aria-label", scopeLabel(number));
+    }
+    label.append(input, vocabularyMode ? String(number) : scopeLabel(number));
+    label.title = set.title;
+    return label;
+  }));
   $("resume-shuffle").hidden = !savedShuffle || Boolean(shuffle);
   updateShuffleCount();
   shuffleDialog.showModal();
 });
-shuffleForm.addEventListener("change", event => {
-  if (vocabularyMode && Number($("range-first").value) > Number($("range-last").value)) {
-    const other = event.target.id === "range-first" ? "range-last" : "range-first";
-    $(other).value = event.target.value;
-  }
-  updateShuffleCount();
-});
+shuffleForm.addEventListener("change", updateShuffleCount);
 shuffleForm.addEventListener("submit", event => {
   event.preventDefault();
   const phases = selectedPhases();
@@ -1055,12 +1043,8 @@ async function load() {
     $("phase-label").textContent = "章を選ぶ";
     $("open-shuffle").textContent = "範囲指定";
     $("shuffle-title").textContent = "単語の範囲指定";
-    $("shuffle-description").textContent = "選んだ章の単語をランダムに出題";
-    $("shuffle-phases").hidden = true;
-    $("chapter-range").hidden = false;
-    for (const id of ["range-first", "range-last"]) {
-      $(id).replaceChildren(...subject.phases.map((_, index) => new Option(scopeLabel(index + 1), index + 1)));
-    }
+    $("shuffle-description").textContent = "出題したい章をタップ（複数選べます）";
+    $("shuffle-phases").setAttribute("aria-label", "出題する章");
     $("workbook").textContent = "この章の単語帳を見る";
   }
   $("credits").hidden = token !== "social";
