@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <title>第7章 橋のトロールは休けい中｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <script defer src="../vocabulary.js?v=799e7de33c"></script>
-  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
+  <script defer src="../vocabulary.js?v=22c7c577aa"></script>
+  <link rel="stylesheet" href="../style.css?v=e9d588f896">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -27,8 +27,8 @@
     <progress class="chapter-progress" value="7" max="60" aria-label="全60章の中の位置"></progress>
   </header>
   <nav class="vocab-actions" aria-label="単語の練習">
-    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>34語</small></button>
-    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+    <a href="#vocab-book">単語帳 <small>34語</small></a>
+    <a href="#vocab-quiz" class="vocab-primary">意味の4択</a>
   </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
@@ -50,30 +50,13 @@
       <div class="story-pair"><p lang="en">“Give me a minute,” says the troll. “I&#x27;m still at the beginning.”</p><p class="story-translation">「ちょっと待って。まだ最初だから」とトロールが言います。</p></div>
     </article>
   </div>
-  <details class="workbook-answers">
-    <summary>文法ワークの答え</summary>
-    <ol><li lang="en">reading</li>
-<li lang="en">are</li>
-<li lang="en">is</li>
-<li lang="en">reading</li>
-<li lang="en">am</li>
-<li lang="en">crossing</li>
-<li lang="en">are</li>
-<li lang="en">ringing</li>
-<li lang="en">sitting</li>
-<li lang="en">are</li>
-<li lang="en">reading</li>
-<li lang="en">crossing</li></ol>
-  </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../06/">前の章</a><a rel="next" href="../08/">次の章</a></nav>
 
-  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+  <section class="vocab-section" id="vocab-book" aria-labelledby="vocab-title">
     <header class="vocab-header">
       <h2 id="vocab-title">単語帳</h2>
-      <form method="dialog"><button type="submit">閉じる</button></form>
+      <a class="vocab-primary" href="#vocab-quiz">意味の4択へ</a>
     </header>
-    <div class="vocab-content" id="vocab-book">
-      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+    <div class="vocab-content">
       <dl class="vocab-words"><div><dt lang="en">goat</dt><dd>やぎ</dd></div>
 <div><dt lang="en">bridge</dt><dd>橋</dd></div>
 <div><dt lang="en">troll</dt><dd>トロール、怪物</dd></div>
@@ -109,7 +92,13 @@
 <div><dt lang="en">detective novel</dt><dd>探偵小説</dd></div>
 <div><dt lang="en">crossing</dt><dd>横断、横切ること、渡航</dd></div></dl>
     </div>
-    <div class="vocab-content" id="vocab-quiz" hidden>
+  </section>
+  <section class="vocab-section" id="vocab-quiz" aria-labelledby="vocab-quiz-title">
+    <header class="vocab-header">
+      <h2 id="vocab-quiz-title">意味の4択</h2>
+      <a href="#vocab-book">単語帳へ</a>
+    </header>
+    <div class="vocab-content">
       <section id="vocab-question">
         <p id="vocab-progress" class="vocab-meta"></p>
         <p class="vocab-meta">本文での意味を選ぼう</p>
@@ -122,9 +111,24 @@
         <h3 id="vocab-score" tabindex="-1"></h3>
         <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
       </section>
-      <button type="button" data-vocab-mode="book">単語帳を見る</button>
     </div>
-  </dialog>
-  <script type="application/json" id="vocab-data">[{"word":"goat","options":["小説","どこに／〜する場所","初め、始まり","やぎ"],"correct":3},{"word":"bridge","options":["少し待って","どこに／〜する場所","橋","何／〜するもの"],"correct":2},{"word":"troll","options":["横断、横切ること、渡航","トロール、怪物","探偵小説","本"],"correct":1},{"word":"cross","options":["読む","鳴る／指輪","違う","渡る"],"correct":3},{"word":"scared","options":["どう、どのように","怖がっている","座る","渡る"],"correct":1},{"word":"give me a minute","options":["少し待って","探偵／探偵ものの","なぜ","初め、始まり"],"correct":0},{"word":"sitting ← sit","options":["座る","鳴る／指輪","渡る","〜にやさしくする"],"correct":0},{"word":"why","options":["瞬間、ちょっとの間","探偵／探偵ものの","なぜ","なぞめいた"],"correct":2},{"word":"read","options":["違う","座る","怖がっている","読む"],"correct":3},{"word":"what","options":["何／〜するもの","本","横断、横切ること、渡航","初め、始まり"],"correct":0},{"word":"scary","options":["やさしい、すてきな","もっと少ない、いっそう少ない、もっと少ない、さらに劣る、もっと低い","注意深い、慎重な、気をつける","こわい"],"correct":3},{"word":"detective","options":["探偵／探偵ものの","本","横断、横切ること、渡航","トロール、怪物"],"correct":0},{"word":"novel","options":["小説","探偵／探偵ものの","どこに／〜する場所","何／〜するもの"],"correct":0},{"word":"beside","options":["〜に沿って／come along で「やって来る」","〜のそばに","〜の上へ","〜も"],"correct":1},{"word":"title","options":["どこに／〜する場所","題名","瞬間、ちょっとの間","トロール、怪物"],"correct":1},{"word":"mysterious","options":["探偵小説","ランタン","どこに／〜する場所","なぞめいた"],"correct":3},{"word":"lantern","options":["are not の短い形","小説","横断、横切ること、渡航","ランタン"],"correct":3},{"word":"different","options":["違う","止まる、やめる","読む","鳴る／指輪"],"correct":0},{"word":"book","options":["本","なぜ","探偵／探偵ものの","トロール、怪物"],"correct":0},{"word":"step","options":["なぞめいた","I am の短い形","一歩／足を踏み出す","どこに／〜する場所"],"correct":2},{"word":"onto","options":["〜できた／〜できるかも","〜のそばに","そのほかに、それ以外に","〜の上へ"],"correct":3},{"word":"bell","options":["ベル、鈴","なぞめいた","本","題名"],"correct":0},{"word":"ring","options":["読む","鳴る／指輪","怖がっている","座る"],"correct":1},{"word":"where","options":["本","何／〜するもの","どこに／〜する場所","初め、始まり"],"correct":2},{"word":"stop","options":["止まる、やめる","違う","怖がっている","読む"],"correct":0},{"word":"how","options":["鳴る／指輪","座る","どう、どのように","止まる、やめる"],"correct":2},{"word":"nice","options":["やさしい、すてきな","生命を持っていない","こわい","見たことのない、未知の"],"correct":0},{"word":"minute","options":["ランタン","なぜ","瞬間、ちょっとの間","本"],"correct":2},{"word":"beginning","options":["ランタン","小説","橋","初め、始まり"],"correct":3},{"word":"aren't","options":["I am の短い形","探偵小説","橋","are not の短い形"],"correct":3},{"word":"I'm","options":["ランタン","瞬間、ちょっとの間","探偵／探偵ものの","I am の短い形"],"correct":3},{"word":"be nice to","options":["〜にやさしくする","違う","鳴る／指輪","止まる、やめる"],"correct":0},{"word":"detective novel","options":["一歩／足を踏み出す","探偵小説","トロール、怪物","橋"],"correct":1},{"word":"crossing","options":["I am の短い形","横断、横切ること、渡航","何／〜するもの","are not の短い形"],"correct":1}]</script></main>
+  </section>
+  <script type="application/json" id="vocab-data">[{"word":"goat","options":["小説","どこに／〜する場所","初め、始まり","やぎ"],"correct":3},{"word":"bridge","options":["少し待って","どこに／〜する場所","橋","何／〜するもの"],"correct":2},{"word":"troll","options":["横断、横切ること、渡航","トロール、怪物","探偵小説","本"],"correct":1},{"word":"cross","options":["読む","鳴る／指輪","違う","渡る"],"correct":3},{"word":"scared","options":["どう、どのように","怖がっている","座る","渡る"],"correct":1},{"word":"give me a minute","options":["少し待って","探偵／探偵ものの","なぜ","初め、始まり"],"correct":0},{"word":"sitting ← sit","options":["座る","鳴る／指輪","渡る","〜にやさしくする"],"correct":0},{"word":"why","options":["瞬間、ちょっとの間","探偵／探偵ものの","なぜ","なぞめいた"],"correct":2},{"word":"read","options":["違う","座る","怖がっている","読む"],"correct":3},{"word":"what","options":["何／〜するもの","本","横断、横切ること、渡航","初め、始まり"],"correct":0},{"word":"scary","options":["やさしい、すてきな","もっと少ない、いっそう少ない、もっと少ない、さらに劣る、もっと低い","注意深い、慎重な、気をつける","こわい"],"correct":3},{"word":"detective","options":["探偵／探偵ものの","本","横断、横切ること、渡航","トロール、怪物"],"correct":0},{"word":"novel","options":["小説","探偵／探偵ものの","どこに／〜する場所","何／〜するもの"],"correct":0},{"word":"beside","options":["〜に沿って／come along で「やって来る」","〜のそばに","〜の上へ","〜も"],"correct":1},{"word":"title","options":["どこに／〜する場所","題名","瞬間、ちょっとの間","トロール、怪物"],"correct":1},{"word":"mysterious","options":["探偵小説","ランタン","どこに／〜する場所","なぞめいた"],"correct":3},{"word":"lantern","options":["are not の短い形","小説","横断、横切ること、渡航","ランタン"],"correct":3},{"word":"different","options":["違う","止まる、やめる","読む","鳴る／指輪"],"correct":0},{"word":"book","options":["本","なぜ","探偵／探偵ものの","トロール、怪物"],"correct":0},{"word":"step","options":["なぞめいた","I am の短い形","一歩／足を踏み出す","どこに／〜する場所"],"correct":2},{"word":"onto","options":["〜できた／〜できるかも","〜のそばに","そのほかに、それ以外に","〜の上へ"],"correct":3},{"word":"bell","options":["ベル、鈴","なぞめいた","本","題名"],"correct":0},{"word":"ring","options":["読む","鳴る／指輪","怖がっている","座る"],"correct":1},{"word":"where","options":["本","何／〜するもの","どこに／〜する場所","初め、始まり"],"correct":2},{"word":"stop","options":["止まる、やめる","違う","怖がっている","読む"],"correct":0},{"word":"how","options":["鳴る／指輪","座る","どう、どのように","止まる、やめる"],"correct":2},{"word":"nice","options":["やさしい、すてきな","生命を持っていない","こわい","見たことのない、未知の"],"correct":0},{"word":"minute","options":["ランタン","なぜ","瞬間、ちょっとの間","本"],"correct":2},{"word":"beginning","options":["ランタン","小説","橋","初め、始まり"],"correct":3},{"word":"aren't","options":["I am の短い形","探偵小説","橋","are not の短い形"],"correct":3},{"word":"I'm","options":["ランタン","瞬間、ちょっとの間","探偵／探偵ものの","I am の短い形"],"correct":3},{"word":"be nice to","options":["〜にやさしくする","違う","鳴る／指輪","止まる、やめる"],"correct":0},{"word":"detective novel","options":["一歩／足を踏み出す","探偵小説","トロール、怪物","橋"],"correct":1},{"word":"crossing","options":["I am の短い形","横断、横切ること、渡航","何／〜するもの","are not の短い形"],"correct":1}]</script>
+  <details class="workbook-answers">
+    <summary>文法ワークの答え</summary>
+    <ol><li lang="en">reading</li>
+<li lang="en">are</li>
+<li lang="en">is</li>
+<li lang="en">reading</li>
+<li lang="en">am</li>
+<li lang="en">crossing</li>
+<li lang="en">are</li>
+<li lang="en">ringing</li>
+<li lang="en">sitting</li>
+<li lang="en">are</li>
+<li lang="en">reading</li>
+<li lang="en">crossing</li></ol>
+  </details>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../06/">前の章</a><a rel="next" href="../08/">次の章</a></nav></main>
 </body>
 </html>

@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <title>第4章 からっぽの箱｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <script defer src="../vocabulary.js?v=799e7de33c"></script>
-  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
+  <script defer src="../vocabulary.js?v=22c7c577aa"></script>
+  <link rel="stylesheet" href="../style.css?v=e9d588f896">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -27,8 +27,8 @@
     <progress class="chapter-progress" value="4" max="60" aria-label="全60章の中の位置"></progress>
   </header>
   <nav class="vocab-actions" aria-label="単語の練習">
-    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>32語</small></button>
-    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+    <a href="#vocab-book">単語帳 <small>32語</small></a>
+    <a href="#vocab-quiz" class="vocab-primary">意味の4択</a>
   </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
@@ -49,30 +49,13 @@
       <div class="story-pair"><p lang="en">“Yes,” says Nozomi. She puts her homework inside. “My homework needs a quiet place.”</p><p class="story-translation">「うん」とのぞみは宿題を入れます。「宿題に静かな場所がいるの」</p></div>
     </article>
   </div>
-  <details class="workbook-answers">
-    <summary>文法ワークの答え</summary>
-    <ol><li lang="en">Do</li>
-<li lang="en">Does</li>
-<li lang="en">make</li>
-<li lang="en">Do</li>
-<li lang="en">doesn&#x27;t</li>
-<li lang="en">don&#x27;t</li>
-<li lang="en">need</li>
-<li lang="en">hear</li>
-<li lang="en">Do</li>
-<li lang="en">Does</li>
-<li lang="en">don&#x27;t</li>
-<li lang="en">need</li></ol>
-  </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../03/">前の章</a><a rel="next" href="../05/">次の章</a></nav>
 
-  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+  <section class="vocab-section" id="vocab-book" aria-labelledby="vocab-title">
     <header class="vocab-header">
       <h2 id="vocab-title">単語帳</h2>
-      <form method="dialog"><button type="submit">閉じる</button></form>
+      <a class="vocab-primary" href="#vocab-quiz">意味の4択へ</a>
     </header>
-    <div class="vocab-content" id="vocab-book">
-      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+    <div class="vocab-content">
       <dl class="vocab-words"><div><dt lang="en">find</dt><dd>見つける</dd></div>
 <div><dt lang="en">under</dt><dd>〜の下に</dd></div>
 <div><dt lang="en">pet</dt><dd>ペット</dd></div>
@@ -106,7 +89,13 @@
 <div><dt lang="en">wrapping paper</dt><dd>包装紙</dd></div>
 <div><dt lang="en">shape</dt><dd>形</dd></div></dl>
     </div>
-    <div class="vocab-content" id="vocab-quiz" hidden>
+  </section>
+  <section class="vocab-section" id="vocab-quiz" aria-labelledby="vocab-quiz-title">
+    <header class="vocab-header">
+      <h2 id="vocab-quiz-title">意味の4択</h2>
+      <a href="#vocab-book">単語帳へ</a>
+    </header>
+    <div class="vocab-content">
       <section id="vocab-question">
         <p id="vocab-progress" class="vocab-meta"></p>
         <p class="vocab-meta">本文での意味を選ぼう</p>
@@ -119,9 +108,24 @@
         <h3 id="vocab-score" tabindex="-1"></h3>
         <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
       </section>
-      <button type="button" data-vocab-mode="book">単語帳を見る</button>
     </div>
-  </dialog>
-  <script type="application/json" id="vocab-data">[{"word":"find","options":["描く","音を立てる","見つける","必要とする"],"correct":2},{"word":"under","options":["〜といっしょに／〜で","〜のすぐそばに","〜かもしれない／〜してよい","〜の下に"],"correct":3},{"word":"pet","options":["ペット","箱","マーカーペン","紙"],"correct":0},{"word":"sound","options":["次の、隣の","音","場所","does not の短い形"],"correct":1},{"word":"ear","options":["包むための／包装","耳","中に、内側","does not の短い形"],"correct":1},{"word":"quiet","options":["形","does not の短い形","中に、内側","静かな"],"correct":3},{"word":"box","options":["箱","中に、内側","場所","耳"],"correct":0},{"word":"make","options":["見つける","置く、入れる","必要とする","作る／〜にする"],"correct":3},{"word":"put","options":["見つける","音を立てる","置く、入れる","描く"],"correct":2},{"word":"his","options":["彼の","彼女を、彼女に／彼女の","彼女は","私たちのもの、我々のもの"],"correct":0},{"word":"next","options":["次の、隣の","中に、内側","静かな","星"],"correct":0},{"word":"empty","options":["場所","do not の短い形","中に、内側","からっぽの"],"correct":3},{"word":"she","options":["ぼくは、私は","彼女は","彼女を、彼女に／彼女の","彼の"],"correct":1},{"word":"draw","options":["必要とする","見つける","置く、入れる","描く"],"correct":3},{"word":"star","options":["星","紙","マーカーペン","音"],"correct":0},{"word":"shaped","options":["ごめんなさい、残念な","とても小さい","おいしい","表面が平らでない"],"correct":3},{"word":"lid","options":["箱","ふた","を、使う、用いる","マーカーペン"],"correct":1},{"word":"with","options":["〜の下に","〜から","〜といっしょに／〜で","〜のすぐそばに"],"correct":2},{"word":"marker","options":["星","次の、隣の","音","マーカーペン"],"correct":3},{"word":"use","options":["次の、隣の","マーカーペン","を、使う、用いる","箱"],"correct":2},{"word":"wrapping","options":["does not の短い形","中に、内側","からっぽの","包むための／包装"],"correct":3},{"word":"paper","options":["音","紙","を、使う、用いる","場所"],"correct":1},{"word":"need","options":["必要とする","作る／〜にする","見つける","描く"],"correct":0},{"word":"her","options":["彼らを、それらを","彼女は","彼女を、彼女に／彼女の","彼の"],"correct":2},{"word":"inside","options":["中に、内側","ふた","からっぽの","形"],"correct":0},{"word":"place","options":["does not の短い形","からっぽの","場所","星"],"correct":2},{"word":"don't","options":["do not の短い形","マーカーペン","場所","音"],"correct":0},{"word":"doesn't","options":["マーカーペン","does not の短い形","ふた","を、使う、用いる"],"correct":1},{"word":"next to","options":["〜といっしょに／〜で","〜の代わりに","〜の下に","〜のすぐそばに"],"correct":3},{"word":"make a sound","options":["音を立てる","描く","置く、入れる","見つける"],"correct":0},{"word":"wrapping paper","options":["中に、内側","星","包装紙","紙"],"correct":2},{"word":"shape","options":["静かな","星","マーカーペン","形"],"correct":3}]</script></main>
+  </section>
+  <script type="application/json" id="vocab-data">[{"word":"find","options":["描く","音を立てる","見つける","必要とする"],"correct":2},{"word":"under","options":["〜といっしょに／〜で","〜のすぐそばに","〜かもしれない／〜してよい","〜の下に"],"correct":3},{"word":"pet","options":["ペット","箱","マーカーペン","紙"],"correct":0},{"word":"sound","options":["次の、隣の","音","場所","does not の短い形"],"correct":1},{"word":"ear","options":["包むための／包装","耳","中に、内側","does not の短い形"],"correct":1},{"word":"quiet","options":["形","does not の短い形","中に、内側","静かな"],"correct":3},{"word":"box","options":["箱","中に、内側","場所","耳"],"correct":0},{"word":"make","options":["見つける","置く、入れる","必要とする","作る／〜にする"],"correct":3},{"word":"put","options":["見つける","音を立てる","置く、入れる","描く"],"correct":2},{"word":"his","options":["彼の","彼女を、彼女に／彼女の","彼女は","私たちのもの、我々のもの"],"correct":0},{"word":"next","options":["次の、隣の","中に、内側","静かな","星"],"correct":0},{"word":"empty","options":["場所","do not の短い形","中に、内側","からっぽの"],"correct":3},{"word":"she","options":["ぼくは、私は","彼女は","彼女を、彼女に／彼女の","彼の"],"correct":1},{"word":"draw","options":["必要とする","見つける","置く、入れる","描く"],"correct":3},{"word":"star","options":["星","紙","マーカーペン","音"],"correct":0},{"word":"shaped","options":["ごめんなさい、残念な","とても小さい","おいしい","表面が平らでない"],"correct":3},{"word":"lid","options":["箱","ふた","を、使う、用いる","マーカーペン"],"correct":1},{"word":"with","options":["〜の下に","〜から","〜といっしょに／〜で","〜のすぐそばに"],"correct":2},{"word":"marker","options":["星","次の、隣の","音","マーカーペン"],"correct":3},{"word":"use","options":["次の、隣の","マーカーペン","を、使う、用いる","箱"],"correct":2},{"word":"wrapping","options":["does not の短い形","中に、内側","からっぽの","包むための／包装"],"correct":3},{"word":"paper","options":["音","紙","を、使う、用いる","場所"],"correct":1},{"word":"need","options":["必要とする","作る／〜にする","見つける","描く"],"correct":0},{"word":"her","options":["彼らを、それらを","彼女は","彼女を、彼女に／彼女の","彼の"],"correct":2},{"word":"inside","options":["中に、内側","ふた","からっぽの","形"],"correct":0},{"word":"place","options":["does not の短い形","からっぽの","場所","星"],"correct":2},{"word":"don't","options":["do not の短い形","マーカーペン","場所","音"],"correct":0},{"word":"doesn't","options":["マーカーペン","does not の短い形","ふた","を、使う、用いる"],"correct":1},{"word":"next to","options":["〜といっしょに／〜で","〜の代わりに","〜の下に","〜のすぐそばに"],"correct":3},{"word":"make a sound","options":["音を立てる","描く","置く、入れる","見つける"],"correct":0},{"word":"wrapping paper","options":["中に、内側","星","包装紙","紙"],"correct":2},{"word":"shape","options":["静かな","星","マーカーペン","形"],"correct":3}]</script>
+  <details class="workbook-answers">
+    <summary>文法ワークの答え</summary>
+    <ol><li lang="en">Do</li>
+<li lang="en">Does</li>
+<li lang="en">make</li>
+<li lang="en">Do</li>
+<li lang="en">doesn&#x27;t</li>
+<li lang="en">don&#x27;t</li>
+<li lang="en">need</li>
+<li lang="en">hear</li>
+<li lang="en">Do</li>
+<li lang="en">Does</li>
+<li lang="en">don&#x27;t</li>
+<li lang="en">need</li></ol>
+  </details>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../03/">前の章</a><a rel="next" href="../05/">次の章</a></nav></main>
 </body>
 </html>

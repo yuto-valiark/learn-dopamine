@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <title>第17章 めがねをかけた犬｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <script defer src="../vocabulary.js?v=799e7de33c"></script>
-  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
+  <script defer src="../vocabulary.js?v=22c7c577aa"></script>
+  <link rel="stylesheet" href="../style.css?v=e9d588f896">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -27,8 +27,8 @@
     <progress class="chapter-progress" value="17" max="60" aria-label="全60章の中の位置"></progress>
   </header>
   <nav class="vocab-actions" aria-label="単語の練習">
-    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>38語</small></button>
-    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+    <a href="#vocab-book">単語帳 <small>38語</small></a>
+    <a href="#vocab-quiz" class="vocab-primary">意味の4択</a>
   </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
@@ -53,30 +53,13 @@
       <div class="story-pair"><p lang="en">“Not while I&#x27;m teaching,” says the dog. “Right now our goal is to practice a new expression.” Her tail is already moving. “If you throw it, I&#x27;ll forget the next question.”</p><p class="story-translation">「授業の間はね、だめ。今の目標は新しい表現の練習だから」 でも尻尾はもう動いています。「投げたら、次の質問を忘れちゃう」</p></div>
     </article>
   </div>
-  <details class="workbook-answers">
-    <summary>文法ワークの答え</summary>
-    <ol><li lang="en">wearing</li>
-<li lang="en">left</li>
-<li lang="en">holding</li>
-<li lang="en">drawn</li>
-<li lang="en">running</li>
-<li lang="en">made</li>
-<li lang="en">waiting</li>
-<li lang="en">closed</li>
-<li lang="en">wearing</li>
-<li lang="en">drawn</li>
-<li lang="en">left</li>
-<li lang="en">sitting</li></ol>
-  </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../16/">前の章</a><a rel="next" href="../18/">次の章</a></nav>
 
-  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+  <section class="vocab-section" id="vocab-book" aria-labelledby="vocab-title">
     <header class="vocab-header">
       <h2 id="vocab-title">単語帳</h2>
-      <form method="dialog"><button type="submit">閉じる</button></form>
+      <a class="vocab-primary" href="#vocab-quiz">意味の4択へ</a>
     </header>
-    <div class="vocab-content" id="vocab-book">
-      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+    <div class="vocab-content">
       <dl class="vocab-words"><div><dt lang="en">could</dt><dd>〜できた／〜できるかも</dd></div>
 <div><dt lang="en">glasses</dt><dd>めがね</dd></div>
 <div><dt lang="en">bench</dt><dd>ベンチ</dd></div>
@@ -116,7 +99,13 @@
 <div><dt lang="en">neighbor</dt><dd>隣人、隣国、隣国人、隣の席の人、隣にあるもの</dd></div>
 <div><dt lang="en">one more</dt><dd>もう一つ、もう一人</dd></div></dl>
     </div>
-    <div class="vocab-content" id="vocab-quiz" hidden>
+  </section>
+  <section class="vocab-section" id="vocab-quiz" aria-labelledby="vocab-quiz-title">
+    <header class="vocab-header">
+      <h2 id="vocab-quiz-title">意味の4択</h2>
+      <a href="#vocab-book">単語帳へ</a>
+    </header>
+    <div class="vocab-content">
       <section id="vocab-question">
         <p id="vocab-progress" class="vocab-meta"></p>
         <p class="vocab-meta">本文での意味を選ぼう</p>
@@ -129,9 +118,24 @@
         <h3 id="vocab-score" tabindex="-1"></h3>
         <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
       </section>
-      <button type="button" data-vocab-mode="book">単語帳を見る</button>
     </div>
-  </dialog>
-  <script type="application/json" id="vocab-data">[{"word":"could","options":["〜するために／〜するように","〜の間で、〜の中に","〜しなければならない","〜できた／〜できるかも"],"correct":3},{"word":"glasses","options":["を、忘れる","だから／とても","めがね","意思を伝え合うこと"],"correct":2},{"word":"bench","options":["隣人、隣国、隣国人、隣の席の人、隣にあるもの","目標、ゴール","ベンチ","を、集中する"],"correct":2},{"word":"park","options":["やり方／manner(s) は礼儀","公園、庭園","球、まり、ボール","を、教える、に教える"],"correct":1},{"word":"yours","options":["私たちのもの、我々のもの","あなたのもの","それから、そのとき","私たちは"],"correct":1},{"word":"teach","options":["言葉で表すこと、表現","を、教える、に教える","昼食時間","ガラス"],"correct":1},{"word":"lunchtime","options":["公園、庭園","意思を伝え合うこと","耳を傾ける人、聞き手、聴取者","昼食時間"],"correct":3},{"word":"learner","options":["学習者、初学者","英語","を、教える、に教える","好意、親切な行為"],"correct":0},{"word":"neighboring","options":["近くの、隣の","だから／とても","めがね","学習者、初学者"],"correct":0},{"word":"drawn ← draw","options":["描く","走る、駆ける","動く、移動する、揺れ動く","〜を追いかける"],"correct":0},{"word":"english","options":["言葉で表すこと、表現","やり方、道","英語","公園、庭園"],"correct":2},{"word":"ball","options":["英語","球、まり、ボール","めがね","を、教える、に教える"],"correct":1},{"word":"play","options":["遊ぶ、戯れる","〜にお願いをする","を明らかにする、理解しやすくする","もう一つ、もう一人"],"correct":0},{"word":"concentrate","options":["を、集中する","昼食時間","めがね","尾、しっぽ"],"correct":0},{"word":"so","options":["意思を伝え合うこと","を、忘れる","ベンチ","だから／とても"],"correct":3},{"word":"run","options":["〜を追いかける","もう一つ、もう一人","〜にお願いをする","走る、駆ける"],"correct":3},{"word":"good","options":["よい、上手な","正しい、正当な、正義の","すごい、すばらしい","何も…ない"],"correct":0},{"word":"listener","options":["昼食時間","耳を傾ける人、聞き手、聴取者","英語","めがね"],"correct":1},{"word":"clarify","options":["〜を追いかける","描く","を明らかにする、理解しやすくする","よくある、共通の"],"correct":2},{"word":"common","options":["〜を追いかける","〜にお願いをする","遊ぶ、戯れる","よくある、共通の"],"correct":3},{"word":"way","options":["やり方、道","好意、親切な行為","尾、しっぽ","近くの、隣の"],"correct":0},{"word":"improve","options":["ベンチ","公園、庭園","を、もっとよくする、改良する、改善する","やり方／manner(s) は礼儀"],"correct":2},{"word":"communication","options":["意思を伝え合うこと","言葉で表すこと、表現","を、もっとよくする、改良する、改善する","ベンチ"],"correct":0},{"word":"favor","options":["好意、親切な行為","を、忘れる","球、まり、ボール","公園、庭園"],"correct":0},{"word":"manner","options":["ガラス","めがね","目標、ゴール","やり方／manner(s) は礼儀"],"correct":3},{"word":"right","options":["よい、上手な","おいしい","正しい、正当な、正義の","言葉づかい、言い回し"],"correct":2},{"word":"goal","options":["目標、ゴール","尾、しっぽ","を、教える、に教える","公園、庭園"],"correct":0},{"word":"practice","options":["を、もっとよくする、改良する、改善する","練習、けいこ","好意、親切な行為","やり方／manner(s) は礼儀"],"correct":1},{"word":"expression","options":["隣人、隣国、隣国人、隣の席の人、隣にあるもの","尾、しっぽ","やり方／manner(s) は礼儀","言葉で表すこと、表現"],"correct":3},{"word":"tail","options":["尾、しっぽ","めがね","球、まり、ボール","好意、親切な行為"],"correct":0},{"word":"moving ← move","options":["描く","遊ぶ、戯れる","動く、移動する、揺れ動く","〜を追いかける"],"correct":2},{"word":"forget","options":["昼食時間","を、忘れる","尾、しっぽ","言葉で表すこと、表現"],"correct":1},{"word":"run after","options":["走る、駆ける","〜にお願いをする","〜を追いかける","遊ぶ、戯れる"],"correct":2},{"word":"ask ... for a favor","options":["描く","を明らかにする、理解しやすくする","〜にお願いをする","よくある、共通の"],"correct":2},{"word":"have to","options":["〜より","〜の上に／〜に","〜できた／〜できるかも","〜しなければならない"],"correct":3},{"word":"glass","options":["尾、しっぽ","ガラス","めがね","隣人、隣国、隣国人、隣の席の人、隣にあるもの"],"correct":1},{"word":"neighbor","options":["言葉で表すこと、表現","意思を伝え合うこと","やり方／manner(s) は礼儀","隣人、隣国、隣国人、隣の席の人、隣にあるもの"],"correct":3},{"word":"one more","options":["遊ぶ、戯れる","もう一つ、もう一人","〜にお願いをする","〜を追いかける"],"correct":1}]</script></main>
+  </section>
+  <script type="application/json" id="vocab-data">[{"word":"could","options":["〜するために／〜するように","〜の間で、〜の中に","〜しなければならない","〜できた／〜できるかも"],"correct":3},{"word":"glasses","options":["を、忘れる","だから／とても","めがね","意思を伝え合うこと"],"correct":2},{"word":"bench","options":["隣人、隣国、隣国人、隣の席の人、隣にあるもの","目標、ゴール","ベンチ","を、集中する"],"correct":2},{"word":"park","options":["やり方／manner(s) は礼儀","公園、庭園","球、まり、ボール","を、教える、に教える"],"correct":1},{"word":"yours","options":["私たちのもの、我々のもの","あなたのもの","それから、そのとき","私たちは"],"correct":1},{"word":"teach","options":["言葉で表すこと、表現","を、教える、に教える","昼食時間","ガラス"],"correct":1},{"word":"lunchtime","options":["公園、庭園","意思を伝え合うこと","耳を傾ける人、聞き手、聴取者","昼食時間"],"correct":3},{"word":"learner","options":["学習者、初学者","英語","を、教える、に教える","好意、親切な行為"],"correct":0},{"word":"neighboring","options":["近くの、隣の","だから／とても","めがね","学習者、初学者"],"correct":0},{"word":"drawn ← draw","options":["描く","走る、駆ける","動く、移動する、揺れ動く","〜を追いかける"],"correct":0},{"word":"english","options":["言葉で表すこと、表現","やり方、道","英語","公園、庭園"],"correct":2},{"word":"ball","options":["英語","球、まり、ボール","めがね","を、教える、に教える"],"correct":1},{"word":"play","options":["遊ぶ、戯れる","〜にお願いをする","を明らかにする、理解しやすくする","もう一つ、もう一人"],"correct":0},{"word":"concentrate","options":["を、集中する","昼食時間","めがね","尾、しっぽ"],"correct":0},{"word":"so","options":["意思を伝え合うこと","を、忘れる","ベンチ","だから／とても"],"correct":3},{"word":"run","options":["〜を追いかける","もう一つ、もう一人","〜にお願いをする","走る、駆ける"],"correct":3},{"word":"good","options":["よい、上手な","正しい、正当な、正義の","すごい、すばらしい","何も…ない"],"correct":0},{"word":"listener","options":["昼食時間","耳を傾ける人、聞き手、聴取者","英語","めがね"],"correct":1},{"word":"clarify","options":["〜を追いかける","描く","を明らかにする、理解しやすくする","よくある、共通の"],"correct":2},{"word":"common","options":["〜を追いかける","〜にお願いをする","遊ぶ、戯れる","よくある、共通の"],"correct":3},{"word":"way","options":["やり方、道","好意、親切な行為","尾、しっぽ","近くの、隣の"],"correct":0},{"word":"improve","options":["ベンチ","公園、庭園","を、もっとよくする、改良する、改善する","やり方／manner(s) は礼儀"],"correct":2},{"word":"communication","options":["意思を伝え合うこと","言葉で表すこと、表現","を、もっとよくする、改良する、改善する","ベンチ"],"correct":0},{"word":"favor","options":["好意、親切な行為","を、忘れる","球、まり、ボール","公園、庭園"],"correct":0},{"word":"manner","options":["ガラス","めがね","目標、ゴール","やり方／manner(s) は礼儀"],"correct":3},{"word":"right","options":["よい、上手な","おいしい","正しい、正当な、正義の","言葉づかい、言い回し"],"correct":2},{"word":"goal","options":["目標、ゴール","尾、しっぽ","を、教える、に教える","公園、庭園"],"correct":0},{"word":"practice","options":["を、もっとよくする、改良する、改善する","練習、けいこ","好意、親切な行為","やり方／manner(s) は礼儀"],"correct":1},{"word":"expression","options":["隣人、隣国、隣国人、隣の席の人、隣にあるもの","尾、しっぽ","やり方／manner(s) は礼儀","言葉で表すこと、表現"],"correct":3},{"word":"tail","options":["尾、しっぽ","めがね","球、まり、ボール","好意、親切な行為"],"correct":0},{"word":"moving ← move","options":["描く","遊ぶ、戯れる","動く、移動する、揺れ動く","〜を追いかける"],"correct":2},{"word":"forget","options":["昼食時間","を、忘れる","尾、しっぽ","言葉で表すこと、表現"],"correct":1},{"word":"run after","options":["走る、駆ける","〜にお願いをする","〜を追いかける","遊ぶ、戯れる"],"correct":2},{"word":"ask ... for a favor","options":["描く","を明らかにする、理解しやすくする","〜にお願いをする","よくある、共通の"],"correct":2},{"word":"have to","options":["〜より","〜の上に／〜に","〜できた／〜できるかも","〜しなければならない"],"correct":3},{"word":"glass","options":["尾、しっぽ","ガラス","めがね","隣人、隣国、隣国人、隣の席の人、隣にあるもの"],"correct":1},{"word":"neighbor","options":["言葉で表すこと、表現","意思を伝え合うこと","やり方／manner(s) は礼儀","隣人、隣国、隣国人、隣の席の人、隣にあるもの"],"correct":3},{"word":"one more","options":["遊ぶ、戯れる","もう一つ、もう一人","〜にお願いをする","〜を追いかける"],"correct":1}]</script>
+  <details class="workbook-answers">
+    <summary>文法ワークの答え</summary>
+    <ol><li lang="en">wearing</li>
+<li lang="en">left</li>
+<li lang="en">holding</li>
+<li lang="en">drawn</li>
+<li lang="en">running</li>
+<li lang="en">made</li>
+<li lang="en">waiting</li>
+<li lang="en">closed</li>
+<li lang="en">wearing</li>
+<li lang="en">drawn</li>
+<li lang="en">left</li>
+<li lang="en">sitting</li></ol>
+  </details>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../16/">前の章</a><a rel="next" href="../18/">次の章</a></nav></main>
 </body>
 </html>

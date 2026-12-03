@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <title>第2章 宿題ロボット｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <script defer src="../vocabulary.js?v=799e7de33c"></script>
-  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
+  <script defer src="../vocabulary.js?v=22c7c577aa"></script>
+  <link rel="stylesheet" href="../style.css?v=e9d588f896">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -27,8 +27,8 @@
     <progress class="chapter-progress" value="2" max="60" aria-label="全60章の中の位置"></progress>
   </header>
   <nav class="vocab-actions" aria-label="単語の練習">
-    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>31語</small></button>
-    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+    <a href="#vocab-book">単語帳 <small>31語</small></a>
+    <a href="#vocab-quiz" class="vocab-primary">意味の4択</a>
   </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
@@ -48,30 +48,13 @@
       <div class="story-pair"><p lang="en">“No. This question is hard.” The robot gives Kanato the pen. “Can you help me?”</p><p class="story-translation">「いいえ。この問題は難しいです」 ロボットはかなとにペンを渡します。「手伝ってくれますか？」</p></div>
     </article>
   </div>
-  <details class="workbook-answers">
-    <summary>文法ワークの答え</summary>
-    <ol><li lang="en">am</li>
-<li lang="en">is</li>
-<li lang="en">are</li>
-<li lang="en">is</li>
-<li lang="en">Are</li>
-<li lang="en">Are</li>
-<li lang="en">Is</li>
-<li lang="en">am</li>
-<li lang="en">is</li>
-<li lang="en">are</li>
-<li lang="en">Am</li>
-<li lang="en">Is</li></ol>
-  </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../01/">前の章</a><a rel="next" href="../03/">次の章</a></nav>
 
-  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+  <section class="vocab-section" id="vocab-book" aria-labelledby="vocab-title">
     <header class="vocab-header">
       <h2 id="vocab-title">単語帳</h2>
-      <form method="dialog"><button type="submit">閉じる</button></form>
+      <a class="vocab-primary" href="#vocab-quiz">意味の4択へ</a>
     </header>
-    <div class="vocab-content" id="vocab-book">
-      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+    <div class="vocab-content">
       <dl class="vocab-words"><div><dt lang="en">kitchen</dt><dd>台所</dd></div>
 <div><dt lang="en">table</dt><dd>テーブル</dd></div>
 <div><dt lang="en">homework</dt><dd>宿題</dd></div>
@@ -104,7 +87,13 @@
 <div><dt lang="en">on the table</dt><dd>テーブルの上に</dd></div>
 <div><dt lang="en">mark</dt><dd>印をつける</dd></div></dl>
     </div>
-    <div class="vocab-content" id="vocab-quiz" hidden>
+  </section>
+  <section class="vocab-section" id="vocab-quiz" aria-labelledby="vocab-quiz-title">
+    <header class="vocab-header">
+      <h2 id="vocab-quiz-title">意味の4択</h2>
+      <a href="#vocab-book">単語帳へ</a>
+    </header>
+    <div class="vocab-content">
       <section id="vocab-question">
         <p id="vocab-progress" class="vocab-meta"></p>
         <p class="vocab-meta">本文での意味を選ぼう</p>
@@ -117,9 +106,24 @@
         <h3 id="vocab-score" tabindex="-1"></h3>
         <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
       </section>
-      <button type="button" data-vocab-mode="book">単語帳を見る</button>
     </div>
-  </dialog>
-  <script type="application/json" id="vocab-data">[{"word":"kitchen","options":["台所","そして、〜と〜","イス","疑問符（？）"],"correct":0},{"word":"table","options":["ペン","テーブル","そして、〜と〜","イス"],"correct":1},{"word":"homework","options":["宿題","ロボット","疑問符（？）","最初の／最初に"],"correct":0},{"word":"chair","options":["イス","台所","準備ができた","ペン"],"correct":0},{"word":"question","options":["問題、問い","台所","疑問符（？）","ロボット"],"correct":0},{"word":"hard","options":["ごめんなさい、残念な","予期しない、思いがけない","難しい","小さい"],"correct":2},{"word":"addition","options":["足し算","問題、問い","テーブルの上に","疑問符（？）"],"correct":0},{"word":"question mark","options":["自分で","ロボット","イス","疑問符（？）"],"correct":3},{"word":"myself","options":["ロボット","自分で","足し算","疑問符（？）"],"correct":1},{"word":"ready","options":["準備ができた","問題、問い","自分で","最初の／最初に"],"correct":0},{"word":"give","options":["印をつける","渡す","手伝う","〜です、〜にいる（三つある be 動詞の現在形の一つ）"],"correct":1},{"word":"help","options":["聞く、たずねる、頼む","する／疑問・否定を作る語","〜です、〜にいる（三つある be 動詞の現在形の一つ）","手伝う"],"correct":3},{"word":"and","options":["台所","テーブルの上に","そして、〜と〜","疑問符（？）"],"correct":2},{"word":"are","options":["書く","〜です、〜にいる（三つある be 動詞の現在形の一つ）","印をつける","足す、加える"],"correct":1},{"word":"in","options":["〜から","〜の上に／〜に","〜といっしょに／〜で","〜の中に"],"correct":3},{"word":"small","options":["重い","すごい、よかった","小さい","難しい"],"correct":2},{"word":"robot","options":["ロボット","そして、〜と〜","問題、問い","イス"],"correct":0},{"word":"on","options":["〜の前を通り過ぎて","〜も","〜の上に／〜に","〜の中に"],"correct":2},{"word":"your","options":["私の","あなたの","私を、私に","これ、この"],"correct":1},{"word":"my","options":["私の","私を、私に","これ、この","あなたの"],"correct":0},{"word":"first","options":["イス","ロボット","最初の／最初に","テーブル"],"correct":2},{"word":"write","options":["印をつける","〜です、〜にいる（三つある be 動詞の現在形の一つ）","書く","する／疑問・否定を作る語"],"correct":2},{"word":"do","options":["する／疑問・否定を作る語","書く","聞く、たずねる、頼む","印をつける"],"correct":0},{"word":"this","options":["私の","これ、この","私を、私に","あなたの"],"correct":1},{"word":"add","options":["足す、加える","聞く、たずねる、頼む","書く","する／疑問・否定を作る語"],"correct":0},{"word":"ask","options":["する／疑問・否定を作る語","聞く、たずねる、頼む","書く","渡す"],"correct":1},{"word":"no","options":["ロボット","最初の／最初に","いいえ／一つも〜ない","イス"],"correct":2},{"word":"pen","options":["台所","宿題","ペン","問題、問い"],"correct":2},{"word":"me","options":["私の","これ、この","あなたの","私を、私に"],"correct":3},{"word":"on the table","options":["テーブルの上に","宿題","イス","そして、〜と〜"],"correct":0},{"word":"mark","options":["〜です、〜にいる（三つある be 動詞の現在形の一つ）","足す、加える","する／疑問・否定を作る語","印をつける"],"correct":3}]</script></main>
+  </section>
+  <script type="application/json" id="vocab-data">[{"word":"kitchen","options":["台所","そして、〜と〜","イス","疑問符（？）"],"correct":0},{"word":"table","options":["ペン","テーブル","そして、〜と〜","イス"],"correct":1},{"word":"homework","options":["宿題","ロボット","疑問符（？）","最初の／最初に"],"correct":0},{"word":"chair","options":["イス","台所","準備ができた","ペン"],"correct":0},{"word":"question","options":["問題、問い","台所","疑問符（？）","ロボット"],"correct":0},{"word":"hard","options":["ごめんなさい、残念な","予期しない、思いがけない","難しい","小さい"],"correct":2},{"word":"addition","options":["足し算","問題、問い","テーブルの上に","疑問符（？）"],"correct":0},{"word":"question mark","options":["自分で","ロボット","イス","疑問符（？）"],"correct":3},{"word":"myself","options":["ロボット","自分で","足し算","疑問符（？）"],"correct":1},{"word":"ready","options":["準備ができた","問題、問い","自分で","最初の／最初に"],"correct":0},{"word":"give","options":["印をつける","渡す","手伝う","〜です、〜にいる（三つある be 動詞の現在形の一つ）"],"correct":1},{"word":"help","options":["聞く、たずねる、頼む","する／疑問・否定を作る語","〜です、〜にいる（三つある be 動詞の現在形の一つ）","手伝う"],"correct":3},{"word":"and","options":["台所","テーブルの上に","そして、〜と〜","疑問符（？）"],"correct":2},{"word":"are","options":["書く","〜です、〜にいる（三つある be 動詞の現在形の一つ）","印をつける","足す、加える"],"correct":1},{"word":"in","options":["〜から","〜の上に／〜に","〜といっしょに／〜で","〜の中に"],"correct":3},{"word":"small","options":["重い","すごい、よかった","小さい","難しい"],"correct":2},{"word":"robot","options":["ロボット","そして、〜と〜","問題、問い","イス"],"correct":0},{"word":"on","options":["〜の前を通り過ぎて","〜も","〜の上に／〜に","〜の中に"],"correct":2},{"word":"your","options":["私の","あなたの","私を、私に","これ、この"],"correct":1},{"word":"my","options":["私の","私を、私に","これ、この","あなたの"],"correct":0},{"word":"first","options":["イス","ロボット","最初の／最初に","テーブル"],"correct":2},{"word":"write","options":["印をつける","〜です、〜にいる（三つある be 動詞の現在形の一つ）","書く","する／疑問・否定を作る語"],"correct":2},{"word":"do","options":["する／疑問・否定を作る語","書く","聞く、たずねる、頼む","印をつける"],"correct":0},{"word":"this","options":["私の","これ、この","私を、私に","あなたの"],"correct":1},{"word":"add","options":["足す、加える","聞く、たずねる、頼む","書く","する／疑問・否定を作る語"],"correct":0},{"word":"ask","options":["する／疑問・否定を作る語","聞く、たずねる、頼む","書く","渡す"],"correct":1},{"word":"no","options":["ロボット","最初の／最初に","いいえ／一つも〜ない","イス"],"correct":2},{"word":"pen","options":["台所","宿題","ペン","問題、問い"],"correct":2},{"word":"me","options":["私の","これ、この","あなたの","私を、私に"],"correct":3},{"word":"on the table","options":["テーブルの上に","宿題","イス","そして、〜と〜"],"correct":0},{"word":"mark","options":["〜です、〜にいる（三つある be 動詞の現在形の一つ）","足す、加える","する／疑問・否定を作る語","印をつける"],"correct":3}]</script>
+  <details class="workbook-answers">
+    <summary>文法ワークの答え</summary>
+    <ol><li lang="en">am</li>
+<li lang="en">is</li>
+<li lang="en">are</li>
+<li lang="en">is</li>
+<li lang="en">Are</li>
+<li lang="en">Are</li>
+<li lang="en">Is</li>
+<li lang="en">am</li>
+<li lang="en">is</li>
+<li lang="en">are</li>
+<li lang="en">Am</li>
+<li lang="en">Is</li></ol>
+  </details>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../01/">前の章</a><a rel="next" href="../03/">次の章</a></nav></main>
 </body>
 </html>

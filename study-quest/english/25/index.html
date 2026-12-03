@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <title>第25章 かけ直すと昨日につながる｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <script defer src="../vocabulary.js?v=799e7de33c"></script>
-  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
+  <script defer src="../vocabulary.js?v=22c7c577aa"></script>
+  <link rel="stylesheet" href="../style.css?v=e9d588f896">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -27,8 +27,8 @@
     <progress class="chapter-progress" value="25" max="60" aria-label="全60章の中の位置"></progress>
   </header>
   <nav class="vocab-actions" aria-label="単語の練習">
-    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>24語</small></button>
-    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+    <a href="#vocab-book">単語帳 <small>24語</small></a>
+    <a href="#vocab-quiz" class="vocab-primary">意味の4択</a>
   </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
@@ -53,30 +53,13 @@
       <div class="story-pair"><p lang="en">“Me. From Saturday,” says Yuto. He looks at the reminder and changes his mind. “I&#x27;m busy, but I can spare ten minutes. I&#x27;ll go on Friday.”</p><p class="story-translation">「土曜の僕」とユウト。通知を見て考え直します。「忙しいけど十分なら作れる。金曜に行くよ」</p></div>
     </article>
   </div>
-  <details class="workbook-answers">
-    <summary>文法ワークの答え</summary>
-    <ol><li lang="en">meet</li>
-<li lang="en">call</li>
-<li lang="en">to put</li>
-<li lang="en">him</li>
-<li lang="en">you</li>
-<li lang="en">stop</li>
-<li lang="en">record</li>
-<li lang="en">help</li>
-<li lang="en">to call</li>
-<li lang="en">meet</li>
-<li lang="en">wait</li>
-<li lang="en">me</li></ol>
-  </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../24/">前の章</a><a rel="next" href="../26/">次の章</a></nav>
 
-  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+  <section class="vocab-section" id="vocab-book" aria-labelledby="vocab-title">
     <header class="vocab-header">
       <h2 id="vocab-title">単語帳</h2>
-      <form method="dialog"><button type="submit">閉じる</button></form>
+      <a class="vocab-primary" href="#vocab-quiz">意味の4択へ</a>
     </header>
-    <div class="vocab-content" id="vocab-book">
-      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+    <div class="vocab-content">
       <dl class="vocab-words"><div><dt lang="en">record</dt><dd>録音する</dd></div>
 <div><dt lang="en">answer</dt><dd>答える、電話に出る</dd></div>
 <div><dt lang="en">appointment</dt><dd>予約</dd></div>
@@ -102,7 +85,13 @@
 <div><dt lang="en">mind</dt><dd>心、考え／気にする</dd></div>
 <div><dt lang="en">spare</dt><dd>予備の、余分の</dd></div></dl>
     </div>
-    <div class="vocab-content" id="vocab-quiz" hidden>
+  </section>
+  <section class="vocab-section" id="vocab-quiz" aria-labelledby="vocab-quiz-title">
+    <header class="vocab-header">
+      <h2 id="vocab-quiz-title">意味の4択</h2>
+      <a href="#vocab-book">単語帳へ</a>
+    </header>
+    <div class="vocab-content">
       <section id="vocab-question">
         <p id="vocab-progress" class="vocab-meta"></p>
         <p class="vocab-meta">本文での意味を選ぼう</p>
@@ -115,9 +104,24 @@
         <h3 id="vocab-score" tabindex="-1"></h3>
         <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
       </section>
-      <button type="button" data-vocab-mode="book">単語帳を見る</button>
     </div>
-  </dialog>
-  <script type="application/json" id="vocab-data">[{"word":"record","options":["答える、電話に出る","取り消す","録音する","渡す、あげる"],"correct":2},{"word":"answer","options":["渡す、あげる","取り消す","試す、テストする／試験","答える、電話に出る"],"correct":3},{"word":"appointment","options":["たぶん、おそらく、ことによると","予約","所有物、家財道具、所持品","赤ん坊、赤ちゃん"],"correct":1},{"word":"cancel","options":["答える、電話に出る","取り消す","録音する","試す、テストする／試験"],"correct":1},{"word":"busy","options":["大きい、ほうの、いっそう重要な","もっと遅い","忙しい","ひどい、激しい、重い"],"correct":2},{"word":"dental clinic","options":["ラジオ","歯科医院","図書館、図書室","心、考え／気にする"],"correct":1},{"word":"reminder","options":["お知らせ","たぶん、おそらく、ことによると","10、10の記号","所有物、家財道具、所持品"],"correct":0},{"word":"belongings","options":["予備の、余分の","歯の、歯科医の","たぶん、おそらく、ことによると","所有物、家財道具、所持品"],"correct":3},{"word":"baby","options":["予備の、余分の","ラジオ","所有物、家財道具、所持品","赤ん坊、赤ちゃん"],"correct":3},{"word":"library","options":["歯科医院","図書館、図書室","所有物、家財道具、所持品","10、10の記号"],"correct":1},{"word":"test","options":["録音する","渡す、あげる","取り消す","試す、テストする／試験"],"correct":3},{"word":"apple","options":["診療所","リンゴ、リンゴの木","歯の、歯科医の","10、10の記号"],"correct":1},{"word":"radio","options":["ラジオ","予備の、余分の","歯科医院","歯の、歯科医の"],"correct":0},{"word":"dentist","options":["日付","ラジオ","たぶん、おそらく、ことによると","歯科医、歯医者"],"correct":3},{"word":"maybe","options":["図書館、図書室","診療所","所有物、家財道具、所持品","たぶん、おそらく、ことによると"],"correct":3},{"word":"dental","options":["予約","お知らせ","図書館、図書室","歯の、歯科医の"],"correct":3},{"word":"clinic","options":["診療所","所有物、家財道具、所持品","赤ん坊、赤ちゃん","たぶん、おそらく、ことによると"],"correct":0},{"word":"date","options":["日付","歯の、歯科医の","予約","診療所"],"correct":0},{"word":"giving ← give","options":["試す、テストする／試験","録音する","答える、電話に出る","渡す、あげる"],"correct":3},{"word":"bad","options":["ふるまい、行動、態度、行儀、品行","ひどい、激しい、重い","忙しい","滑りやすい"],"correct":1},{"word":"headache","options":["所有物、家財道具、所持品","10、10の記号","頭痛","歯科医、歯医者"],"correct":2},{"word":"ten","options":["日付","赤ん坊、赤ちゃん","予備の、余分の","10、10の記号"],"correct":3},{"word":"mind","options":["10、10の記号","診療所","たぶん、おそらく、ことによると","心、考え／気にする"],"correct":3},{"word":"spare","options":["予備の、余分の","図書館、図書室","赤ん坊、赤ちゃん","歯科医院"],"correct":0}]</script></main>
+  </section>
+  <script type="application/json" id="vocab-data">[{"word":"record","options":["答える、電話に出る","取り消す","録音する","渡す、あげる"],"correct":2},{"word":"answer","options":["渡す、あげる","取り消す","試す、テストする／試験","答える、電話に出る"],"correct":3},{"word":"appointment","options":["たぶん、おそらく、ことによると","予約","所有物、家財道具、所持品","赤ん坊、赤ちゃん"],"correct":1},{"word":"cancel","options":["答える、電話に出る","取り消す","録音する","試す、テストする／試験"],"correct":1},{"word":"busy","options":["大きい、ほうの、いっそう重要な","もっと遅い","忙しい","ひどい、激しい、重い"],"correct":2},{"word":"dental clinic","options":["ラジオ","歯科医院","図書館、図書室","心、考え／気にする"],"correct":1},{"word":"reminder","options":["お知らせ","たぶん、おそらく、ことによると","10、10の記号","所有物、家財道具、所持品"],"correct":0},{"word":"belongings","options":["予備の、余分の","歯の、歯科医の","たぶん、おそらく、ことによると","所有物、家財道具、所持品"],"correct":3},{"word":"baby","options":["予備の、余分の","ラジオ","所有物、家財道具、所持品","赤ん坊、赤ちゃん"],"correct":3},{"word":"library","options":["歯科医院","図書館、図書室","所有物、家財道具、所持品","10、10の記号"],"correct":1},{"word":"test","options":["録音する","渡す、あげる","取り消す","試す、テストする／試験"],"correct":3},{"word":"apple","options":["診療所","リンゴ、リンゴの木","歯の、歯科医の","10、10の記号"],"correct":1},{"word":"radio","options":["ラジオ","予備の、余分の","歯科医院","歯の、歯科医の"],"correct":0},{"word":"dentist","options":["日付","ラジオ","たぶん、おそらく、ことによると","歯科医、歯医者"],"correct":3},{"word":"maybe","options":["図書館、図書室","診療所","所有物、家財道具、所持品","たぶん、おそらく、ことによると"],"correct":3},{"word":"dental","options":["予約","お知らせ","図書館、図書室","歯の、歯科医の"],"correct":3},{"word":"clinic","options":["診療所","所有物、家財道具、所持品","赤ん坊、赤ちゃん","たぶん、おそらく、ことによると"],"correct":0},{"word":"date","options":["日付","歯の、歯科医の","予約","診療所"],"correct":0},{"word":"giving ← give","options":["試す、テストする／試験","録音する","答える、電話に出る","渡す、あげる"],"correct":3},{"word":"bad","options":["ふるまい、行動、態度、行儀、品行","ひどい、激しい、重い","忙しい","滑りやすい"],"correct":1},{"word":"headache","options":["所有物、家財道具、所持品","10、10の記号","頭痛","歯科医、歯医者"],"correct":2},{"word":"ten","options":["日付","赤ん坊、赤ちゃん","予備の、余分の","10、10の記号"],"correct":3},{"word":"mind","options":["10、10の記号","診療所","たぶん、おそらく、ことによると","心、考え／気にする"],"correct":3},{"word":"spare","options":["予備の、余分の","図書館、図書室","赤ん坊、赤ちゃん","歯科医院"],"correct":0}]</script>
+  <details class="workbook-answers">
+    <summary>文法ワークの答え</summary>
+    <ol><li lang="en">meet</li>
+<li lang="en">call</li>
+<li lang="en">to put</li>
+<li lang="en">him</li>
+<li lang="en">you</li>
+<li lang="en">stop</li>
+<li lang="en">record</li>
+<li lang="en">help</li>
+<li lang="en">to call</li>
+<li lang="en">meet</li>
+<li lang="en">wait</li>
+<li lang="en">me</li></ol>
+  </details>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../24/">前の章</a><a rel="next" href="../26/">次の章</a></nav></main>
 </body>
 </html>

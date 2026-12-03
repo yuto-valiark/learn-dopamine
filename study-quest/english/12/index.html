@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <title>第12章 なくしたくつ下博物館｜勉強クエスト</title>
   <script defer src="../../../study-account.js?v=guest3"></script>
-  <script defer src="../vocabulary.js?v=799e7de33c"></script>
-  <link rel="stylesheet" href="../style.css?v=9a53a6c2c6">
+  <script defer src="../vocabulary.js?v=22c7c577aa"></script>
+  <link rel="stylesheet" href="../style.css?v=e9d588f896">
 </head>
 <body class="english-page">
   <header class="brand"><a href="../">勉強クエスト <span>英語</span></a><span data-study-account></span></header>
@@ -27,8 +27,8 @@
     <progress class="chapter-progress" value="12" max="60" aria-label="全60章の中の位置"></progress>
   </header>
   <nav class="vocab-actions" aria-label="単語の練習">
-    <button type="button" data-vocab-mode="book" aria-haspopup="dialog">単語帳 <small>48語</small></button>
-    <button type="button" data-vocab-mode="quiz" aria-haspopup="dialog" class="vocab-primary">意味の4択</button>
+    <a href="#vocab-book">単語帳 <small>48語</small></a>
+    <a href="#vocab-quiz" class="vocab-primary">意味の4択</a>
   </nav>
   <div class="player">
     <p id="sample">お手本音声</p>
@@ -47,30 +47,13 @@
       <div class="story-pair"><p lang="en">“Great,” he says. “Now I can finish getting dressed.”</p><p class="story-translation">「よかった。これで着替えが終わる」</p></div>
     </article>
   </div>
-  <details class="workbook-answers">
-    <summary>文法ワークの答え</summary>
-    <ol><li lang="en">finding</li>
-<li lang="en">looking</li>
-<li lang="en">getting</li>
-<li lang="en">cleaning</li>
-<li lang="en">knitting</li>
-<li lang="en">writing</li>
-<li lang="en">opening</li>
-<li lang="en">sewing</li>
-<li lang="en">reading</li>
-<li lang="en">writing</li>
-<li lang="en">finding</li>
-<li lang="en">knitting</li></ol>
-  </details>
-  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../11/">前の章</a><a rel="next" href="../13/">次の章</a></nav>
 
-  <dialog class="vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
+  <section class="vocab-section" id="vocab-book" aria-labelledby="vocab-title">
     <header class="vocab-header">
       <h2 id="vocab-title">単語帳</h2>
-      <form method="dialog"><button type="submit">閉じる</button></form>
+      <a class="vocab-primary" href="#vocab-quiz">意味の4択へ</a>
     </header>
-    <div class="vocab-content" id="vocab-book">
-      <button type="button" data-vocab-mode="quiz" class="vocab-primary">意味の4択を始める</button>
+    <div class="vocab-content">
       <dl class="vocab-words"><div><dt lang="en">lost</dt><dd>なくした</dd></div>
 <div><dt lang="en">sock</dt><dd>靴下</dd></div>
 <div><dt lang="en">match</dt><dd>対になる</dd></div>
@@ -120,7 +103,13 @@
 <div><dt lang="en">clean out</dt><dd>中の物を出して片づける</dd></div>
 <div><dt lang="en">cleaning</dt><dd>きれいにすること、掃除、クリーニング</dd></div></dl>
     </div>
-    <div class="vocab-content" id="vocab-quiz" hidden>
+  </section>
+  <section class="vocab-section" id="vocab-quiz" aria-labelledby="vocab-quiz-title">
+    <header class="vocab-header">
+      <h2 id="vocab-quiz-title">意味の4択</h2>
+      <a href="#vocab-book">単語帳へ</a>
+    </header>
+    <div class="vocab-content">
       <section id="vocab-question">
         <p id="vocab-progress" class="vocab-meta"></p>
         <p class="vocab-meta">本文での意味を選ぼう</p>
@@ -133,9 +122,24 @@
         <h3 id="vocab-score" tabindex="-1"></h3>
         <button id="vocab-retry" type="button" class="vocab-primary">もう一度</button>
       </section>
-      <button type="button" data-vocab-mode="book">単語帳を見る</button>
     </div>
-  </dialog>
-  <script type="application/json" id="vocab-data">[{"word":"lost","options":["片方の、はんぱの","博物館","裁縫、針仕事、縫い物","なくした"],"correct":3},{"word":"sock","options":["靴下","を、失う、なくす、を見失う、を失う","片方の、はんぱの","年、暦年"],"correct":0},{"word":"match","options":["対になる","中の物を出して片づける","作る／〜にする","服を着る、着替える"],"correct":0},{"word":"museum","options":["なくした","娘","たな","博物館"],"correct":3},{"word":"visitor","options":["来館者","靴下","お父さん","初学者、初心者"],"correct":0},{"word":"get dressed","options":["楽しむ","決める","服を着る、着替える","手に入れる／〜になる"],"correct":2},{"word":"enjoy","options":["服を着る、着せる／ドレス","楽しむ","取る、持っていく／一歩進む","作る／〜にする"],"correct":1},{"word":"thing","options":["緑色の、緑色","着物","もの、事、事柄、でき事","年、暦年"],"correct":2},{"word":"never","options":["決して〜しない、一度も〜ない","もっと少ない、いっそう少ない、もっと少ない、さらに劣る、もっと低い","美しい、ほれぼれするような、かわいらしい","遅い、遅く始まる、遅くまで続く、夜更けの"],"correct":0},{"word":"pair","options":["緑色の、緑色","組、対","年、暦年","札、名札"],"correct":1},{"word":"decide","options":["楽しむ","中の物を出して片づける","対になる","決める"],"correct":3},{"word":"odd","options":["着物","赤、赤色、赤い絵の具","片方の、はんぱの","（趣味・活動を）始める"],"correct":2},{"word":"girl","options":["女の子、少女、娘、未婚の若い女性","片方の、はんぱの","組、対","を、身につけている"],"correct":0},{"word":"craft","options":["手芸、工作","編み物、編みかけのもの","なくした","来館者"],"correct":0},{"word":"club","options":["飾り、小さなお守り","クラブ、部","名、名前、姓名、名称、名義","別の、ほかの、違った"],"correct":1},{"word":"lovely","options":["決して〜しない、一度も〜ない","美しい、ほれぼれするような、かわいらしい","文化的な、教養の、文化の","涼しい、ひんやりとする"],"correct":1},{"word":"green","options":["靴下","来館者","前に","緑色の、緑色"],"correct":3},{"word":"while","options":["〜に加えて、〜も","〜から","〜している間に","〜しなければならない"],"correct":2},{"word":"closet","options":["戸棚、物置き、納戸","なくした","初学者、初心者","博物館"],"correct":0},{"word":"made ← make","options":["中の物を出して片づける","服を着る、着せる／ドレス","作る／〜にする","対になる"],"correct":2},{"word":"beginner","options":["ハンドバッグ","初学者、初心者","娘","別の、ほかの、違った"],"correct":1},{"word":"knitting","options":["ベルト状のもの","編み物、編みかけのもの","靴下","年、暦年"],"correct":1},{"word":"year","options":["編み物、編みかけのもの","年、暦年","片方の、はんぱの","前に"],"correct":1},{"word":"ago","options":["前に","ここでは one is の短い形（one は靴下）","着物","裁縫、針仕事、縫い物"],"correct":0},{"word":"took ← take","options":["中の物を出して片づける","作る／〜にする","取る、持っていく／一歩進む","手に入れる／〜になる"],"correct":2},{"word":"sewing","options":["もの、事、事柄、でき事","靴下","別の、ほかの、違った","裁縫、針仕事、縫い物"],"correct":3},{"word":"mother","options":["別の、ほかの、違った","裁縫、針仕事、縫い物","母","片方の、はんぱの"],"correct":2},{"word":"wear","options":["年、暦年","組、対","札、名札","を、身につけている"],"correct":3},{"word":"kimono","options":["着物","クラブ、部","年、暦年","を、身につけている"],"correct":0},{"word":"charm","options":["飾り、小さなお守り","組、対","ハンドバッグ","お父さん"],"correct":0},{"word":"belt","options":["ベルト状のもの","裁縫、針仕事、縫い物","なくした","クラブ、部"],"correct":0},{"word":"name","options":["お父さん","飾り、小さなお守り","名、名前、姓名、名称、名義","年、暦年"],"correct":2},{"word":"tag","options":["母","相手、相棒","飾り、小さなお守り","札、名札"],"correct":3},{"word":"purse","options":["相手、相棒","来館者","なくした","ハンドバッグ"],"correct":3},{"word":"daughter","options":["片方の、はんぱの","娘","手芸、工作","緑色の、緑色"],"correct":1},{"word":"lose","options":["年、暦年","を、失う、なくす、を見失う、を失う","きれいにすること、掃除、クリーニング","ハンドバッグ"],"correct":1},{"word":"hers","options":["それぞれに","彼女のもの","あなた自身","ぼくは、私は"],"correct":1},{"word":"red","options":["赤、赤色、赤い絵の具","名、名前、姓名、名称、名義","飾り、小さなお守り","緑色の、緑色"],"correct":0},{"word":"partner","options":["来館者","飾り、小さなお守り","ここでは one is の短い形（one は靴下）","相手、相棒"],"correct":3},{"word":"Dad","options":["着物","お父さん","飾り、小さなお守り","組、対"],"correct":1},{"word":"other","options":["初学者、初心者","（趣味・活動を）始める","ハンドバッグ","別の、ほかの、違った"],"correct":3},{"word":"shelf","options":["女の子、少女、娘、未婚の若い女性","たな","来館者","クラブ、部"],"correct":1},{"word":"getting ← get","options":["手に入れる／〜になる","服を着る、着せる／ドレス","楽しむ","中の物を出して片づける"],"correct":0},{"word":"dress","options":["作る／〜にする","服を着る、着せる／ドレス","取る、持っていく／一歩進む","決める"],"correct":1},{"word":"one's","options":["ここでは one is の短い形（one は靴下）","博物館","組、対","相手、相棒"],"correct":0},{"word":"take up","options":["（趣味・活動を）始める","来館者","相手、相棒","着物"],"correct":0},{"word":"clean out","options":["取る、持っていく／一歩進む","中の物を出して片づける","手に入れる／〜になる","作る／〜にする"],"correct":1},{"word":"cleaning","options":["きれいにすること、掃除、クリーニング","来館者","組、対","着物"],"correct":0}]</script></main>
+  </section>
+  <script type="application/json" id="vocab-data">[{"word":"lost","options":["片方の、はんぱの","博物館","裁縫、針仕事、縫い物","なくした"],"correct":3},{"word":"sock","options":["靴下","を、失う、なくす、を見失う、を失う","片方の、はんぱの","年、暦年"],"correct":0},{"word":"match","options":["対になる","中の物を出して片づける","作る／〜にする","服を着る、着替える"],"correct":0},{"word":"museum","options":["なくした","娘","たな","博物館"],"correct":3},{"word":"visitor","options":["来館者","靴下","お父さん","初学者、初心者"],"correct":0},{"word":"get dressed","options":["楽しむ","決める","服を着る、着替える","手に入れる／〜になる"],"correct":2},{"word":"enjoy","options":["服を着る、着せる／ドレス","楽しむ","取る、持っていく／一歩進む","作る／〜にする"],"correct":1},{"word":"thing","options":["緑色の、緑色","着物","もの、事、事柄、でき事","年、暦年"],"correct":2},{"word":"never","options":["決して〜しない、一度も〜ない","もっと少ない、いっそう少ない、もっと少ない、さらに劣る、もっと低い","美しい、ほれぼれするような、かわいらしい","遅い、遅く始まる、遅くまで続く、夜更けの"],"correct":0},{"word":"pair","options":["緑色の、緑色","組、対","年、暦年","札、名札"],"correct":1},{"word":"decide","options":["楽しむ","中の物を出して片づける","対になる","決める"],"correct":3},{"word":"odd","options":["着物","赤、赤色、赤い絵の具","片方の、はんぱの","（趣味・活動を）始める"],"correct":2},{"word":"girl","options":["女の子、少女、娘、未婚の若い女性","片方の、はんぱの","組、対","を、身につけている"],"correct":0},{"word":"craft","options":["手芸、工作","編み物、編みかけのもの","なくした","来館者"],"correct":0},{"word":"club","options":["飾り、小さなお守り","クラブ、部","名、名前、姓名、名称、名義","別の、ほかの、違った"],"correct":1},{"word":"lovely","options":["決して〜しない、一度も〜ない","美しい、ほれぼれするような、かわいらしい","文化的な、教養の、文化の","涼しい、ひんやりとする"],"correct":1},{"word":"green","options":["靴下","来館者","前に","緑色の、緑色"],"correct":3},{"word":"while","options":["〜に加えて、〜も","〜から","〜している間に","〜しなければならない"],"correct":2},{"word":"closet","options":["戸棚、物置き、納戸","なくした","初学者、初心者","博物館"],"correct":0},{"word":"made ← make","options":["中の物を出して片づける","服を着る、着せる／ドレス","作る／〜にする","対になる"],"correct":2},{"word":"beginner","options":["ハンドバッグ","初学者、初心者","娘","別の、ほかの、違った"],"correct":1},{"word":"knitting","options":["ベルト状のもの","編み物、編みかけのもの","靴下","年、暦年"],"correct":1},{"word":"year","options":["編み物、編みかけのもの","年、暦年","片方の、はんぱの","前に"],"correct":1},{"word":"ago","options":["前に","ここでは one is の短い形（one は靴下）","着物","裁縫、針仕事、縫い物"],"correct":0},{"word":"took ← take","options":["中の物を出して片づける","作る／〜にする","取る、持っていく／一歩進む","手に入れる／〜になる"],"correct":2},{"word":"sewing","options":["もの、事、事柄、でき事","靴下","別の、ほかの、違った","裁縫、針仕事、縫い物"],"correct":3},{"word":"mother","options":["別の、ほかの、違った","裁縫、針仕事、縫い物","母","片方の、はんぱの"],"correct":2},{"word":"wear","options":["年、暦年","組、対","札、名札","を、身につけている"],"correct":3},{"word":"kimono","options":["着物","クラブ、部","年、暦年","を、身につけている"],"correct":0},{"word":"charm","options":["飾り、小さなお守り","組、対","ハンドバッグ","お父さん"],"correct":0},{"word":"belt","options":["ベルト状のもの","裁縫、針仕事、縫い物","なくした","クラブ、部"],"correct":0},{"word":"name","options":["お父さん","飾り、小さなお守り","名、名前、姓名、名称、名義","年、暦年"],"correct":2},{"word":"tag","options":["母","相手、相棒","飾り、小さなお守り","札、名札"],"correct":3},{"word":"purse","options":["相手、相棒","来館者","なくした","ハンドバッグ"],"correct":3},{"word":"daughter","options":["片方の、はんぱの","娘","手芸、工作","緑色の、緑色"],"correct":1},{"word":"lose","options":["年、暦年","を、失う、なくす、を見失う、を失う","きれいにすること、掃除、クリーニング","ハンドバッグ"],"correct":1},{"word":"hers","options":["それぞれに","彼女のもの","あなた自身","ぼくは、私は"],"correct":1},{"word":"red","options":["赤、赤色、赤い絵の具","名、名前、姓名、名称、名義","飾り、小さなお守り","緑色の、緑色"],"correct":0},{"word":"partner","options":["来館者","飾り、小さなお守り","ここでは one is の短い形（one は靴下）","相手、相棒"],"correct":3},{"word":"Dad","options":["着物","お父さん","飾り、小さなお守り","組、対"],"correct":1},{"word":"other","options":["初学者、初心者","（趣味・活動を）始める","ハンドバッグ","別の、ほかの、違った"],"correct":3},{"word":"shelf","options":["女の子、少女、娘、未婚の若い女性","たな","来館者","クラブ、部"],"correct":1},{"word":"getting ← get","options":["手に入れる／〜になる","服を着る、着せる／ドレス","楽しむ","中の物を出して片づける"],"correct":0},{"word":"dress","options":["作る／〜にする","服を着る、着せる／ドレス","取る、持っていく／一歩進む","決める"],"correct":1},{"word":"one's","options":["ここでは one is の短い形（one は靴下）","博物館","組、対","相手、相棒"],"correct":0},{"word":"take up","options":["（趣味・活動を）始める","来館者","相手、相棒","着物"],"correct":0},{"word":"clean out","options":["取る、持っていく／一歩進む","中の物を出して片づける","手に入れる／〜になる","作る／〜にする"],"correct":1},{"word":"cleaning","options":["きれいにすること、掃除、クリーニング","来館者","組、対","着物"],"correct":0}]</script>
+  <details class="workbook-answers">
+    <summary>文法ワークの答え</summary>
+    <ol><li lang="en">finding</li>
+<li lang="en">looking</li>
+<li lang="en">getting</li>
+<li lang="en">cleaning</li>
+<li lang="en">knitting</li>
+<li lang="en">writing</li>
+<li lang="en">opening</li>
+<li lang="en">sewing</li>
+<li lang="en">reading</li>
+<li lang="en">writing</li>
+<li lang="en">finding</li>
+<li lang="en">knitting</li></ol>
+  </details>
+  <nav class="chapter-nav" aria-label="前後の章"><a rel="prev" href="../11/">前の章</a><a rel="next" href="../13/">次の章</a></nav></main>
 </body>
 </html>

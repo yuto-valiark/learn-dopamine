@@ -2,11 +2,9 @@
 
 (() => {
   const byId = id => document.getElementById(id);
-  const dialog = byId("vocab-dialog");
-  if (!dialog) return;
-  const items = JSON.parse(byId("vocab-data").textContent);
-  const book = byId("vocab-book");
   const quiz = byId("vocab-quiz");
+  if (!quiz) return;
+  const items = JSON.parse(byId("vocab-data").textContent);
   const word = byId("vocab-word");
   const options = byId("vocab-options");
   const feedback = byId("vocab-feedback");
@@ -55,7 +53,6 @@
     feedback.textContent = "";
     next.textContent = position + 1 < order.length ? "次の単語" : "結果を見る";
     next.hidden = true;
-    quiz.scrollTop = 0;
   }
 
   function startQuiz() {
@@ -67,23 +64,14 @@
     drawQuestion();
   }
 
-  function switchMode(mode) {
-    const quizMode = mode === "quiz";
-    byId("vocab-title").textContent = quizMode ? "意味の4択" : "単語帳";
-    quiz.hidden = !quizMode;
-    book.hidden = quizMode;
-    if (quizMode && !order) startQuiz();
-    if (!dialog.open) dialog.showModal();
-    if (quizMode) {
-      (byId("vocab-summary").hidden ? word : byId("vocab-score")).focus({ preventScroll: true });
-    } else {
-      book.scrollTop = 0;
-      book.querySelector("button").focus({ preventScroll: true });
+  function focusInQuiz(element) {
+    element.focus({ preventScroll: true });
+    // Keep the new question in view below the sticky audio controls.
+    const playerBottom = document.querySelector(".player").getBoundingClientRect().bottom;
+    const bounds = element.getBoundingClientRect();
+    if (bounds.top < playerBottom || bounds.bottom > window.innerHeight) {
+      quiz.scrollIntoView({ block: "start" });
     }
-  }
-
-  for (const trigger of document.querySelectorAll("[data-vocab-mode]")) {
-    trigger.addEventListener("click", () => switchMode(trigger.dataset.vocabMode));
   }
 
   next.addEventListener("click", () => {
@@ -91,19 +79,19 @@
     position++;
     if (position < order.length) {
       drawQuestion();
-      word.focus({ preventScroll: true });
+      focusInQuiz(word);
       return;
     }
     byId("vocab-question").hidden = true;
     byId("vocab-summary").hidden = false;
     const score = byId("vocab-score");
     score.textContent = order.length + " 問中 " + correctCount + " 問正解";
-    score.focus({ preventScroll: true });
-    quiz.scrollTop = 0;
+    focusInQuiz(score);
   });
 
   byId("vocab-retry").addEventListener("click", () => {
     startQuiz();
-    word.focus({ preventScroll: true });
+    focusInQuiz(word);
   });
+  startQuiz();
 })();
