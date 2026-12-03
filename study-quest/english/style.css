@@ -197,7 +197,7 @@ audio { display: block; width: 100%; height: 46px; }
 .chapter-nav a[rel="next"] { margin-inline-start: auto; }
 
 .vocab-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin: 0 0 .95rem; }
-.vocab-actions a, .vocab-header a, .vocab-section button {
+.vocab-actions a, .vocab-header a {
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: .85rem;
@@ -220,7 +220,7 @@ audio { display: block; width: 100%; height: 46px; }
   border-color: var(--player-line);
   box-shadow: 0 2px 0 var(--player-line);
 }
-.vocab-actions a:focus-visible, .vocab-section :is(a, button):focus-visible {
+.vocab-actions a:focus-visible, .vocab-section a:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -233,7 +233,6 @@ audio { display: block; width: 100%; height: 46px; }
   background: #fff8fc;
   color: var(--ink);
 }
-.vocab-section [hidden] { display: none !important; }
 .vocab-header {
   display: flex;
   flex: none;
@@ -259,15 +258,7 @@ audio { display: block; width: 100%; height: 46px; }
 .vocab-words > div:nth-child(odd) { background: white; }
 .vocab-words dt { color: var(--accent); font-weight: 800; }
 .vocab-words dd { margin: 0; }
-.vocab-meta { margin: 0 0 .35rem; color: var(--muted); font-size: .88rem; }
-#vocab-word { margin: .35rem 0 .8rem; font-size: clamp(1.4rem, 6vw, 2rem); overflow-wrap: anywhere; }
-.vocab-options { display: grid; gap: .5rem; }
-.vocab-options button { text-align: start; color: var(--ink); overflow-wrap: anywhere; }
-.vocab-options button[aria-disabled] { cursor: default; }
-.vocab-options button.vocab-correct { background: #e1f5e8; border-color: #5f9c75; color: #145532; }
-.vocab-options button.vocab-incorrect { background: #ffeced; border-color: #c87b8c; color: #91364e; }
-.vocab-feedback { margin: .55rem 0; font-weight: 750; }
-.vocab-feedback:empty { display: none; }
+#vocab-quiz { scroll-margin-top: 7rem; }
 
 @media (min-width: 40rem) {
   .chapter-list { grid-template-columns: repeat(2, 1fr); }

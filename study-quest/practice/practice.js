@@ -2,12 +2,14 @@
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+const vocabularyMode = params.get("subject") === "english";
 const letters = "ABCD";
 const workbookVersion = document.currentScript?.dataset.workbook;
-const progressVersion = document.currentScript?.dataset.progress || workbookVersion || "";
+let progressVersion = document.currentScript?.dataset.progress || workbookVersion || "";
 const figureVersion = document.currentScript?.dataset.figures;
 let account, historyStore, questionHistory;
 function historyId(number, index) { return number + '/' + index; }
+function scopeLabel(number) { return vocabularyMode ? "第" + number + "章" : "フェーズ " + number; }
 function currentHistoryId(index = position) {
   return shuffle ? historyId(...shuffle.order[index]) : historyId(phase,index);
 }
@@ -471,16 +473,19 @@ function render(focus = false) {
   const state = attempts.get(key()) || {};
   $("summary").hidden = true;
   $("quiz").hidden = false;
-  $("position").textContent = (shuffle ? "シャッフル　" : "") + (position + 1) + " / " + set.questions.length + " 問" +
-    (current.id ? "　" + current.id + "　｜　" + current.group : "");
+  $("position").textContent = (shuffle ? (vocabularyMode ? "範囲練習　" : "シャッフル　") : "") +
+    (position + 1) + " / " + set.questions.length + " 問" +
+    (!vocabularyMode && current.id ? "　" + current.id + "　｜　" + current.group : "");
   const source = sourcePhase();
-  $("phase-number").textContent = "フェーズ " + source;
-  $("workbook").href = "../materials/" + token + (source <= 10 ? "-01-10.pdf" : "-11-15.pdf");
-  $("progress").setAttribute("aria-label", shuffle ? "シャッフル内の問題位置" : "フェーズ内の問題位置");
+  $("phase-number").textContent = scopeLabel(source);
+  $("workbook").href = vocabularyMode ? "../english/" + String(source).padStart(2, "0") + "/#vocab-book" :
+    "../materials/" + token + (source <= 10 ? "-01-10.pdf" : "-11-15.pdf");
+  $("progress").setAttribute("aria-label", "練習範囲内の問題位置");
   $("progress").max = set.questions.length;
   $("progress").value = position + 1;
   const printedPrompt = Boolean(current.sourceTex && !current.webPrompt);
   $("question").textContent = printedPrompt ? "問題" : current.webPrompt || current.guessPrompt || current.text;
+  if (vocabularyMode) $("question").lang = "en";
   $("question").classList.toggle("visually-hidden", printedPrompt);
   const promptImage = $("prompt-image");
   promptImage.hidden = !printedPrompt;
@@ -593,7 +598,7 @@ function promptForQuestion() {
   return [
     "勉強クエストの練習問題です。小学生にも分かる日本語で、考え方を順番に解説してください。",
     "選んだ答えに誤りがあれば、答えと理由のどこを見直すとよいか教えてください。",
-    "教科：" + subject.label + "　フェーズ：" + sourcePhase() + "　問題番号：" +
+    "教科：" + subject.label + "　" + scopeLabel(sourcePhase()) + "　問題：" +
       (current.id || (shuffle?.order[position][1] ?? position) + 1),
     (current.guessContext || current.context) && "場面：" + (current.guessContext || current.context),
     current.table && "資料の表：\n" + current.table.map(row => row.join(" ｜ ")).join("\n"),
@@ -718,7 +723,7 @@ function showSummary(questions) {
   const selfCheckScore = checked ? "答えを確認した問題 " + checked + "問" : "";
   $("score").textContent = [choiceScore, selfCheckScore].filter(Boolean).join(" ｜ ") || "結果";
   $("continue").hidden = !shuffle && phase === subject.phases.length;
-  $("continue").textContent = shuffle ? "通常モードに戻る" : "次のフェーズへ";
+  $("continue").textContent = shuffle ? "通常モードに戻る" : vocabularyMode ? "次の章へ" : "次のフェーズへ";
   $("score").focus({ preventScroll: true });
 }
 
@@ -854,8 +859,8 @@ function updateBack() {
   const onSummary = !$("summary").hidden;
   const back = $("back");
   if (position === 0 && !onSummary) {
-    back.href = shuffle ? "?subject=" + token : "../";
-    back.textContent = shuffle ? "通常モード" : "教科一覧";
+    back.href = shuffle ? "?subject=" + token : vocabularyMode ? "../english/" : "../";
+    back.textContent = shuffle ? "通常モード" : vocabularyMode ? "英語メニュー" : "教科一覧";
     return;
   }
   const previous = new URLSearchParams(params);
@@ -889,7 +894,7 @@ $("retry").addEventListener("click", () => {
     return;
   }
   if (phaseSet().questions.some((_, i) => attempts.has(key(i))) &&
-      !window.confirm("このフェーズの解答を消して、1問目からやり直す？")) return;
+      !window.confirm("この" + (vocabularyMode ? "章" : "フェーズ") + "の解答を消して、1問目からやり直す？")) return;
   phaseSet().questions.forEach((_, i) => attempts.delete(key(i)));
   streak = 0;
   updateStreak();
@@ -919,9 +924,9 @@ $("open-question-list").addEventListener("click", () => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = String(index + 1) + (questionHistory.solved(currentHistoryId(index)) ? " ○" : "");
-    button.title = ["フェーズ " + sourcePhase(index), question.id, question.group].filter(Boolean).join("　");
+    button.title = [scopeLabel(sourcePhase(index)), question.id, question.group].filter(Boolean).join("　");
     button.setAttribute("aria-label", [
-      "第" + (index + 1) + "問", shuffle && "フェーズ " + sourcePhase(index),
+      "第" + (index + 1) + "問", shuffle && scopeLabel(sourcePhase(index)),
       question.group, done ? "解答済み" : "未解答",
     ].filter(Boolean).join("、"));
     if (active) button.setAttribute("aria-current", "true");
@@ -942,7 +947,8 @@ $("open-question-list").addEventListener("click", () => {
     return item;
   });
   $("question-list-count").textContent =
-    (shuffle ? "シャッフル" : "フェーズ " + phase) + "　｜　解答済み " + completed + " / " + questions.length;
+    (shuffle ? (vocabularyMode ? "範囲練習" : "シャッフル") : scopeLabel(phase)) +
+    "　｜　解答済み " + completed + " / " + questions.length;
   $("question-list-items").replaceChildren(...items);
   questionList.showModal();
   items[position].scrollIntoView({ block: "nearest" });
@@ -952,6 +958,11 @@ const shuffleDialog = $("shuffle-dialog");
 const shuffleForm = $("shuffle-form");
 
 function selectedPhases() {
+  if (vocabularyMode) {
+    const first = Number($("range-first").value);
+    const last = Number($("range-last").value);
+    return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+  }
   return Array.from(shuffleForm.querySelectorAll("#shuffle-phases input:checked"), input => Number(input.value));
 }
 
@@ -964,30 +975,42 @@ function updateShuffleCount() {
 $("open-shuffle").addEventListener("click", () => {
   $("menu").open = false;
   const selected = shuffle?.phases || savedShuffle?.phases || [phase];
-  $("shuffle-phases").replaceChildren(...subject.phases.map((set, index) => {
-    const number = index + 1;
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.value = String(number);
-    input.checked = selected.includes(number);
-    const label = document.createElement("label");
-    label.append(input, "フェーズ " + number);
-    label.title = set.title;
-    return label;
-  }));
+  if (vocabularyMode) {
+    $("range-first").value = Math.min(...selected);
+    $("range-last").value = Math.max(...selected);
+  } else {
+    $("shuffle-phases").replaceChildren(...subject.phases.map((set, index) => {
+      const number = index + 1;
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = String(number);
+      input.checked = selected.includes(number);
+      const label = document.createElement("label");
+      label.append(input, scopeLabel(number));
+      label.title = set.title;
+      return label;
+    }));
+  }
   $("resume-shuffle").hidden = !savedShuffle || Boolean(shuffle);
   updateShuffleCount();
   shuffleDialog.showModal();
 });
-shuffleForm.addEventListener("change", updateShuffleCount);
+shuffleForm.addEventListener("change", event => {
+  if (vocabularyMode && Number($("range-first").value) > Number($("range-last").value)) {
+    const other = event.target.id === "range-first" ? "range-last" : "range-first";
+    $(other).value = event.target.value;
+  }
+  updateShuffleCount();
+});
 shuffleForm.addEventListener("submit", event => {
   event.preventDefault();
   const phases = selectedPhases();
-  if (!phases.length) return;
+  const order = shuffleOrder(phases);
+  if (!order.length) return;
   if (savedShuffle?.attempts.length &&
       !window.confirm("新しいシャッフルを始める？ 前のシャッフルの解答は消えます。")) return;
   shuffleDialog.close();
-  startShuffle({ phases, order: shuffleOrder(phases) });
+  startShuffle({ phases, order });
 });
 $("resume-shuffle").addEventListener("click", () => {
   shuffleDialog.close();
@@ -1004,10 +1027,11 @@ document.addEventListener("keydown", event => {
 });
 
 async function load() {
-  const source = workbookVersion ? "workbook.json?v=" + workbookVersion : "workbook.json";
+  const source = vocabularyMode ? "../english/vocabulary.json" :
+    workbookVersion ? "workbook.json?v=" + workbookVersion : "workbook.json";
   const [response, layouts, learner] = await Promise.all([
-    fetch(source),
-    figureVersion ? fetch("figure-layout.json?v=" + figureVersion)
+    fetch(source, vocabularyMode ? { cache: "no-cache" } : undefined),
+    !vocabularyMode && figureVersion ? fetch("figure-layout.json?v=" + figureVersion)
       .then(response => response.ok ? response.json() : {})
       .catch(() => ({})) : {},
     StudyAccount.ready(),
@@ -1017,15 +1041,28 @@ async function load() {
   figureLayouts = layouts;
   const workbook = await response.json();
   const choice = params.get("subject");
-  token = Object.hasOwn(workbook, choice) ? choice : "math";
-  subject = workbook[token];
+  token = vocabularyMode ? "english" : Object.hasOwn(workbook, choice) ? choice : "math";
+  subject = vocabularyMode ? workbook.subject : workbook[token];
+  if (vocabularyMode) progressVersion = workbook.version;
   document.body.dataset.subject = token;
   params.set("subject", token);
   $("heading").textContent = subject.label;
   document.title = subject.label + "｜勉強クエスト";
   $("phase").replaceChildren(...subject.phases.map((set, index) =>
-    new Option("フェーズ" + (index + 1) + "　" + set.title, index + 1)
+    new Option(scopeLabel(index + 1) + "　" + set.title, index + 1)
   ));
+  if (vocabularyMode) {
+    $("phase-label").textContent = "章を選ぶ";
+    $("open-shuffle").textContent = "範囲指定";
+    $("shuffle-title").textContent = "単語の範囲指定";
+    $("shuffle-description").textContent = "選んだ章の単語をランダムに出題";
+    $("shuffle-phases").hidden = true;
+    $("chapter-range").hidden = false;
+    for (const id of ["range-first", "range-last"]) {
+      $(id).replaceChildren(...subject.phases.map((_, index) => new Option(scopeLabel(index + 1), index + 1)));
+    }
+    $("workbook").textContent = "この章の単語帳を見る";
+  }
   $("credits").hidden = token !== "social";
   $("workbook").hidden = false;
   $("phase").disabled = false;
@@ -1045,7 +1082,7 @@ async function load() {
   $("past-questions").onclick = () => questionHistory.openList(id => {
     const [n,i] = id.split('/').map(Number);
     const q = subject.phases[n-1]?.questions[i];
-    return q && ('フェーズ '+n+'・問'+(i+1)+'　'+(q.id || q.group || ''));
+    return q && (scopeLabel(n)+'・問'+(i+1)+'　'+(q.id || q.group || ''));
   }, id => {
     if (shuffle) leaveShuffle();
     const [n,i] = id.split('/').map(Number);

@@ -234,7 +234,7 @@ const StudyAccount = (() => {
         const heading = document.createElement('h2');
         heading.textContent = '教科別の学習履歴';
         picker.append(close,heading);
-        for (const [subject,label] of Object.entries({math:'算数',science:'理科',social:'社会'})) {
+        for (const [subject,label] of Object.entries({math:'算数',science:'理科',social:'社会',english:'英語・単語'})) {
           const link = document.createElement('a');
           link.href = new URL('study-quest/practice/?subject='+subject+'&history=1',site);
           link.textContent = label;

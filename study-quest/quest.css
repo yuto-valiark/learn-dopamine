@@ -40,6 +40,9 @@
   --subject-card: #fde4f0;
   --subject-shadow: #e3aec9;
   --subject-mascot: url("quest-art/english.webp");
+  --quest-page: #fff3f9;
+  --quest-line: #efc5db;
+  --quest-muted: #76556a;
 }
 .quest-home {
   min-height: 100vh;
@@ -544,6 +547,29 @@
 }
 .shuffle-phases input { margin: 0; accent-color: var(--subject-ink); }
 .shuffle-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; margin-top: .85rem; }
+.chapter-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-bottom: .8rem; }
+.chapter-filter label { display: grid; gap: .25rem; font-weight: 750; font-size: .9rem; }
+.chapter-filter select {
+  width: 100%;
+  min-height: 44px;
+  padding: .35rem;
+  border: 1px solid var(--quest-line);
+  border-radius: .55rem;
+  background: #fff;
+  color: var(--quest-text);
+  font: inherit;
+}
+.practice-page[data-subject="english"] #question { font-size: clamp(1.6rem, 6.2vw, 2.3rem); }
+@media (max-width: 450px) {
+  .practice-page[data-subject="english"] .practice-header:has([data-study-account]) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    row-gap: 0;
+  }
+  .practice-page[data-subject="english"] .practice-header > [data-study-account] {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
 .question-list-items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
@@ -691,6 +717,7 @@
   font-weight: 800;
 }
 .next-button span, .next-button small { display: block; }
+.advance-dock .next-button { grid-column: 2; }
 .next-button small { font-size: .72rem; font-weight: 650; }
 .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
 .score-card {
