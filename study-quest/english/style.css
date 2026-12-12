@@ -178,6 +178,30 @@ audio { display: block; width: 100%; height: 46px; }
 .story-pair { padding-block: .8rem; }
 .story-pair + .story-pair { border-top: 1px solid var(--line); }
 .story-pair p { margin: 0; }
+.story-sentence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .55rem;
+  align-items: start;
+}
+.story-sentence + .story-sentence { margin-top: .35rem; }
+.sentence-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--player-line);
+  border-radius: .8rem;
+  background: var(--surface);
+  color: var(--accent);
+  font: 800 .85rem system-ui, sans-serif;
+  cursor: pointer;
+}
+.sentence-play[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.sentence-play:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sentence-audio-status { color: var(--accent); margin: .4rem 0; font-size: .9rem; }
+.sentence-audio-status:empty { display: none; }
 .story-pair .story-translation {
   margin-top: .15rem;
   color: var(--muted);
