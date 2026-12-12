@@ -10,9 +10,10 @@
 
   function stopSentence() {
     audio.pause();
+    audio.loop = false;
     if (!activeButton) return;
     activeButton.setAttribute("aria-pressed", "false");
-    activeButton.querySelector("span").textContent = "▶";
+    if (activeButton.matches(".sentence-play")) activeButton.querySelector("span").textContent = "▶";
     activeButton = null;
   }
 
@@ -27,7 +28,7 @@
   fullAudio.addEventListener("play", stopSentence);
 
   story.addEventListener("click", event => {
-    const button = event.target.closest("[data-sentence-audio]");
+    const button = event.target.closest(".sentence-controls button");
     if (!button) return;
     const wasPlaying = button === activeButton;
     stopSentence();
@@ -35,10 +36,11 @@
     if (wasPlaying) return;
 
     fullAudio.pause();
+    audio.loop = button.matches(".sentence-repeat");
     activeButton = button;
     button.setAttribute("aria-pressed", "true");
-    button.querySelector("span").textContent = "■";
-    audio.src = button.dataset.sentenceAudio;
+    if (!audio.loop) button.querySelector("span").textContent = "■";
+    audio.src = button.closest("[data-sentence-audio]").dataset.sentenceAudio;
     audio.play().catch(error => {
       if (error.name !== "AbortError") playError(button);
     });
