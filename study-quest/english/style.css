@@ -186,7 +186,7 @@ audio { display: block; width: 100%; height: 46px; }
 }
 .story-sentence + .story-sentence { margin-top: .35rem; }
 .sentence-controls { display: flex; gap: .3rem; }
-.sentence-controls button {
+.sentence-controls button, .word-play {
   display: grid;
   place-items: center;
   width: 44px;
@@ -200,8 +200,14 @@ audio { display: block; width: 100%; height: 46px; }
   cursor: pointer;
 }
 .sentence-controls .sentence-repeat { font-size: 1.45rem; }
-.sentence-controls button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.sentence-controls button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sentence-controls button[aria-pressed="true"], .word-play[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+.sentence-controls button:focus-visible, .word-play:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
 .sentence-audio-status { color: var(--accent); margin: .4rem 0; font-size: .9rem; }
 .sentence-audio-status:empty { display: none; }
 .story-pair .story-translation {
@@ -283,7 +289,7 @@ audio { display: block; width: 100%; height: 46px; }
 }
 .vocab-words > div:nth-child(odd) { background: white; }
 .vocab-words dt { color: var(--accent); font-weight: 800; }
-.vocab-words dd { margin: 0; }
+.vocab-words dd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem; margin: 0; }
 #vocab-quiz { scroll-margin-top: 7rem; }
 
 @media (min-width: 40rem) {

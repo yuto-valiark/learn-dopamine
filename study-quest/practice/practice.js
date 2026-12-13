@@ -44,6 +44,7 @@ let attempts = new Map();
 const writtenAttempts = new Map();
 const phaseProgress = new Map();
 let token, subject, phase, position, current;
+let pronunciation;
 let streak = 0;
 let shuffle = null;
 let normalRun = null;
@@ -485,7 +486,17 @@ function render(focus = false) {
   $("progress").value = position + 1;
   const printedPrompt = Boolean(current.sourceTex && !current.webPrompt);
   $("question").textContent = printedPrompt ? "問題" : current.webPrompt || current.guessPrompt || current.text;
-  if (vocabularyMode) $("question").lang = "en";
+  if (vocabularyMode) {
+    $("question").lang = "en";
+    document.dispatchEvent(new Event("quest:reset-pronunciation"));
+    const play = $("word-pronunciation");
+    const recording = pronunciation?.[current.text];
+    play.hidden = !recording;
+    if (recording) {
+      play.dataset.wordAudio = "../english/audio/words/" + recording;
+      play.setAttribute("aria-label", current.text + " の発音");
+    }
+  }
   $("question").classList.toggle("visually-hidden", printedPrompt);
   const promptImage = $("prompt-image");
   promptImage.hidden = !printedPrompt;
@@ -699,6 +710,7 @@ async function advance(step = 1) {
 }
 
 function showSummary(questions) {
+  if (vocabularyMode) document.dispatchEvent(new Event("quest:reset-pronunciation"));
   $("quiz").hidden = true;
   $("advance").hidden = true;
   $("summary").hidden = false;
@@ -1031,7 +1043,10 @@ async function load() {
   const choice = params.get("subject");
   token = vocabularyMode ? "english" : Object.hasOwn(workbook, choice) ? choice : "math";
   subject = vocabularyMode ? workbook.subject : workbook[token];
-  if (vocabularyMode) progressVersion = workbook.version;
+  if (vocabularyMode) {
+    progressVersion = workbook.version;
+    pronunciation = workbook.pronunciation;
+  }
   document.body.dataset.subject = token;
   params.set("subject", token);
   $("heading").textContent = subject.label;

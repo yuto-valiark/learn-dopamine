@@ -562,6 +562,23 @@
   color: #fff;
 }
 .practice-page[data-subject="english"] #question { font-size: clamp(1.6rem, 6.2vw, 2.3rem); }
+.quiz-pronunciation { display: contents; }
+.practice-page[data-subject="english"] .quiz-pronunciation {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.practice-page[data-subject="english"] .word-play {
+  flex: 0 0 44px;
+  padding: 0;
+  color: var(--subject-ink);
+  background: var(--quest-panel);
+  border-color: var(--subject-shadow);
+}
+.practice-page[data-subject="english"] .word-play[aria-pressed="true"] {
+  background: var(--subject-ink);
+  color: white;
+}
 @media (max-width: 450px) {
   .practice-page[data-subject="english"] .practice-header:has([data-study-account]) {
     grid-template-columns: auto minmax(0, 1fr) auto auto;

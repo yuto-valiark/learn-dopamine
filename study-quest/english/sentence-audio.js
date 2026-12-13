@@ -1,46 +1,52 @@
 "use strict";
 
 (() => {
-  const story = document.getElementById("chapter-story");
   const fullAudio = document.querySelector(".player audio");
-  const status = document.getElementById("sentence-audio-status");
   const audio = new Audio();
   audio.preload = "none";
   let activeButton = null;
+  let status;
 
-  function stopSentence() {
+  function stopAudio() {
     audio.pause();
     audio.loop = false;
     if (!activeButton) return;
     activeButton.setAttribute("aria-pressed", "false");
-    if (activeButton.matches(".sentence-play")) activeButton.querySelector("span").textContent = "▶";
+    if (activeButton.matches(".sentence-play, .word-play")) {
+      activeButton.querySelector("span").textContent = activeButton.matches(".word-play") ? "🔊" : "▶";
+    }
     activeButton = null;
   }
 
   function playError(button) {
     if (!button || activeButton !== button) return;
-    stopSentence();
-    status.textContent = "この文の音声を再生できませんでした。もう一度押してみてね。";
+    stopAudio();
+    if (status) status.textContent = "音声を再生できませんでした。もう一度押してみてね。";
   }
 
-  audio.addEventListener("ended", stopSentence);
+  audio.addEventListener("ended", stopAudio);
   audio.addEventListener("error", () => playError(activeButton));
-  fullAudio.addEventListener("play", stopSentence);
+  fullAudio?.addEventListener("play", stopAudio);
+  document.addEventListener("quest:reset-pronunciation", () => {
+    stopAudio();
+    if (status) status.textContent = "";
+  });
 
-  story.addEventListener("click", event => {
-    const button = event.target.closest(".sentence-controls button");
+  document.addEventListener("click", event => {
+    const button = event.target.closest(".sentence-controls button, [data-word-audio]");
     if (!button) return;
     const wasPlaying = button === activeButton;
-    stopSentence();
-    status.textContent = "";
+    stopAudio();
+    if (status) status.textContent = "";
     if (wasPlaying) return;
 
-    fullAudio.pause();
+    fullAudio?.pause();
     audio.loop = button.matches(".sentence-repeat");
+    status = button.closest(".bilingual-story, .vocab-section, .question-panel")?.querySelector("[data-audio-status]");
     activeButton = button;
     button.setAttribute("aria-pressed", "true");
     if (!audio.loop) button.querySelector("span").textContent = "■";
-    audio.src = button.closest("[data-sentence-audio]").dataset.sentenceAudio;
+    audio.src = button.dataset.wordAudio || button.closest("[data-sentence-audio]").dataset.sentenceAudio;
     audio.play().catch(error => {
       if (error.name !== "AbortError") playError(button);
     });
