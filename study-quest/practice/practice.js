@@ -45,6 +45,7 @@ const writtenAttempts = new Map();
 const phaseProgress = new Map();
 let token, subject, phase, position, current;
 let pronunciation;
+let optionOrder = [];
 let streak = 0;
 let shuffle = null;
 let normalRun = null;
@@ -154,12 +155,14 @@ function saveProgress(summary = false) {
   if (shuffle) {
     savedShuffle = {
       id: shuffle.id, version: progressVersion, phases: shuffle.phases, order: shuffle.order,
+      choiceRound: shuffle.choiceRound,
       position, summary, attempts: [...attempts], streak,
     };
     try {
       if (account) {
         const run = shuffle.id;
-        account.markAt(cloudKey('shuffle-run'), {id:run, version:progressVersion, phases:shuffle.phases, order:shuffle.order});
+        account.markAt(cloudKey('shuffle-run'), {id:run, version:progressVersion, phases:shuffle.phases,
+          order:shuffle.order, choiceRound:shuffle.choiceRound});
         account.markAt(cloudKey(run + ':cursor'), {position, summary, streak});
         writeAttempts(run);
       } else localStorage.setItem(storageKey() + ":shuffle", JSON.stringify(savedShuffle));
@@ -168,7 +171,7 @@ function saveProgress(summary = false) {
     }
     return;
   }
-  phaseProgress.set(phase, { question: position + 1, summary });
+  phaseProgress.set(phase, { ...phaseProgress.get(phase), question: position + 1, summary });
   try {
     if (account) {
       account.markAt(cloudKey('phase:' + phase), phaseProgress.get(phase));
@@ -194,9 +197,12 @@ function eligibleOrder(phases) {
     subject.phases[number - 1].questions.map((_, index) => [number, index])).filter(pair => !$("skip-solved").checked || !questionHistory.solved(historyId(...pair)));
 }
 function shuffleOrder(phases) {
-  const order = eligibleOrder(phases);
+  return randomizeOrder(eligibleOrder(phases));
+}
+
+function randomizeOrder(order, random = Math.random) {
   for (let index = order.length - 1; index > 0; index--) {
-    const swap = Math.floor(Math.random() * (index + 1));
+    const swap = Math.floor(random() * (index + 1));
     [order[index], order[swap]] = [order[swap], order[index]];
   }
   return order;
@@ -227,6 +233,7 @@ function startShuffle(run, focus = true) {
     id: run.id || crypto.randomUUID(),
     phases: run.phases,
     order: run.order,
+    choiceRound: run.choiceRound,
     questions: run.order.map(([number, index]) => subject.phases[number - 1].questions[index]),
   };
   attempts = new Map(run.attempts);
@@ -428,6 +435,25 @@ function correctOption(question) {
   return question.correct ?? question.guessCorrect;
 }
 
+function choiceOrder(options) {
+  const order = options.map((_, index) => index);
+  const round = (shuffle ? shuffle.choiceRound : phaseProgress.get(phase)?.choiceRound) || 0;
+  if (!vocabularyMode || !round || order.length < 2) return order;
+  const question = shuffle?.order[position][1] ?? position;
+  let seed = (Math.imul(sourcePhase(), 2_654_435_761) + Math.imul(question + 1, 374_761_393) + round) >>> 0;
+  randomizeOrder(order, () => {
+    seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
+    return seed / 2 ** 32;
+  });
+  // Move the correct answer every round, while keeping the saved answer in its original index.
+  const correct = correctOption(current);
+  const direction = question % 2 === 0 ? 1 : order.length - 1;
+  const slot = (correct + round * direction) % order.length;
+  const correctIndex = order.indexOf(correct);
+  [order[slot], order[correctIndex]] = [order[correctIndex], order[slot]];
+  return order;
+}
+
 function cancelAutoAdvance() {
   clearTimeout(autoAdvanceTimer);
 }
@@ -445,8 +471,8 @@ function showChoice(index, fresh = false) {
   const passed = index === correct;
   Array.from($("options").children).forEach((button, i) => {
     button.setAttribute("aria-disabled", "true");
-    if (i === correct) button.classList.add("correct");
-    else if (i === index) button.classList.add("incorrect");
+    if (optionOrder[i] === correct) button.classList.add("correct");
+    else if (optionOrder[i] === index) button.classList.add("incorrect");
   });
   if (fresh) {
     streak = passed ? streak + 1 : 0;
@@ -454,7 +480,7 @@ function showChoice(index, fresh = false) {
   }
   $("advance").dataset.result = passed ? "correct" : "incorrect";
   const count = fresh && streak > 1 ? "　🔥 " + streak + "連続" : "";
-  $("result").textContent = passed ? "✦ 正解！" + count : "おしい！ 正解は " + letters[correct];
+  $("result").textContent = passed ? "✦ 正解！" + count : "おしい！ 正解は " + letters[optionOrder.indexOf(correct)];
   $("model").hidden = !current.answer;
   $("retry-question").hidden = false;
   if (fresh && passed) {
@@ -511,14 +537,16 @@ function render(focus = false) {
       ? "答えや理由がすべて合うものを一つ選んで、解答を確かめよう。"
       : "答えを考えてから「問題集の解答」を開こう。";
   }
-  $("options").replaceChildren(...(current.guessOptions || current.options || []).map((option, index) => {
+  const options = current.guessOptions || current.options || [];
+  optionOrder = choiceOrder(options);
+  $("options").replaceChildren(...optionOrder.map((index, slot) => {
     const button = document.createElement("button");
     button.type = "button";
     const letter = document.createElement("span");
     letter.className = "choice-letter";
-    letter.textContent = letters[index];
+    letter.textContent = letters[slot];
     const content = document.createElement("span");
-    content.textContent = option;
+    content.textContent = options[index];
     button.append(letter, content);
     if (manualCheck && current.guessOptions) button.setAttribute("aria-pressed", String(state.guess === index));
     button.addEventListener("click", () => {
@@ -526,7 +554,7 @@ function render(focus = false) {
         attempts.set(key(), { ...attempts.get(key()), guess: index });
         saveProgress();
         Array.from($("options").children).forEach((choice, i) =>
-          choice.setAttribute("aria-pressed", String(i === index)));
+          choice.setAttribute("aria-pressed", String(optionOrder[i] === index)));
         return;
       }
       if (attempts.get(key())?.selected !== undefined) return;
@@ -606,6 +634,8 @@ function resumePhase(number, requestedQuestion, requestedResult = false, focus =
 
 function promptForQuestion() {
   const state = attempts.get(key()) || {};
+  const options = current.guessOptions || current.options || [];
+  const picked = optionOrder.indexOf(state.guess ?? state.selected);
   return [
     "勉強クエストの練習問題です。小学生にも分かる日本語で、考え方を順番に解説してください。",
     "選んだ答えに誤りがあれば、答えと理由のどこを見直すとよいか教えてください。",
@@ -620,8 +650,8 @@ function promptForQuestion() {
     "問題：" + (current.webPrompt || current.guessPrompt || current.text),
     current.instruction && "Webの補足：" + current.instruction,
     current.sourceTex && !current.webPrompt && "数式や図を含む原文（LaTeX）：\n" + current.sourceTex,
-    (current.guessOptions || current.options)?.map((option, i) => letters[i] + ". " + option).join("\n"),
-    (state.guess ?? state.selected) !== undefined && "選んだ答え：" + letters[state.guess ?? state.selected],
+    optionOrder.map((index, slot) => letters[slot] + ". " + options[index]).join("\n"),
+    picked !== -1 && "選んだ答え：" + letters[picked],
     current.figure && !current.sourceTex && "図の配置や画像が必要な場合は、画像の添付をお願いしてください。",
   ].filter(Boolean).join("\n");
 }
@@ -897,21 +927,30 @@ $("back").addEventListener("click", event => {
   if (!onSummary) position--;
   render(true);
 });
-$("retry").addEventListener("click", () => {
+function retrySet() {
   if (shuffle) {
-    if (attempts.size && !window.confirm("このシャッフルの解答を消して、もう一度始める？")) return;
-    const order = shuffleOrder(shuffle.phases);
+    const scope = vocabularyMode ? "この範囲" : "このシャッフル";
+    if (attempts.size && !window.confirm(scope + "の解答をリセットして、もう一度始める？")) return;
+    const order = vocabularyMode ? randomizeOrder([...shuffle.order]) : shuffleOrder(shuffle.phases);
     if (!order.length) { leaveShuffle(); return; }
-    startShuffle({ phases: shuffle.phases, order });
+    $("menu").open = false;
+    startShuffle({ phases: shuffle.phases, order, choiceRound: vocabularyMode ? (shuffle.choiceRound || 0) + 1 : undefined });
     return;
   }
   if (phaseSet().questions.some((_, i) => attempts.has(key(i))) &&
       !window.confirm("この" + (vocabularyMode ? "章" : "フェーズ") + "の解答を消して、1問目からやり直す？")) return;
   phaseSet().questions.forEach((_, i) => attempts.delete(key(i)));
+  if (vocabularyMode) {
+    const progress = phaseProgress.get(phase);
+    phaseProgress.set(phase, { ...progress, choiceRound: (progress?.choiceRound || 0) + 1 });
+  }
+  $("menu").open = false;
   streak = 0;
   updateStreak();
   start(phase, 1, true);
-});
+}
+$("retry").addEventListener("click", retrySet);
+$("retry-set").addEventListener("click", retrySet);
 $("retry-question").addEventListener("click", () => {
   attempts.delete(key());
   render(true);
@@ -1056,6 +1095,7 @@ async function load() {
   ));
   if (vocabularyMode) {
     $("phase-label").textContent = "章を選ぶ";
+    $("retry-set").hidden = false;
     $("open-shuffle").textContent = "範囲指定";
     $("shuffle-title").textContent = "単語の範囲指定";
     $("shuffle-description").textContent = "出題したい章をタップ（複数選べます）";
