@@ -9,9 +9,9 @@
   <title>練習問題｜勉強クエスト</title>
   <script defer src="../../study-account.js?v=english-history1"></script>
   <link rel="stylesheet" href="../english/style.css?v=bf1b84bfd5">
-  <link rel="stylesheet" href="../quest.css?v=56eefef2d4">
+  <link rel="stylesheet" href="../quest.css?v=5048f7ec90">
   <script defer src="../english/sentence-audio.js?v=f092416860"></script>
-  <script src="practice.js?v=be3f69b7d6" data-workbook="a0e8a0477c" data-progress="e1fe53b55f" data-figures="3ec567ce1a" defer></script>
+  <script src="practice.js?v=698a4657cb" data-workbook="a0e8a0477c" data-progress="e1fe53b55f" data-figures="3ec567ce1a" defer></script>
 </head>
 <body class="practice-page">
   <main>
@@ -116,6 +116,17 @@
             <fieldset id="shuffle-phases" class="shuffle-phases" aria-label="出題するフェーズ"></fieldset>
           </div>
           <div class="shuffle-footer">
+            <div class="shuffle-settings">
+              <label>出題方法
+                <select id="shuffle-mode">
+                  <option value="once">各問題を1回ずつ</option>
+                  <option value="repeat">ランダム（同じ問題も出る）</option>
+                </select>
+              </label>
+              <label id="repeat-count-label" hidden>問題数
+                <select id="repeat-count"><option value="10">10問</option><option value="20" selected>20問</option><option value="30">30問</option></select>
+              </label>
+            </div>
             <label><input id="skip-solved" type="checkbox">正解済みを除く</label>
             <div class="shuffle-actions">
               <button id="resume-shuffle" type="button" hidden>続きから</button>

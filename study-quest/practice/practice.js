@@ -155,14 +155,15 @@ function saveProgress(summary = false) {
   if (shuffle) {
     savedShuffle = {
       id: shuffle.id, version: progressVersion, phases: shuffle.phases, order: shuffle.order,
-      choiceRound: shuffle.choiceRound,
+      choiceSeed: shuffle.choiceSeed, choiceRound: shuffle.choiceRound, repeatPool: shuffle.repeatPool,
       position, summary, attempts: [...attempts], streak,
     };
     try {
       if (account) {
         const run = shuffle.id;
-        account.markAt(cloudKey('shuffle-run'), {id:run, version:progressVersion, phases:shuffle.phases,
-          order:shuffle.order, choiceRound:shuffle.choiceRound});
+        const { phases, order, choiceSeed, choiceRound, repeatPool } = shuffle;
+        account.markAt(cloudKey('shuffle-run'), {id:run, version:progressVersion, phases,
+          order, choiceSeed, choiceRound, repeatPool});
         account.markAt(cloudKey(run + ':cursor'), {position, summary, streak});
         writeAttempts(run);
       } else localStorage.setItem(storageKey() + ":shuffle", JSON.stringify(savedShuffle));
@@ -200,6 +201,11 @@ function shuffleOrder(phases) {
   return randomizeOrder(eligibleOrder(phases));
 }
 
+function drawQuestions(pool, count) {
+  if (!pool.length) return [];
+  return Array.from({length: count}, () => pool[Math.floor(Math.random() * pool.length)]);
+}
+
 function randomizeOrder(order, random = Math.random) {
   for (let index = order.length - 1; index > 0; index--) {
     const swap = Math.floor(random() * (index + 1));
@@ -229,11 +235,21 @@ function readShuffle() {
 
 function startShuffle(run, focus = true) {
   normalRun ||= { attempts, streak };
+  const seen = new Map();
+  const occurrences = run.order.map(pair => {
+    const key = pair.join("/");
+    const count = seen.get(key) || 0;
+    seen.set(key, count + 1);
+    return count;
+  });
   shuffle = {
     id: run.id || crypto.randomUUID(),
     phases: run.phases,
     order: run.order,
-    choiceRound: run.choiceRound,
+    choiceSeed: run.choiceSeed ?? newChoiceSeed(),
+    choiceRound: run.choiceRound || 0,
+    repeatPool: run.repeatPool,
+    occurrences,
     questions: run.order.map(([number, index]) => subject.phases[number - 1].questions[index]),
   };
   attempts = new Map(run.attempts);
@@ -435,20 +451,36 @@ function correctOption(question) {
   return question.correct ?? question.guessCorrect;
 }
 
+function newChoiceSeed() {
+  return crypto.getRandomValues(new Uint32Array(1))[0];
+}
+
 function choiceOrder(options) {
   const order = options.map((_, index) => index);
-  const round = (shuffle ? shuffle.choiceRound : phaseProgress.get(phase)?.choiceRound) || 0;
-  if (!vocabularyMode || !round || order.length < 2) return order;
+  if (order.length !== 4) return order;
+  const progress = phaseProgress.get(phase);
+  if (!shuffle && progress?.choiceSeed === undefined) {
+    phaseProgress.set(phase, { ...progress, choiceSeed: newChoiceSeed() });
+  }
+  const run = shuffle || phaseProgress.get(phase);
   const question = shuffle?.order[position][1] ?? position;
-  let seed = (Math.imul(sourcePhase(), 2_654_435_761) + Math.imul(question + 1, 374_761_393) + round) >>> 0;
+  const pass = (run.choiceRound || 0) + (shuffle?.occurrences[position] || 0) +
+    (attempts.get(key())?.choiceRetry || 0);
+  let base = run.choiceSeed ^ Math.imul(sourcePhase(), 2_654_435_761) ^
+    Math.imul(question + 1, 374_761_393);
+  base = Math.imul(base ^ (base >>> 16), 2_246_822_507);
+  base = Math.imul(base ^ (base >>> 13), 3_266_489_909);
+  base = (base ^ (base >>> 16)) >>> 0;
+  let seed = base ^ Math.imul(pass, 1_597_334_677);
   randomizeOrder(order, () => {
     seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
     return seed / 2 ** 32;
   });
-  // Move the correct answer every round, while keeping the saved answer in its original index.
+  // Keep already recorded answers in their original index while rotating the correct slot.
   const correct = correctOption(current);
-  const direction = question % 2 === 0 ? 1 : order.length - 1;
-  const slot = (correct + round * direction) % order.length;
+  if (correct === undefined) return order;
+  const direction = base & 4 ? 1 : order.length - 1;
+  const slot = (base + pass * direction) % order.length;
   const correctIndex = order.indexOf(correct);
   [order[slot], order[correctIndex]] = [order[correctIndex], order[slot]];
   return order;
@@ -500,7 +532,8 @@ function render(focus = false) {
   const state = attempts.get(key()) || {};
   $("summary").hidden = true;
   $("quiz").hidden = false;
-  $("position").textContent = (shuffle ? (vocabularyMode ? "範囲練習　" : "シャッフル　") : "") +
+  $("position").textContent = (shuffle?.repeatPool ? "ランダム出題　" :
+    shuffle ? (vocabularyMode ? "範囲練習　" : "シャッフル　") : "") +
     (position + 1) + " / " + set.questions.length + " 問" +
     (!vocabularyMode && current.id ? "　" + current.id + "　｜　" + current.group : "");
   const source = sourcePhase();
@@ -558,7 +591,7 @@ function render(focus = false) {
         return;
       }
       if (attempts.get(key())?.selected !== undefined) return;
-      attempts.set(key(), { selected: index, logged: true });
+      attempts.set(key(), { ...attempts.get(key()), selected: index, logged: true });
       saveEvent(currentHistoryId(),index === correctOption(current));
       showHistory();
       showChoice(index, true);
@@ -931,19 +964,19 @@ function retrySet() {
   if (shuffle) {
     const scope = vocabularyMode ? "この範囲" : "このシャッフル";
     if (attempts.size && !window.confirm(scope + "の解答をリセットして、もう一度始める？")) return;
-    const order = vocabularyMode ? randomizeOrder([...shuffle.order]) : shuffleOrder(shuffle.phases);
+    const order = shuffle.repeatPool ? drawQuestions(shuffle.repeatPool, shuffle.order.length) :
+      randomizeOrder([...shuffle.order]);
     if (!order.length) { leaveShuffle(); return; }
     $("menu").open = false;
-    startShuffle({ phases: shuffle.phases, order, choiceRound: vocabularyMode ? (shuffle.choiceRound || 0) + 1 : undefined });
+    startShuffle({ phases: shuffle.phases, order, repeatPool: shuffle.repeatPool,
+      choiceSeed: shuffle.choiceSeed, choiceRound: shuffle.choiceRound + 1 });
     return;
   }
   if (phaseSet().questions.some((_, i) => attempts.has(key(i))) &&
       !window.confirm("この" + (vocabularyMode ? "章" : "フェーズ") + "の解答を消して、1問目からやり直す？")) return;
   phaseSet().questions.forEach((_, i) => attempts.delete(key(i)));
-  if (vocabularyMode) {
-    const progress = phaseProgress.get(phase);
-    phaseProgress.set(phase, { ...progress, choiceRound: (progress?.choiceRound || 0) + 1 });
-  }
+  const progress = phaseProgress.get(phase);
+  phaseProgress.set(phase, { ...progress, choiceRound: (progress?.choiceRound || 0) + 1 });
   $("menu").open = false;
   streak = 0;
   updateStreak();
@@ -952,7 +985,7 @@ function retrySet() {
 $("retry").addEventListener("click", retrySet);
 $("retry-set").addEventListener("click", retrySet);
 $("retry-question").addEventListener("click", () => {
-  attempts.delete(key());
+  attempts.set(key(), { choiceRetry: (attempts.get(key())?.choiceRetry || 0) + 1 });
   render(true);
 });
 $("continue").addEventListener("click", () => {
@@ -1014,8 +1047,11 @@ function selectedPhases() {
 
 function updateShuffleCount() {
   const count = eligibleOrder(selectedPhases()).length;
+  const repeat = $("shuffle-mode").value === "repeat";
+  $("repeat-count-label").hidden = !repeat;
   $("start-shuffle").disabled = !count;
-  $("start-shuffle").textContent = count ? "始める（" + count + "問）" : "該当する問題は0問";
+  $("start-shuffle").textContent = count ? "始める（" + (repeat ? $("repeat-count").value : count) + "問）" :
+    "該当する問題は0問";
 }
 
 $("open-shuffle").addEventListener("click", () => {
@@ -1036,6 +1072,9 @@ $("open-shuffle").addEventListener("click", () => {
     label.title = set.title;
     return label;
   }));
+  const run = shuffle || savedShuffle;
+  $("shuffle-mode").value = run?.repeatPool ? "repeat" : "once";
+  if (run?.repeatPool) $("repeat-count").value = String(run.order.length);
   $("resume-shuffle").hidden = !savedShuffle || Boolean(shuffle);
   updateShuffleCount();
   shuffleDialog.showModal();
@@ -1044,12 +1083,13 @@ shuffleForm.addEventListener("change", updateShuffleCount);
 shuffleForm.addEventListener("submit", event => {
   event.preventDefault();
   const phases = selectedPhases();
-  const order = shuffleOrder(phases);
+  const repeatPool = $("shuffle-mode").value === "repeat" ? eligibleOrder(phases) : undefined;
+  const order = repeatPool ? drawQuestions(repeatPool, Number($("repeat-count").value)) : shuffleOrder(phases);
   if (!order.length) return;
   if (savedShuffle?.attempts.length &&
-      !window.confirm("新しいシャッフルを始める？ 前のシャッフルの解答は消えます。")) return;
+      !window.confirm("新しい範囲練習を始める？ 前の範囲練習の解答はリセットされます。")) return;
   shuffleDialog.close();
-  startShuffle({ phases, order });
+  startShuffle({ phases, order, repeatPool });
 });
 $("resume-shuffle").addEventListener("click", () => {
   shuffleDialog.close();

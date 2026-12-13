@@ -549,6 +549,17 @@
 .shuffle-phases label:has(:focus-visible) { outline: 2px solid var(--subject-ink); outline-offset: 2px; }
 #shuffle-form { display: flex; flex-direction: column; min-height: 0; }
 .shuffle-footer { flex: none; padding: .65rem 1rem .8rem; border-top: 1px solid var(--quest-line); }
+.shuffle-settings { display: flex; flex-wrap: wrap; gap: .45rem .7rem; margin-bottom: .45rem; }
+.shuffle-settings label { display: grid; gap: .2rem; font-size: .82rem; font-weight: 750; }
+.shuffle-settings select {
+  min-height: 44px;
+  padding: .35rem;
+  border: 1px solid var(--quest-line);
+  border-radius: .55rem;
+  background: var(--quest-panel);
+  color: var(--quest-text);
+  font: inherit;
+}
 .shuffle-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; margin-top: .85rem; }
 .practice-page[data-subject="english"] .shuffle-phases {
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
