@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="algotap-rewards.css?v=20261224-green1">
   <link rel="stylesheet" href="algotap-sort.css?v=whole-card2">
   <script defer src="algotap-runner.js?v=adaptive-feedback1"></script>
+  <script defer src="algotap-drag-scroll.js?v=edge1"></script>
   <script defer src="algotap-coach.js?v=adaptive1"></script>
   <script defer src="algotap-study.js?v=adaptive1"></script>
 </head>
@@ -659,7 +660,7 @@
           ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener">公式問題</a></div>` : ""}
         </div>
         <div class="tap-desk-code">
-          <div class="tap-help" id="tap-sort-help">カードのどこからでもドラッグで並べ替え。上下スクロールは右端の余白から。</div>
+          <div class="tap-help" id="tap-sort-help">カード全体でドラッグ。画面の上下端へ近づけると、そのまま自動スクロールします。</div>
           <div class="tap-built" role="list" aria-label="コードの並び順">${tapBuilt.map(id => lineHTML(id)).join("")}</div>
           <div class="tap-actions">
             <button type="button" id="tap-reset">リセット</button>
@@ -749,10 +750,19 @@
       d.ghost = g;
       document.body.classList.add("tap-on-drag");
       try { d.el.setPointerCapture(d.pid); } catch {}
+      d.scroller = AlgoTapDragScroll.create({
+        getListRect: () => tapSolve.querySelector(".tap-built")?.getBoundingClientRect(),
+        onScroll: (x, y) => {
+          if (tapDrag === d) tapMoveGhost({clientX:x, clientY:y});
+        },
+        onCancel: () => { if (tapDrag === d) tapEndDrag(true); },
+      });
+      d.scroller.start(d.x, d.y);
     }
 
     function tapMoveGhost(e) {
       const d = tapDrag;
+      d.scroller?.update(e.clientX, e.clientY);
       if (d.ghost) {
         d.ghost.style.left = (e.clientX - d.ox) + "px";
         d.ghost.style.top = (e.clientY - d.oy) + "px";
@@ -787,6 +797,7 @@
     function tapEndDrag(cancelled = false) {
       const d = tapDrag;
       if (!d) return;
+      d.scroller?.stop();
       if (d.ghost) d.ghost.remove();
       tapClearPh();
       document.body.classList.remove("tap-on-drag");
@@ -1176,6 +1187,13 @@
     document.addEventListener("pointercancel", (e) => {
       if (!tapDrag || e.pointerId !== tapDrag.pid) return;
       tapEndDrag(true);
+    });
+    document.addEventListener("lostpointercapture", (e) => {
+      if (tapDrag && e.pointerId === tapDrag.pid) tapEndDrag(true);
+    });
+    window.addEventListener("blur", () => { if (tapDrag) tapEndDrag(true); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && tapDrag) tapEndDrag(true);
     });
     function setMenu(on) {
       menuSheet.classList.toggle("on", on);
