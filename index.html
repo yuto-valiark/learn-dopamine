@@ -713,7 +713,12 @@
           idx: 0,
           over: null,
           pid: e.pointerId,
+          captureEl: typeof e.target?.setPointerCapture === "function" ? e.target : el,
         };
+        // Touch implicitly captures the pressed child (often the code button).
+        // Keep that same owner: transferring to its parent after movement emits
+        // lostpointercapture on the child and used to cancel every touch drag.
+        try { tapDrag.captureEl.setPointerCapture(e.pointerId); } catch {}
       });
     }
 
@@ -749,7 +754,6 @@
       document.body.appendChild(g);
       d.ghost = g;
       document.body.classList.add("tap-on-drag");
-      try { d.el.setPointerCapture(d.pid); } catch {}
       d.scroller = AlgoTapDragScroll.create({
         getListRect: () => tapSolve.querySelector(".tap-built")?.getBoundingClientRect(),
         onScroll: (x, y) => {
@@ -1189,7 +1193,11 @@
       tapEndDrag(true);
     });
     document.addEventListener("lostpointercapture", (e) => {
-      if (tapDrag && e.pointerId === tapDrag.pid) tapEndDrag(true);
+      const d = tapDrag;
+      if (!d || e.pointerId !== d.pid || e.target !== d.captureEl) return;
+      // Ignore a stale loss notification if this element already owns it again.
+      if (d.captureEl.hasPointerCapture?.(d.pid)) return;
+      tapEndDrag(true);
     });
     window.addEventListener("blur", () => { if (tapDrag) tapEndDrag(true); });
     document.addEventListener("visibilitychange", () => {
