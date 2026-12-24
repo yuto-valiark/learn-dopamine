@@ -12,7 +12,7 @@
   <script defer src="study-account.js?v=history-header2"></script>
   <script defer src="study-flow.js?v=1"></script>
   <link rel="stylesheet" href="algotap-rewards.css?v=20261224-green1">
-  <link rel="stylesheet" href="algotap-sort.css?v=single-list1">
+  <link rel="stylesheet" href="algotap-sort.css?v=whole-card2">
   <script defer src="algotap-runner.js?v=judge-exit-ready2"></script>
   <script defer src="algotap-study.js?v=20261224-green1"></script>
 </head>
@@ -658,7 +658,7 @@
           ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener">公式問題</a></div>` : ""}
         </div>
         <div class="tap-desk-code">
-          <div class="tap-help" id="tap-sort-help">左のつまみで順番を入れ替えて、答え合わせ。コード部分・右端はスクロールできます。</div>
+          <div class="tap-help" id="tap-sort-help">カードのどこからでもドラッグで並べ替え。上下スクロールは右端の余白から。</div>
           <div class="tap-built" role="list" aria-label="コードの並び順">${tapBuilt.map(id => lineHTML(id)).join("")}</div>
           <div class="tap-actions">
             <button type="button" id="tap-reset">リセット</button>
@@ -695,7 +695,7 @@
         drawTapSolve();
         [...tapSolve.querySelectorAll(".tap-line")].find(row => row.dataset.bid === id)?.querySelector(".tap-grip").focus({preventScroll:true});
       });
-      grip.addEventListener("pointerdown", (e) => {
+      el.addEventListener("pointerdown", (e) => {
         if (e.button && e.button !== 0) return;
         if (tapDrag) return;
         const r = el.getBoundingClientRect();
