@@ -3,7 +3,7 @@
 // Loading Python and running an answer have different time limits. Keep the
 // runtime alive across questions; serialize requests so handlers cannot collide.
 const AlgoTapRunner = (() => {
-  function create({makeWorker = () => new Worker('py-worker.js?v=judge-exit-ready2'),
+  function create({makeWorker = () => new Worker('py-worker.js?v=adaptive-feedback1'),
     setTimer = setTimeout, clearTimer = clearTimeout} = {}) {
     let current = null;
     let queue = Promise.resolve();

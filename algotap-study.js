@@ -12,46 +12,33 @@ const AlgoTapStudy = (() => {
     animation = null;
   }
 
-  function code(problem, ids) {
-    const blocks = new Map(problem.blocks.map(block => [block.id, block]));
-    return ids.map(id => {
-      const block = blocks.get(id);
-      return block ? ' '.repeat(block.indent || 0) + block.code : '';
-    }).join('\n');
+  const code = AlgoTapCoach.code;
+  const prompt = AlgoTapCoach.prompt;
+  let session = null;
+  function stateFor(question) {
+    if (!session || session.question !== question) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('algotap-coach-options-v1') || '{}'); } catch {}
+      session = {question, initial:null, order:[], edits:[], attempts:[], revealed:false,
+        options:{mode: saved.mode || 'focused', extra: saved.extra || '', notes:''}};
+    }
+    return session;
   }
-
-  function prompt(problem, built = [], status = 'まだ採点していない') {
-    const assembled = code(problem, built);
-    return [
-      'AlgoTapのPythonコード並べ替え問題を学習しています。',
-      'この問題に必要な基礎概念から、白紙で実装できるところまで日本語で教えてください。',
-      '最初は前提知識を決めつけず、用語を短く説明し、小さな具体例から始めてください。',
-      '1. 問題を自分の言葉に言い換え、入力・出力・満たす条件を整理する。',
-      '2. 必要なデータ構造・アルゴリズムを、何のために使うかから説明する。',
-      '3. 素朴な解き方から今回の方針を導き、なぜ正しいかを説明する。',
-      '4. 小さい入力で変数と処理の流れを追い、初期化・ループ・更新の順番を説明する。',
-      '5. 私の現在の並びを見て、誤り・足りない行があれば理由と直し方を説明する。',
-      '6. 各行のPython文法、時間・空間計算量、境界値とよくある間違いを説明する。',
-      '7. 最後に理解確認の質問を1つ出し、私の返答を待つ。その後、同じ型の練習へ進む。',
-      '下記の解説・模範コードも検証し、誤りや条件不足があれば指摘してください。',
-      '',
-      '問題：' + problem.title + '（' + problem.id + '）',
-      problem.pattern && '解法の型：' + problem.pattern,
-      '問題文：\n' + problem.problem,
-      problem.io_fmt && '入力形式：\n' + problem.io_fmt,
-      ...(problem.io || []).map((sample, index) =>
-        `例${index + 1}\n入力：\n${sample.in}\n期待する出力：\n${sample.out ?? '記載なし'}`),
-      problem.run && problem.run.mode !== 'stdio' &&
-        '関数の呼び出し・実行条件：\n' + JSON.stringify(problem.run, null, 2),
-      '現在の状態：' + status,
-      '私の現在の並び：\n' + (assembled ? '```python\n' + assembled + '\n```' : 'まだ行を並べていません。'),
-      '使えるコードの行（表示順。インデントは元の指定）：\n```python\n' +
-        code(problem, problem.blocks.map(block => block.id)) + '\n```',
-      '教材の模範コード：\n```python\n' + code(problem, problem.answer) + '\n```',
-      problem.explain && '教材の解説：' + problem.explain,
-      problem.complexity && '教材の計算量：' + problem.complexity,
-      problem.url && '公式問題へのリンク：' + problem.url,
-    ].filter(value => value !== false && value != null && value !== '').join('\n');
+  function captureOrder() {
+    if (!tapCurrent) return;
+    const state = stateFor(tapCurrent), order = tapBuilt.slice();
+    if (!state.initial) state.initial = order.slice();
+    else if (!AlgoTapCoach.same(state.order, order)) {
+      state.edits.push({before:state.order.slice(), after:order.slice()});
+      state.edits = state.edits.slice(-3);
+    }
+    state.order = order;
+  }
+  function recordAttempt(question, order, result) {
+    if (tapCurrent !== question) return;
+    const state = stateFor(question);
+    state.attempts.push({order:order.slice(), result:{...result}});
+    state.attempts = state.attempts.slice(-6);
   }
 
   function afterCorrect(next, surface) {
@@ -82,39 +69,79 @@ const AlgoTapStudy = (() => {
   function mount() {
     const question = tapCurrent;
     if (!question) return;
+    const state = stateFor(question);
     const actions = tapSolve.querySelector('.tap-desk-code > .tap-actions');
     if (!actions || document.getElementById('tap-ask')) return;
     const help = document.createElement('section');
     help.className = 'tap-chat';
     help.innerHTML = `
-      <button type="button" id="tap-ask" aria-expanded="false" aria-controls="tap-chat-next">チャッピーに聞く</button>
+      <div class="tap-study-actions">
+        <button type="button" id="tap-answer" aria-expanded="false" aria-controls="tap-answer-panel">答えを見る</button>
+        <button type="button" id="tap-ask" aria-expanded="false" aria-controls="tap-chat-next">チャッピーに聞く</button>
+      </div>
+      <div id="tap-answer-panel" hidden></div>
+      <details class="tap-coach-settings"><summary>相談の設定</summary>
+        <label>説明の詳しさ<select id="tap-coach-mode">
+          <option value="focused">詰まった箇所だけ</option><option value="hint">ヒントだけ</option><option value="basics">基礎から確認</option>
+        </select></label>
+        <label>わかっていること・聞きたいこと（任意）<textarea id="tap-coach-notes" rows="2" maxlength="1500" placeholder="例：ループはわかる。最後のprintをどこに置くかだけ知りたい"></textarea></label>
+        <label>追加の説明指示（任意・次の問題にも引き継ぐ）<textarea id="tap-coach-extra" rows="2" maxlength="1500" placeholder="例：たとえ話は不要。変更する行と理由だけ短く"></textarea></label>
+      </details>
       <div id="tap-chat-next" hidden>
         <p id="tap-copy-status" role="status" aria-live="polite"></p>
         <textarea id="tap-copy-fallback" aria-label="ChatGPTに貼り付ける質問文" rows="8" readonly hidden></textarea>
         <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTを開く ↗</a>
       </div>`;
     actions.after(help);
-    help.querySelector('button').addEventListener('click', async () => {
-      StudyFlow.cancel();
-      cancel();
-      const text = prompt(question, tapBuilt.slice(), document.getElementById('tap-sheet')?.textContent.trim() || undefined);
+    const answer = help.querySelector('#tap-answer');
+    const panel = help.querySelector('#tap-answer-panel');
+    function renderAnswer() {
+      answer.setAttribute('aria-expanded', String(state.revealed));
+      answer.textContent = state.revealed ? '答えを隠す' : '答えを見る';
+      panel.hidden = !state.revealed;
+      if (!state.revealed) return;
+      const comparison = AlgoTapCoach.compare(question, tapBuilt);
+      const latest = state.attempts.at(-1);
+      const passed = latest?.result.ok && AlgoTapCoach.same(latest.order, tapBuilt);
+      const summary = passed ? '現在の並びは採点で正解です。以下は別の模範例として確認できます。'
+        : comparison.moves ? `模範例までは最小${comparison.moves}行の移動です。色のついた行が見直す候補です。`
+        : '模範例と同じ並びです。答え合わせで実行結果を確認できます。';
+      panel.innerHTML = `<h3>模範コード</h3><p>${summary}</p><ol class="tap-answer-code">${question.answer.map((id,i) =>
+        `<li class="${!passed && !comparison.reference.includes(i) ? 'needs-review' : ''}"><code>${esc(code(question,[id]))}</code></li>`).join('')}</ol>
+        <p>${esc(question.explain || '')}</p><p class="tap-answer-note">同じ動作になる別の並びも正解です。答えの表示だけでは採点・正解記録は付きません。</p>`;
+    }
+    answer.addEventListener('click', () => {
+      StudyFlow.cancel(); cancel(); hideTapFx();
+      state.revealed = !state.revealed;
+      renderAnswer();
+      if (state.revealed) panel.scrollIntoView({block:'nearest', behavior:'smooth'});
+    });
+    renderAnswer();
+    for (const key of ['mode','notes','extra']) {
+      const field = help.querySelector('#tap-coach-'+key);
+      field.value = state.options[key];
+      field.addEventListener('input', () => {
+        state.options[key] = field.value;
+        try { localStorage.setItem('algotap-coach-options-v1', JSON.stringify({mode:state.options.mode,extra:state.options.extra})); } catch {}
+      });
+    }
+    help.querySelector('#tap-ask').addEventListener('click', async () => {
+      StudyFlow.cancel(); cancel();
+      const text = prompt(question, tapBuilt.slice(), document.getElementById('tap-sheet')?.textContent.trim() || undefined, state);
       let copied = false;
-      try {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      } catch { /* Permission denied or insecure context: offer a manual copy. */ }
+      try { await navigator.clipboard.writeText(text); copied = true; } catch {}
       if (tapCurrent !== question || !help.isConnected || tapSolve.hidden) return;
-      help.querySelector('button').setAttribute('aria-expanded', 'true');
-      const panel = help.querySelector('#tap-chat-next');
-      const fallback = help.querySelector('textarea');
-      panel.hidden = false;
+      help.querySelector('#tap-ask').setAttribute('aria-expanded', 'true');
+      const next = help.querySelector('#tap-chat-next');
+      const fallback = help.querySelector('#tap-copy-fallback');
+      next.hidden = false;
       fallback.hidden = copied;
       fallback.value = copied ? '' : text;
       help.querySelector('#tap-copy-status').textContent = copied
-        ? '質問文をコピーしました。ChatGPTを開いて、貼り付けて送ってください。'
+        ? '現在の並び・採点履歴を含む質問文をコピーしました。ChatGPTに貼り付けて送ってください。'
         : '自動コピーができませんでした。下の質問文をコピーして、ChatGPTに貼り付けてください。';
       if (!copied) fallback.select();
-      panel.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      next.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     });
   }
 
@@ -155,7 +182,7 @@ const AlgoTapStudy = (() => {
   };
 
   const draw = drawTapSolve;
-  drawTapSolve = function () { cancel(); draw(); mount(); };
+  drawTapSolve = function () { cancel(); captureOrder(); draw(); mount(); };
   const open = openTap;
   openTap = function (...args) {
     cancel();
@@ -168,13 +195,25 @@ const AlgoTapStudy = (() => {
   const style = document.createElement('style');
   style.textContent = `
     .tap-chat { margin-top:12px; }
-    .tap-chat > button { width:100%; }
+    .tap-study-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .tap-study-actions button { width:100%; }
+    .tap-coach-settings { margin:12px 0; font-size:14px; }
+    .tap-coach-settings summary { cursor:pointer; padding:8px 0; }
+    .tap-coach-settings label { display:grid; gap:6px; margin:12px 0; }
+    .tap-coach-settings select { width:100%; padding:10px; background:#202020; color:#fff; border:1px solid #777; border-radius:8px; }
+    #tap-answer-panel { margin-top:12px; padding:14px; background:#14291f; border:1px solid #86bd58; border-radius:12px; }
+    #tap-answer-panel h3 { margin:0; font-size:16px; }
+    .tap-answer-code { padding-left:2.5em; font:14px/1.7 ui-monospace,Menlo,monospace; }
+    .tap-answer-code li { padding:3px 6px; border-radius:4px; }
+    .tap-answer-code code { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .tap-answer-code .needs-review { background:#ffe17830; color:#ffe89b; }
+    .tap-answer-note { color:#c5d5c9; font-size:12px !important; }
     .tap-chat p { font-size:14px; line-height:1.6; }
     .tap-chat textarea { width:100%; padding:12px; background:#171717; color:#fff; border:1px solid #777; border-radius:10px; font:14px/1.6 monospace; }
     .tap-chat a { display:inline-block; padding:10px 0; color:inherit; }
   `;
   document.head.appendChild(style);
   // A cached/local JSON load can complete before deferred scripts run.
-  if (tapCurrent && !tapSolve.hidden) mount();
-  return {prompt, code, afterCorrect, cancel};
+  if (tapCurrent && !tapSolve.hidden) { captureOrder(); mount(); }
+  return {prompt, code, afterCorrect, cancel, recordAttempt};
 })();

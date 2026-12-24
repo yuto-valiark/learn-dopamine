@@ -118,11 +118,13 @@ finally:
         const err = pyodide.globals.get("ERR");
         const out = pyodide.globals.get("OUT");
         if (err) {
-          self.postMessage({ ok: false, why: String(err).slice(0, 200) });
+          self.postMessage({ ok: false, why: String(err).slice(0, 200), caseIndex:i+1,
+            input:ios[i].in, expected:ios[i].out, actual:String(out).slice(0,2000) });
           return;
         }
         if (norm(out) !== norm(ios[i].out)) {
-          self.postMessage({ ok: false, why: "出力が違う" });
+          self.postMessage({ ok: false, why: "出力が違う", caseIndex:i+1,
+            input:ios[i].in, expected:ios[i].out, actual:String(out).slice(0,2000) });
           return;
         }
       }
@@ -174,7 +176,7 @@ except Exception as e:
     }
     const got = String(pyodide.globals.get("OUT") || "");
     if (norm(got) !== norm(run.out || (msg.io && msg.io[0] && msg.io[0].out) || "")) {
-      self.postMessage({ ok: false, why: "出力が違う" });
+      self.postMessage({ ok: false, why: "出力が違う", actual:got.slice(0,2000), expected:run.out || msg.io?.[0]?.out || "" });
       return;
     }
     self.postMessage({ ok: true, why: "ok" });

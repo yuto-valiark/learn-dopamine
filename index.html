@@ -13,8 +13,9 @@
   <script defer src="study-flow.js?v=1"></script>
   <link rel="stylesheet" href="algotap-rewards.css?v=20261224-green1">
   <link rel="stylesheet" href="algotap-sort.css?v=whole-card2">
-  <script defer src="algotap-runner.js?v=judge-exit-ready2"></script>
-  <script defer src="algotap-study.js?v=20261224-green1"></script>
+  <script defer src="algotap-runner.js?v=adaptive-feedback1"></script>
+  <script defer src="algotap-coach.js?v=adaptive1"></script>
+  <script defer src="algotap-study.js?v=adaptive1"></script>
 </head>
 <body>
   <div class="top">
@@ -911,6 +912,7 @@
       }
       const pre = tapAccept(p, tapBuilt);
       if (!pre.ok) {
+        AlgoTapStudy.recordAttempt(p, tapBuilt, pre);
         sheet.className = "tap-sheet on ng";
         sheet.textContent = "違う。並びを直してもう一回。正解はまだ出さない。";
         recordTap(p.id, false);
@@ -922,7 +924,9 @@
       check.disabled = true;
       sheet.className = "tap-sheet on";
       sheet.textContent = "Pythonを準備して採点しています…（初回は読み込みに時間がかかります）";
-      const ran = await tapExec(p, tapBuilt);
+      const submitted = tapBuilt.slice();
+      const ran = await tapExec(p, submitted);
+      AlgoTapStudy.recordAttempt(p, submitted, ran);
       if (!sheet.isConnected || tapSolve.hidden || !tapView.classList.contains("on")) return;
       if (ran.unavailable) {
         check.disabled = false;
