@@ -12,6 +12,7 @@
   <script defer src="study-account.js?v=history-header2"></script>
   <script defer src="study-flow.js?v=1"></script>
   <link rel="stylesheet" href="algotap-rewards.css?v=20261224-green1">
+  <script defer src="algotap-runner.js?v=judge-exit-ready2"></script>
   <script defer src="algotap-study.js?v=20261224-green1"></script>
 </head>
 <body>
@@ -864,38 +865,8 @@
         return " ".repeat(b.indent || 0) + b.code;
       }).join("\n") + "\n";
     }
-    let tapWorker = null;
     function tapExec(p, user) {
-      const run = p.run || { mode: "stdio" };
-      const payload = { code: tapCode(p, user), run, io: p.io || [] };
-      return new Promise((resolve) => {
-        let done = false;
-        const finish = (r) => {
-          if (done) return;
-          done = true;
-          resolve(r);
-        };
-        try {
-          if (!tapWorker) tapWorker = new Worker("py-worker.js?v=history-header2");
-        } catch (e) {
-          finish({ unavailable: true, why: String(e) });
-          return;
-        }
-        const t = setTimeout(() => {
-          try { tapWorker.terminate(); } catch (_) {}
-          tapWorker = null;
-          finish({ unavailable: true, why: "timeout" });
-        }, 8000);
-        tapWorker.onmessage = (ev) => {
-          clearTimeout(t);
-          finish(ev.data || { unavailable: true, why: "no result" });
-        };
-        tapWorker.onerror = (ev) => {
-          clearTimeout(t);
-          finish({ unavailable: true, why: ev.message || "worker" });
-        };
-        tapWorker.postMessage(payload);
-      });
+      return AlgoTapRunner.run({code: tapCode(p, user), run: p.run || {mode: "stdio"}, io: p.io || []});
     }
     function tapAccept(p, user) {
       const official = p.answer.map(id => p.blocks.find(b => b.id === id)).filter(Boolean);
@@ -974,7 +945,7 @@
       if (check.disabled) return;
       check.disabled = true;
       sheet.className = "tap-sheet on";
-      sheet.textContent = tapWorker ? "走らせている…" : "判定の準備（初回だけ少し待つ）…";
+      sheet.textContent = "Pythonを準備して採点しています…（初回は読み込みに時間がかかります）";
       const ran = await tapExec(p, tapBuilt);
       if (!sheet.isConnected || tapSolve.hidden || !tapView.classList.contains("on")) return;
       if (ran.unavailable) {

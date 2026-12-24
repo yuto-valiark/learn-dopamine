@@ -1,5 +1,5 @@
 /* 裏で Python を走らせる。初回だけ Pyodide を読む。 */
-importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js");
+const PYODIDE_BASE = "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/";
 
 const HELPER = `
 class ListNode:
@@ -66,10 +66,15 @@ def T(*a):
 `;
 
 let py = null;
+let booting = null;
 
 async function boot() {
-  if (!py) py = await loadPyodide();
-  return py;
+  if (!booting) booting = (async () => {
+    importScripts(PYODIDE_BASE + "pyodide.js");
+    py = await loadPyodide({indexURL: PYODIDE_BASE});
+    return py;
+  })();
+  return booting;
 }
 
 function norm(s) {
@@ -80,6 +85,10 @@ self.onmessage = async (e) => {
   const msg = e.data || {};
   try {
     const pyodide = await boot();
+    if (msg.type === "init") {
+      self.postMessage({type: "ready"});
+      return;
+    }
     const code = msg.code || "";
     const run = msg.run || {};
     const mode = run.mode || "stdio";
@@ -90,16 +99,21 @@ self.onmessage = async (e) => {
         pyodide.globals.set("STDIN", (ios[i].in || "") + "\n");
         pyodide.runPython(`
 import sys, io
+old_stdin, old_stdout = sys.stdin, sys.stdout
 sys.stdin = io.StringIO(STDIN)
 buf = io.StringIO()
 sys.stdout = buf
 ERR = ""
 try:
     exec(USER_CODE, {})
-    OUT = buf.getvalue()
+except SystemExit as e:
+    if e.code is not None and e.code != 0:
+        ERR = "SystemExit: " + str(e.code)
 except Exception as e:
-    OUT = ""
     ERR = type(e).__name__ + ": " + str(e)
+finally:
+    OUT = buf.getvalue()
+    sys.stdin, sys.stdout = old_stdin, old_stdout
 `);
         const err = pyodide.globals.get("ERR");
         const out = pyodide.globals.get("OUT");
