@@ -13,10 +13,10 @@
   <script defer src="study-flow.js?v=1"></script>
   <link rel="stylesheet" href="algotap-rewards.css?v=20261224-green1">
   <link rel="stylesheet" href="algotap-sort.css?v=whole-card2">
-  <script defer src="algotap-runner.js?v=adaptive-feedback1"></script>
+  <script defer src="algotap-runner.js?v=20261226-1"></script>
   <script defer src="algotap-drag-scroll.js?v=edge1"></script>
-  <script defer src="algotap-coach.js?v=adaptive1"></script>
-  <script defer src="algotap-study.js?v=adaptive1"></script>
+  <script defer src="algotap-coach.js?v=20261226-1"></script>
+  <script defer src="algotap-study.js?v=20261226-1"></script>
 </head>
 <body>
   <div class="top">
@@ -578,7 +578,7 @@
 
           return `<button type="button" class="tap-item" data-pid="${esc(p.id)}">
             <div class="row"><span class="ttl">${esc(p.title)}</span><span class="tap-lv">${esc(p.level)}</span></div>
-            <div class="st ${st}">${tapHistory.label(p.id)} · ${esc(p.pattern || "")}</div>
+            <div class="st ${st}">${tapHistory.label(p.id)}</div>
           </button>`;
         }).join("") || '<div class="empty span-all">この条件の問題はない</div>'}
       `;
@@ -598,13 +598,57 @@
       });
     }
 
-    function openTap(id) {
+    let tapResumeKey = "algotap-resume-v1:guest";
+    async function initTapResume() {
+      if (typeof account === "undefined" || !account?.name) return;
+      // Profile names double as access codes. Do not leave one in a storage key.
+      const bytes = new TextEncoder().encode("algotap-resume/" + account.name);
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      tapResumeKey = "algotap-resume-v1:" + Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Save synchronously on each committed move, even if a mobile tab is killed.
+    function rememberTap(problem, order) {
+      try {
+        localStorage.setItem(tapResumeKey, JSON.stringify({
+          id: problem?.id ?? null, order, at: Date.now()
+        }));
+      } catch {} // A full or disabled store must not prevent solving.
+    }
+
+    function resumeTap() {
+      if (!tapProblems.length || filter !== "algotap") return;
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(tapResumeKey)); } catch {}
+      // Older versions and other devices have graded history but no local draft.
+      const records = prog().algotap;
+      let last = null;
+      for (const p of tapProblems) {
+        const r = records[p.id];
+        if (r && typeof r.ok === "boolean" && (!last || (r.at || 0) >= (last.at || 0))) {
+          last = {id:p.id, ok:r.ok, at:r.at};
+        }
+      }
+      if (Number.isFinite(saved?.at) && saved.at >= (last?.at || 0)) {
+        if (saved.id === null) return; // No next problem in the active set.
+        if (tapProblems.some(p => p.id === saved.id)) {
+          openTap(saved.id, saved.order);
+          return;
+        }
+      }
+      if (!last) return;
+      if (!last.ok) openTap(last.id);
+      else if (tapProblems.some(p => !records[p.id]?.ok)) openTap(nextTap(last.id).id);
+    }
+
+    function openTap(id, order) {
       showTapRandom(false);
       const p = tapProblems.find(x => x.id === id);
       if (!p) return;
       hideTapFx();
       tapCurrent = p;
-      shuffleTapLines();
+      if (Array.isArray(order) && tapAccept(p, order).ok) tapBuilt = order.slice();
+      else shuffleTapLines();
       tapList.hidden = true;
       tapSolve.hidden = false;
       hideTapPop();
@@ -637,25 +681,27 @@
     }
 
     function tapIoHTML(p) {
-      const io = (p.io && p.io[0]) ? p.io[0] : null;
-      if (!p.io_fmt && !io) return "";
-      const fmt = p.io_fmt
-        ? `<details class="tap-fold"><summary>入力形式</summary><pre>${esc(p.io_fmt)}</pre></details>`
-        : "";
-      const sample = io
-        ? `<div class="col"><div class="k">入力例</div><pre>${esc(io.in)}</pre>${io.out ? `<div class="k out">出力例</div><pre>${esc(io.out)}</pre>` : ""}</div>`
-        : "";
-      return `${fmt}<div class="tap-io solo">${sample}</div>`;
+      const section = (name, body) => body ? `<details class="tap-fold"><summary>${name}</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65">${esc(body)}</div></details>` : "";
+      const samples = (p.io || []).map((io,i) => {
+        const label = p.io.length > 1 ? " " + (i+1) : "";
+        const pair = `<div class="tap-io solo"><div class="col"><div class="k">入力例${label}</div><pre>${esc(io.in)}</pre>
+          <div class="k out">出力例${label}</div><pre>${esc(io.out ?? "")}</pre>${io.note ? `<p>${esc(io.note)}</p>` : ""}</div></div>`;
+        return i === 0 ? pair : `<details class="tap-fold"><summary>入出力例 ${i+1}</summary>${pair}</details>`;
+      }).join("");
+      return (p.rules ? `<div class="tap-prob" style="white-space:pre-wrap">${esc(p.rules)}</div>` : "")
+        + section("制約", p.constraints) + section("入力形式", p.io_fmt) + section("出力形式", p.output)
+        + samples + section("解説を開く", [p.pattern,p.explain,p.complexity].filter(Boolean).join("\n\n"));
     }
 
     function drawTapSolve() {
       const p = tapCurrent;
+      rememberTap(p, tapBuilt);
       tapSolve.innerHTML = `
         <div class="tap-desk-q">
           <button type="button" class="tap-back" id="tap-back">← 一覧</button>
-          <div class="tagrow"><span class="tap-lv">${esc(p.level)}</span><span class="tag">${esc(p.pattern || "")}</span></div>
+          <div class="tagrow"><span class="tap-lv">${esc(p.level)}</span></div>
           <h2 class="title">${esc(p.title)}</h2><div id="tap-history" class="tap-help"></div>
-          <div class="tap-prob">${esc(p.problem)}</div>
+          <div class="tap-prob" style="white-space:pre-wrap">${esc(p.problem)}</div>
           ${tapIoHTML(p)}
           ${p.url ? `<div class="tap-help"><a href="${esc(p.url)}" target="_blank" rel="noopener">公式問題</a></div>` : ""}
         </div>
@@ -820,36 +866,6 @@
       tapPop.classList.add("on");
     }
 
-    const TAP_SKIP = new Set("print input range len int str list map set dict min max sum abs sorted reversed enumerate zip any all True False None open heapq sys bisect math collections itertools functools defaultdict deque Counter heapify heappush heappop bisect_left bisect_right".split(" "));
-    function tapIdents(s) {
-      return (s.match(/[A-Za-z_][A-Za-z0-9_]*/g) || []).filter(t => !TAP_SKIP.has(t));
-    }
-    function tapAnalyze(code) {
-      const s = code.trim();
-      let defines = new Set(), uses = new Set();
-      const am = s.match(/^([A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*)\s*=(?!=)/);
-      if (am) {
-        am[1].split(",").forEach(x => { if (x.trim()) defines.add(x.trim()); });
-        uses = new Set(tapIdents(s.slice(am[0].length)));
-      } else {
-        const fm = s.match(/^for\s+(.+?)\s+in\s+/);
-        if (fm) {
-          fm[1].split(",").forEach(x => { const n = x.trim(); if (n && n !== "_") defines.add(n); });
-          uses = new Set(tapIdents(s.slice(fm[0].length)));
-        } else {
-          uses = new Set(tapIdents(s));
-        }
-      }
-      return {
-        defines, uses,
-        input: s.includes("input("),
-        print: s.includes("print("),
-        header: s.endsWith(":"),
-        elifElse: /^(elif|else)\b/.test(s),
-        ifLike: /^(if|elif)\b/.test(s),
-      };
-    }
-    function tapFp(b) { return b.code + "\t" + (b.indent || 0); }
     function tapCode(p, user) {
       const byId = Object.fromEntries(p.blocks.map(b => [b.id, b]));
       return user.map(id => {
@@ -861,61 +877,9 @@
       return AlgoTapRunner.run({code: tapCode(p, user), run: p.run || {mode: "stdio"}, io: p.io || []});
     }
     function tapAccept(p, user) {
-      const official = p.answer.map(id => p.blocks.find(b => b.id === id)).filter(Boolean);
-      if (user.length !== official.length) return { ok: false, why: "行数が違う" };
-      const byId = Object.fromEntries(p.blocks.map(b => [b.id, b]));
-      if (user.some(id => !byId[id])) return { ok: false, why: "未知の行" };
-      let prev = 0, saw = false;
-      for (let i = 0; i < user.length; i++) {
-        const b = byId[user[i]];
-        const ind = b.indent || 0;
-        if (i === 0 && ind !== 0) return { ok: false, why: "インデントが壊れている" };
-        if (ind > prev && !saw) return { ok: false, why: "インデントが壊れている" };
-        prev = ind;
-        saw = b.code.trim().endsWith(":");
-      }
-      const unused = official.map((_, i) => i);
-      const mapping = [];
-      for (const uid of user) {
-        const fp = tapFp(byId[uid]);
-        const k = unused.findIndex(oi => tapFp(official[oi]) === fp);
-        if (k < 0) return { ok: false, why: "行の対応が取れない" };
-        mapping.push(unused.splice(k, 1)[0]);
-      }
-      const infos = official.map(b => tapAnalyze(b.code));
-      const parent = official.map((b, i) => {
-        const ind = b.indent || 0;
-        for (let j = i - 1; j >= 0; j--) if ((official[j].indent || 0) < ind) return j;
-        return null;
-      });
-      const desc = i => {
-        const out = [];
-        parent.forEach((p0, j) => {
-          let k = p0;
-          while (k != null) {
-            if (k === i) { out.push(j); break; }
-            k = parent[k];
-          }
-        });
-        return out;
-      };
-      const userPos = {};
-      mapping.forEach((oi, k) => { userPos[oi] = k; });
-      for (let i = 0; i < official.length; i++) {
-        if (!infos[i].header) continue;
-        const d = desc(i);
-        if (!d.length) continue;
-        const pos = d.map(j => userPos[j]);
-        const head = userPos[i];
-        if (Math.min(...pos) !== head + 1 || Math.max(...pos) !== head + d.length) {
-          return { ok: false, why: "ブロックの入れ子が壊れている" };
-        }
-        const sorted = pos.slice().sort((a, b) => a - b);
-        for (let t = 0; t < d.length; t++) if (sorted[t] !== head + 1 + t) {
-          return { ok: false, why: "ブロックの入れ子が壊れている" };
-        }
-      }
-      return { ok: true, why: "ok" };
+      const ids = new Set(user);
+      return ids.size === user.length && ids.size === p.answer.length && p.answer.every(id => ids.has(id))
+        ? {ok:true} : {ok:false, why:"カードの不足または重複があります"};
     }
     async function checkTap() {
       const p = tapCurrent;
@@ -953,17 +917,22 @@
       recordTap(p.id, ok);
       updateStats();
       if (!ok) {
+        rememberTap(p, submitted);
         sheet.className = "tap-sheet on ng";
-        sheet.textContent = "違う。この並びを走らせたら、入力例と同じ出力にならなかった。";
+        sheet.textContent = (ran.caseIndex ? "ケース " + ran.caseIndex + "　" : "") + (ran.why || "出力を確認してください。") + (ran.score === 0 ? " 0点" : "");
         return;
       }
+      const details = (ran.metrics || []).map(m => 'ケース ' + m.caseIndex +
+        (m.distance == null ? '' : '　距離 ' + m.distance.toFixed(3)) + '　' + (m.score == null ? '得点未定義' : m.score + '点')).join(' ／ ');
       playTapClear(tapStreak);
       sheet.className = "tap-sheet on ok";
-      sheet.innerHTML = `<b>できた</b><div class="tap-streak">連続 ${tapStreak}</div>この並びを走らせて、入力例と同じ出力になった。<br>${esc(p.explain || "")}${p.complexity ? `<br>計算量 ${esc(p.complexity)}` : ""}
+      sheet.innerHTML = `<b>できた</b><div class="tap-streak">連続 ${tapStreak}</div>${esc(details || (ran.count > 1 ? ran.count+"件のテストを通過。" : "練習例を通過。ほかの入力は未確認です。"))}<br>${esc(p.explain || "")}${p.complexity ? `<br>計算量 ${esc(p.complexity)}` : ""}
         <div class="tap-actions" style="margin-top:10px">
           <button type="button" id="tap-next">次の問題</button>
         </div>`;
       const nxt = nextTap(p.id);
+      // Closing during the celebration or a scored result must resume at Next.
+      rememberTap(nxt, null);
       const nextBtn = document.getElementById("tap-next");
       if (!nxt) nextBtn.textContent = "一覧に戻る";
       nextBtn.onclick = () => {
@@ -971,16 +940,17 @@
         else renderTapList();
       };
       sheet.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start"});
-      StudyFlow.afterCorrect(nextBtn.onclick, tapSolve);
+      if (!details) StudyFlow.afterCorrect(nextBtn.onclick, tapSolve);
     }
 
     function nextTap(id) {
-      if (skipSolved) return tapFilteredRows().find(p => p.id !== id) || null;
       const i = tapProblems.findIndex(p => p.id === id);
+      const eligible = skipSolved ? new Set(tapFilteredRows().map(p => p.id)) : null;
       for (let k = 1; k < tapProblems.length; k++) {
         const p = tapProblems[(i + k) % tapProblems.length];
-        if (tapStatus(p.id) !== "ok") return p;
+        if (eligible ? eligible.has(p.id) : tapStatus(p.id) !== "ok") return p;
       }
+      if (eligible) return null;
       return tapProblems[(i + 1) % tapProblems.length] || null;
     }
 
@@ -1286,7 +1256,7 @@
     Promise.all([
       fetch("./cards.json").then(r => r.json()),
       fetch("./glossary.json").then(r => r.json()).catch(() => []),
-      fetch("./algotap.json").then(r => r.json()).catch(() => []),
+      fetch("./algotap.json?v=20261226-1").then(r => r.json()).catch(() => []),
       fetch("./bg/list.json").then(r => r.ok ? r.json() : []).catch(() => []),
       new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true})).then(openAccount),
     ])
@@ -1307,7 +1277,11 @@
           });
         }
       })
-      .then(() => applyFilter(false, true))
+      .then(initTapResume)
+      .then(() => {
+        applyFilter(false, true);
+        resumeTap();
+      })
       .catch(() => { feed.innerHTML = '<div class="empty">cards.json が見つかりません</div>'; });
   </script>
 </body>

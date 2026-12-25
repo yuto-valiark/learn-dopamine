@@ -108,7 +108,7 @@ const AlgoTapStudy = (() => {
         : '模範例と同じ並びです。答え合わせで実行結果を確認できます。';
       panel.innerHTML = `<h3>模範コード</h3><p>${summary}</p><ol class="tap-answer-code">${question.answer.map((id,i) =>
         `<li class="${!passed && !comparison.reference.includes(i) ? 'needs-review' : ''}"><code>${esc(code(question,[id]))}</code></li>`).join('')}</ol>
-        <p>${esc(question.explain || '')}</p><p class="tap-answer-note">同じ動作になる別の並びも正解です。答えの表示だけでは採点・正解記録は付きません。</p>`;
+        <p style="white-space:pre-wrap">${esc(question.explain || '')}</p><p>${esc(question.complexity || '')}</p><p class="tap-answer-note">同じ動作になる別の並びも正解です。答えの表示だけでは採点・正解記録は付きません。</p>`;
     }
     answer.addEventListener('click', () => {
       StudyFlow.cancel(); cancel(); hideTapFx();
