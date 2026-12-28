@@ -251,12 +251,31 @@
   cursor: pointer;
 }
 .quiz-back {
+  display: inline-flex;
+  gap: .32rem;
   width: auto;
   padding-inline: .52rem;
   font-size: .82rem;
   font-weight: 750;
   white-space: nowrap;
 }
+.quiz-back::before { content: "‹" / ""; font-size: 1.35rem; line-height: 1; }
+.practice-navigation {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 .8rem;
+}
+.practice-navigation > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--subject-ink);
+  font-size: .83rem;
+  font-weight: 750;
+}
+.practice-navigation > [data-study-account] { margin-inline-start: auto; }
 .practice-title {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr);
@@ -589,16 +608,6 @@
 .practice-page[data-subject="english"] .word-play[aria-pressed="true"] {
   background: var(--subject-ink);
   color: white;
-}
-@media (max-width: 450px) {
-  .practice-page[data-subject="english"] .practice-header:has([data-study-account]) {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    row-gap: 0;
-  }
-  .practice-page[data-subject="english"] .practice-header > [data-study-account] {
-    grid-column: 1 / -1;
-    justify-self: end;
-  }
 }
 .question-list-items {
   display: grid;

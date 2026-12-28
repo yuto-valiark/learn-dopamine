@@ -140,6 +140,8 @@ h2[id^="chapters-"] { margin: 1.6rem 0 .65rem; font-size: 1.15rem; }
   text-decoration: none;
 }
 .back::before { content: "‹" / ""; margin-right: .38rem; font-size: 1.3rem; }
+.english-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; }
+.english-navigation .subject-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 750; }
 .chapter-number { margin: 0; color: var(--accent); font-size: .84rem; font-weight: 750; }
 .player {
   position: sticky;
@@ -165,6 +167,14 @@ audio { display: block; width: 100%; height: 46px; }
 }
 .story p { margin: 1.05em 0; }
 .bilingual-story { margin-top: 1rem; }
+.chapter-illustration { max-width: 30rem; margin: 0 auto .7rem; }
+.chapter-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
 .bilingual-story > input { margin: 0 .35rem 0 .25rem; accent-color: var(--accent); }
 .bilingual-story > label {
   display: inline-flex;
@@ -225,7 +235,7 @@ audio { display: block; width: 100%; height: 46px; }
 }
 .workbook-answers summary { padding-block: .75rem; cursor: pointer; font-weight: 750; color: var(--accent); }
 .workbook-answers ol { margin: 0 0 1rem; padding-inline-start: 1.5rem; line-height: 1.7; }
-.chapter-nav { display: flex; gap: 1.5rem; }
+.chapter-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chapter-nav a[rel="next"] { margin-inline-start: auto; }
 
 .vocab-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin: 0 0 .95rem; }

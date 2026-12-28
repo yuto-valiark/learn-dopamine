@@ -933,28 +933,28 @@ for (const area of [stage, dock]) {
 function updateBack() {
   const onSummary = !$("summary").hidden;
   const back = $("back");
-  if (position === 0 && !onSummary) {
-    back.href = shuffle ? "?subject=" + token : vocabularyMode ? "../english/" : "../";
-    back.textContent = shuffle ? "通常モード" : vocabularyMode ? "英語メニュー" : "教科一覧";
-    return;
-  }
+  back.href = shuffle ? "?subject=" + token + "&phase=" + phase : vocabularyMode ? "../english/" : "../";
+  $("back-label").textContent = shuffle ? "通常モード" : vocabularyMode ? "英語メニュー" : "教科選択";
+  $("subject-home").hidden = !shuffle && !vocabularyMode;
+  const previousQuestion = $("previous-question");
+  previousQuestion.hidden = position === 0 && !onSummary;
   const previous = new URLSearchParams(params);
   previous.delete("result");
   previous.set("question", String(onSummary ? position + 1 : position));
-  back.href = "?" + previous;
-  back.textContent = onSummary ? "問題に戻る" : "前の問題";
+  previousQuestion.href = "?" + previous;
+  previousQuestion.textContent = onSummary ? "問題に戻る" : "前の問題";
 }
 
 $("back").addEventListener("click", event => {
+  if (!shuffle || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  leaveShuffle();
+});
+
+$("previous-question").addEventListener("click", event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !current) return;
   const onSummary = !$("summary").hidden;
-  if (position === 0 && !onSummary) {
-    if (shuffle) {
-      event.preventDefault();
-      leaveShuffle();
-    }
-    return;
-  }
+  if (position === 0 && !onSummary) return;
   event.preventDefault();
   $("menu").open = false;
   if (!onSummary) position--;
